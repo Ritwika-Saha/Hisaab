@@ -1,0 +1,60 @@
+-- Hisaab MySQL schema (MySQL 8+). server.js runs this file on startup, so it is safe to re-run.
+-- Money is stored in paise (integers) to avoid decimal rounding errors.
+
+CREATE TABLE IF NOT EXISTS users (
+  id            BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name          VARCHAR(60)  NOT NULL,
+  email         VARCHAR(120) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  upi_id        VARCHAR(80)  NULL,
+  created_at    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS expense_groups (
+  id         BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name       VARCHAR(80) NOT NULL,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (created_by) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS group_members (
+  group_id  BIGINT UNSIGNED NOT NULL,
+  user_id   BIGINT UNSIGNED NOT NULL,
+  joined_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (group_id, user_id),
+  FOREIGN KEY (group_id) REFERENCES expense_groups(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id)  REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS expenses (
+  id           BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  group_id     BIGINT UNSIGNED NOT NULL,
+  description  VARCHAR(80) NOT NULL,
+  amount_paise BIGINT UNSIGNED NOT NULL,
+  paid_by      BIGINT UNSIGNED NOT NULL,
+  created_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (group_id) REFERENCES expense_groups(id) ON DELETE CASCADE,
+  FOREIGN KEY (paid_by)  REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS expense_splits (
+  expense_id  BIGINT UNSIGNED NOT NULL,
+  user_id     BIGINT UNSIGNED NOT NULL,
+  share_paise BIGINT UNSIGNED NOT NULL,
+  PRIMARY KEY (expense_id, user_id),
+  FOREIGN KEY (expense_id) REFERENCES expenses(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id)    REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS settlements (
+  id           BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  group_id     BIGINT UNSIGNED NOT NULL,
+  from_user    BIGINT UNSIGNED NOT NULL,
+  to_user      BIGINT UNSIGNED NOT NULL,
+  amount_paise BIGINT UNSIGNED NOT NULL,
+  created_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (group_id)  REFERENCES expense_groups(id) ON DELETE CASCADE,
+  FOREIGN KEY (from_user) REFERENCES users(id),
+  FOREIGN KEY (to_user)   REFERENCES users(id)
+);
