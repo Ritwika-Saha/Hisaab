@@ -1,24 +1,51 @@
-# Hisaab – full-stack shared expense splitter
+# 💸 Hisaab
 
-**Problem:** Roommates and friends lose track of who paid for what, so settling up turns into awkward maths and a pile of small transfers.
+**Split shared expenses with friends and settle up in the fewest payments.**
 
-**Solution:** Hisaab lets a group record shared expenses, shows each person's balance, and computes the **minimum number of payments** needed to settle everyone. Each payment has a one-tap **UPI** button and the summary can be shared on WhatsApp.
+🔗 **Live demo: [hisaab-t57i.onrender.com](https://hisaab-t57i.onrender.com/)**
+
+> The first load may take 30-60 seconds if the server has been idle (free hosting wakes it up).
+
+<!-- Add 2-3 screenshots here, e.g. dashboard, group balances, settle-up screen -->
+<!-- ![Dashboard](docs/dashboard.png) -->
+
+## The problem
+Roommates and friends lose track of who paid for what, so settling up turns into awkward maths and a pile of small transfers.
+
+## The solution
+Hisaab lets a group record shared expenses, shows each person's balance, and works out a short list of payments that settles everyone. Each payment has a one-tap **UPI** button, and the summary can be shared on **WhatsApp**.
+
+## How settlement works
+Balances are netted first, then debtors are matched to creditors.
+
+| Person | Balance |
+|--------|---------|
+| Asha   | +₹500 (gets back) |
+| Ravi   | −₹200 (owes) |
+| Meera  | −₹300 (owes) |
+
+**Result: 2 payments instead of many**
+- Ravi pays Asha ₹200
+- Meera pays Asha ₹300
+
+The matching is greedy (largest debtor paired with largest creditor), so it never needs more than *n − 1* payments for *n* people.
 
 ## Features
-- Sign up / log in (passwords hashed with bcrypt, sessions via JWT)
-- Create groups and add friends by email; everyone in the group sees the same data from any device
-- Add expenses split equally between any subset of members
-- Live balances: who gets back, who owes
-- Minimum-payment settlement (greedy debtor/creditor matching)
-- UPI deep link per payment, WhatsApp share, mark as paid, undo
-- Money stored in paise (integers), so no floating-point errors
+- 🔐 Sign up / log in (bcrypt-hashed passwords, JWT sessions)
+- 👥 Create groups and add friends by email; everyone sees the same data on any device
+- 🧾 Add expenses split equally between any subset of members
+- 📊 Live balances: who gets back, who owes
+- ✅ Settlement suggestions with UPI deep links, WhatsApp sharing, mark as paid, and undo
+- 🧮 Money stored in **paise (integers)**, so no floating-point errors
 
 ## Tech stack
-- **Frontend:** HTML, CSS, vanilla JavaScript
-- **Backend:** Node.js, Express
-- **Database:** MySQL (`schema.sql`, applied automatically on startup)
-- **Auth:** bcryptjs + JSON Web Tokens
-- **Hosting:** Render (web service) + a hosted MySQL database
+| Layer | Tools |
+|-------|-------|
+| Frontend | HTML, CSS, vanilla JavaScript |
+| Backend | Node.js, Express |
+| Database | MySQL (`schema.sql`, applied automatically on startup) |
+| Auth | bcryptjs, JSON Web Tokens |
+| Hosting | Render (web service) + hosted MySQL |
 
 ## Project structure
 ```
@@ -30,20 +57,43 @@ FLOWCHART.md    Flow and architecture diagrams
 ```
 
 ## Run locally
-1. Install Node 20+ and MySQL 8 (or use a free hosted MySQL).
-2. `cp .env.example .env` and fill in `DATABASE_URL` and `JWT_SECRET` (add `DB_SSL=off` for local MySQL without SSL).
-3. `npm install`
-4. `npm run dev` then open http://localhost:3000
+**Requirements:** Node 20+ and MySQL 8 (or a free hosted MySQL)
+
+```bash
+git clone https://github.com/Ritwika-Saha/Hisaab.git
+cd Hisaab
+cp .env.example .env     # then fill in the values below
+npm install
+npm run dev              # opens on http://localhost:3000
+```
+
+| Variable | Description |
+|----------|-------------|
+| `DATABASE_URL` | MySQL connection string |
+| `JWT_SECRET` | Long random string used to sign tokens |
+| `DB_SSL` | Set to `off` for local MySQL without SSL (optional) |
 
 ## Deploy
-1. Create a free MySQL database at [TiDB Cloud Serverless](https://tidbcloud.com) (MySQL-compatible) or Aiven. Copy its connection string.
+1. Create a free MySQL database on [TiDB Cloud Serverless](https://tidbcloud.com) or Aiven and copy the connection string.
 2. Push this repo to GitHub.
-3. On Render: **New → Web Service**, pick the repo, Build command `npm install`, Start command `npm start`.
-4. Add environment variables: `DATABASE_URL` (your connection string) and `JWT_SECRET` (any long random string).
-5. Deploy. The tables are created automatically on first start.
+3. On Render: **New → Web Service**, select the repo, build command `npm install`, start command `npm start`.
+4. Add `DATABASE_URL` and `JWT_SECRET` as environment variables.
+5. Deploy. Tables are created automatically on first start.
 
-## Security notes
-Parameterised SQL queries, hashed passwords, group membership checked on every request, input validation on the server.
+## Security
+- Parameterised SQL queries (protects against SQL injection)
+- Passwords hashed with bcrypt, never stored in plain text
+- Group membership verified on every request
+- Server-side input validation
+
+## Roadmap
+- [ ] Unequal / percentage-based splits
+- [ ] Expense categories and edit/delete
+- [ ] Export group summary as PDF or CSV
+- [ ] Installable PWA / offline support
 
 ## Flowcharts
-See [FLOWCHART.md](FLOWCHART.md).
+See [FLOWCHART.md](FLOWCHART.md) for flow and architecture diagrams.
+
+## Author
+**Ritwika Saha** · [GitHub](https://github.com/Ritwika-Saha)
