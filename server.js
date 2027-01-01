@@ -129,7 +129,7 @@ app.post('/api/login', limit, wrap(async (req, res) => {
 }));
 
 app.get('/api/me', auth, wrap(async (req, res) => {
-  const [r] = await pool.query('SELECT id,name,email FROM users WHERE id=?', [req.uid]);
+  const [r] = await pool.query('SELECT id,name,email,upi_id AS upi FROM users WHERE id=?', [req.uid]);
   if (!r.length) return bad(res, 'Please log in again.', 401);
   res.json(r[0]);
 }));
@@ -178,12 +178,21 @@ app.post('/api/password', limit, auth, wrap(async (req, res) => {
 // Personal spending over the last year, across all groups
 app.get('/api/stats', auth, wrap(async (req, res) => {
   const [r] = await pool.query(
-    `SELECT e.created_at AS ts, g.name AS grp, COALESCE(s.share_paise,0) AS share, IF(e.paid_by=?,e.amount_paise,0) AS paid
+    `SELECT e.created_at AS ts, e.description AS descr, e.category AS cat, g.name AS grp, COALESCE(s.share_paise,0) AS share, IF(e.paid_by=?,e.amount_paise,0) AS paid
      FROM expenses e JOIN expense_groups g ON g.id=e.group_id
      LEFT JOIN expense_splits s ON s.expense_id=e.id AND s.user_id=?
      WHERE (s.user_id IS NOT NULL OR e.paid_by=?) AND e.created_at > NOW() - INTERVAL 366 DAY`,
     [req.uid, req.uid, req.uid]);
   res.json(r);
+}));
+
+app.patch('/api/me', auth, wrap(async (req, res) => {
+  const name = String(req.body.name || '').trim().slice(0, 60), upi = String(req.body.upi || '').trim().slice(0, 80);
+  if (!name || (upi && !UPI.test(upi))) return bad(res, 'Enter a name, and a UPI ID like name@bank.');
+  const [[u]] = await pool.query('SELECT email,upi_id FROM users WHERE id=?', [req.uid]);
+  await pool.query('UPDATE users SET name=?, upi_id=? WHERE id=?', [name, upi || null, req.uid]);
+  if ((u.upi_id || '') !== upi) mail(u.email, 'Your Hisaab UPI ID was changed', 'If this was not you, change your password now: ' + APP_URL);
+  res.json({ ok: true });
 }));
 
 /* ---------- groups ---------- */
@@ -212,7 +221,7 @@ app.get('/api/groups/:gid', auth, groupMember, wrap(async (req, res) => {
   const [members] = await pool.query(
     'SELECT u.id,u.name,u.upi_id AS upi FROM group_members m JOIN users u ON u.id=m.user_id WHERE m.group_id=? ORDER BY u.id', [gid]);
   const [exps] = await pool.query(
-    'SELECT id,description AS `desc`,amount_paise AS amount,paid_by AS paidBy,created_at AS ts FROM expenses WHERE group_id=? ORDER BY id', [gid]);
+    'SELECT id,description AS `desc`,category AS cat,amount_paise AS amount,paid_by AS paidBy,created_at AS ts FROM expenses WHERE group_id=? ORDER BY id', [gid]);
   const [splits] = await pool.query(
     'SELECT s.expense_id,s.user_id FROM expense_splits s JOIN expenses e ON e.id=s.expense_id WHERE e.group_id=? ORDER BY s.expense_id,s.user_id', [gid]);
   const [settlements] = await pool.query(
@@ -240,6 +249,7 @@ app.post('/api/groups/:gid/expenses', auth, groupMember, wrap(async (req, res) =
   const amount = Number(req.body.amount), paidBy = Number(req.body.paidBy);
   const split = [...new Set((Array.isArray(req.body.split) ? req.body.split : []).map(Number))].sort((a, b) => a - b);
   if (!desc || !Number.isInteger(amount) || amount < 1 || amount > 1e10 || !split.length) return bad(res, 'Check the description, amount and split.');
+  const cat = ['Food', 'Rent', 'Bills', 'Travel', 'Shopping', 'Fun'].includes(req.body.cat) ? req.body.cat : 'Other';
   const [m] = await pool.query('SELECT user_id FROM group_members WHERE group_id=?', [gid]);
   const ids = m.map(r => r.user_id);
   if (!ids.includes(paidBy) || !split.every(i => ids.includes(i))) return bad(res, 'Everyone must be a member of this group.');
@@ -252,7 +262,7 @@ app.post('/api/groups/:gid/expenses', auth, groupMember, wrap(async (req, res) =
   const c = await pool.getConnection();
   try {
     await c.beginTransaction();
-    const [r] = await c.query('INSERT INTO expenses (group_id,description,amount_paise,paid_by) VALUES (?,?,?,?)', [gid, desc, amount, paidBy]);
+    const [r] = await c.query('INSERT INTO expenses (group_id,description,amount_paise,paid_by,category) VALUES (?,?,?,?,?)', [gid, desc, amount, paidBy, cat]);
     rows.forEach(x => x[0] = r.insertId);
     await c.query('INSERT INTO expense_splits (expense_id,user_id,share_paise) VALUES ?', [rows]);
     await c.commit();
@@ -291,5 +301,8 @@ app.use('/api', (req, res) => bad(res, 'Not found.', 404));
 
 (async () => {
   await pool.query(fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8'));
+  // add the category column once; later startups hit "duplicate column" and move on
+  await pool.query("ALTER TABLE expenses ADD COLUMN category VARCHAR(20) NOT NULL DEFAULT 'Other'")
+    .catch(e => { if (e.code !== 'ER_DUP_FIELDNAME') throw e; });
   app.listen(PORT, () => console.log('Hisaab running on port ' + PORT));
 })().catch(e => { console.error('Startup failed:', e.message); process.exit(1); });
