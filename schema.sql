@@ -65,3 +65,10 @@ CREATE TABLE IF NOT EXISTS password_resets (
   expires_at DATETIME NOT NULL,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS email_codes (
+  email      VARCHAR(120) PRIMARY KEY,
+  code_hash  CHAR(64) NOT NULL,
+  attempts   INT NOT NULL DEFAULT 0,
+  expires_at DATETIME NOT NULL
+);
