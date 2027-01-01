@@ -102,6 +102,28 @@ summary{cursor:pointer;font-weight:700}
 .bars i{flex:1;background:var(--accent);border-radius:3px 3px 0 0}
 .axis{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem}
 meter{width:100%}
+/* dashboard */
+.nav{display:flex;gap:6px;margin-bottom:18px}
+.nav button,#periods button{border-radius:999px}
+#periods button{background:var(--surface);color:var(--muted);border:1px solid var(--line)}
+#periods button.on,.nav button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.nav button{background:transparent;color:var(--ink);border:1px solid var(--line)}
+#periods{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.hero{background:var(--accent);color:#fff;border-radius:16px;padding:22px;box-shadow:inset 0 0 0 5px var(--accent),inset 0 0 0 6px var(--gold)}
+.hero strong{display:block;font-size:clamp(2.4rem,9vw,3.8rem);line-height:1.1}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}
+.kpis div,.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpis div{color:var(--muted)}.kpis b{display:block;color:var(--ink);font-size:1.35rem}
+.charts{align-items:start;margin-top:12px;gap:12px}
+.panel h2{margin-bottom:8px}
+.chart{display:flex;align-items:flex-end;gap:3px;height:180px;margin-top:8px;background:repeating-linear-gradient(to top,var(--line) 0 1px,transparent 1px 45px)}
+.chart i{flex:1;min-height:2px;background:var(--accent);border-radius:5px 5px 0 0}
+.chart i:hover{background:var(--gold)}
+.donut{width:180px;height:180px;border-radius:50%;margin:6px auto 14px;display:grid;place-items:center}
+.donut span{width:122px;height:122px;border-radius:50%;background:var(--surface);display:grid;place-content:center;text-align:center;font-weight:700;font-size:1.15rem}
+.track{height:8px;border-radius:9px;background:var(--bg);margin:4px 0 12px}
+.track i{display:block;height:100%;border-radius:9px}
+.line{display:flex;justify-content:space-between;gap:10px}
 </style>
 </head>
 <body>
@@ -159,14 +181,17 @@ meter{width:100%}
   <main id="app-view" hidden>
     <div class="bar"><span>Signed in as <strong id="who"></strong></span><button class="ghost small" id="logout" type="button">Log out</button></div>
 
-    <div class="stack">
-      <section class="card" aria-labelledby="h-me">
+    <nav class="nav"><button type="button" class="on" data-view="dash">Dashboard</button><button type="button" data-view="manage">Trackers and settings</button></nav>
+    <div id="dash">
+      <section aria-labelledby="h-me">
         <h2 id="h-me">Your spending</h2>
         <div id="budget"></div>
-        <div class="tabs" id="periods" style="flex-wrap:wrap"></div>
+        <div id="periods"></div>
         <div id="mine"></div>
         <div class="tools"><button type="button" class="ghost small" data-csv>Download CSV</button></div>
       </section>
+    </div>
+    <div class="stack" id="manage" hidden>
       <section class="card" aria-labelledby="h-group">
         <h2 id="h-group">Your trackers</h2>
         <div class="row" id="g-pick" hidden><div><label for="g-sel">Open</label><select id="g-sel"></select></div></div>
@@ -411,26 +436,37 @@ function paint() {
   document.documentElement.style.setProperty('--accent', c);
   document.documentElement.style.setProperty('--dark', c);
 }
-function pie(title, data) {
-  const list = Object.entries(data).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
-  const total = list.reduce((t, x) => t + x[1], 0);
-  if (!total) return '';
+const sum = (list, k = 'share') => list.reduce((t, r) => t + Number(r[k]), 0);
+const group = (list, key) => {
+  const o = {};
+  list.forEach(r => o[r[key]] = (o[r[key]] || 0) + Number(r.share));
+  return Object.entries(o).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+};
+function donut(list, total) {
   let at = 0;
   const stops = list.map((x, i) => { const from = at; at += x[1] / total * 100; return `${COLORS[i % 7]} ${from}% ${at}%`; });
-  return `<div><h2>${title}</h2><div class="pie" style="background:conic-gradient(${stops})" aria-hidden="true"></div>` +
-    list.map((x, i) => `<div class="bal"><span><span class="dot" style="background:${COLORS[i % 7]}"></span>${esc(x[0])}</span><span>${fmt(x[1])} · ${Math.round(x[1] / total * 100)}%</span></div>`).join('') + '</div>';
+  return `<div class="panel"><h2>Where it went</h2><div class="donut" style="background:conic-gradient(${stops})"><span>${fmt(total)}</span></div>` +
+    list.map((x, i) => `<div class="line"><span><span class="dot" style="background:${COLORS[i % 7]}"></span>${esc(x[0])}</span><span>${fmt(x[1])} (${Math.round(x[1] / total * 100)}%)</span></div>`).join('') + '</div>';
+}
+function ranking(list) {
+  return '<div class="panel"><h2>By tracker</h2>' + list.map((x, i) => `<div class="line"><span>${esc(x[0])}</span><span>${fmt(x[1])}</span></div><div class="track"><i style="width:${x[1] / list[0][1] * 100}%;background:${COLORS[i % 7]}"></i></div>`).join('') + '</div>';
 }
 function trend(list, from) {
-  const monthly = period === 'year', step = period === 'q' ? 7 : 1, b = [];
-  const d = new Date(from); d.setHours(0, 0, 0, 0); if (monthly) d.setDate(1);
-  while (d <= new Date()) {
+  const b = [], d = new Date(from);
+  d.setHours(0, 0, 0, 0); if (period === 'year') d.setDate(1);
+  const end = period === 'day' ? new Date(from).setHours(23, 59, 59, 999) : Date.now();
+  while (d <= end) {
     const start = new Date(d);
-    monthly ? d.setMonth(d.getMonth() + 1) : d.setDate(d.getDate() + step);
-    b.push({ start, v: list.reduce((t, r) => { const x = new Date(r.ts); return x >= start && x < d ? t + Number(r.share) : t; }, 0) });
+    if (period === 'day') d.setHours(d.getHours() + 1);
+    else if (period === 'year') d.setMonth(d.getMonth() + 1);
+    else d.setDate(d.getDate() + (period === 'q' ? 7 : 1));
+    b.push({ start, v: sum(list.filter(r => new Date(r.ts) >= start && new Date(r.ts) < d)) });
   }
   const max = Math.max(1, ...b.map(x => x.v));
-  const label = x => x.start.toLocaleDateString('en-IN', monthly ? { month: 'short', year: '2-digit' } : { day: 'numeric', month: 'short' });
-  return `<div class="bars">${b.map(x => `<i style="height:${x.v / max * 100}%" title="${label(x)}: ${fmt(x.v)}"></i>`).join('')}</div><div class="axis"><span>${label(b[0])}</span><span>Highest: ${fmt(Math.max(...b.map(x => x.v)))}</span><span>${label(b[b.length - 1])}</span></div>`;
+  const label = x => period === 'day' ? x.start.toLocaleTimeString('en-IN', { hour: 'numeric' })
+    : x.start.toLocaleDateString('en-IN', period === 'year' ? { month: 'short', year: '2-digit' } : { day: 'numeric', month: 'short' });
+  const title = { day: 'Hour by hour', week: 'Day by day', month: 'Day by day', q: 'Week by week', year: 'Month by month' }[period];
+  return `<div class="panel"><div class="line"><h2>${title}</h2><span>Peak ${fmt(max > 1 ? max : 0)}</span></div><div class="chart" role="img" aria-label="${title} spending">${b.map(x => `<i style="height:${x.v / max * 100}%" title="${label(x)}: ${fmt(x.v)}"></i>`).join('')}</div><div class="axis"><span>${label(b[0])}</span><span>${label(b[b.length - 1])}</span></div></div>`;
 }
 function renderBudget() {
   const max = Number(store.get('hisaab.budget.' + me.id)) * 100, from = PERIODS.month[1]();
@@ -440,21 +476,27 @@ function renderBudget() {
 let rows = [], period = 'month';
 const ago = d => Date.now() - d * 864e5;
 const PERIODS = {
+  day: ['Today', () => new Date().setHours(0, 0, 0, 0)],
   week: ['This week', () => { const d = new Date(); d.setHours(0,0,0,0); return d.setDate(d.getDate() - (d.getDay() + 6) % 7); }],
   month: ['This month', () => new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime()],
   q: ['Last 90 days', () => ago(90)],
   year: ['Last 1 year', () => ago(365)]
 };
 function renderMine() {
-  $('periods').innerHTML = Object.entries(PERIODS).map(([k, v]) => `<button type="button" class="tab${k === period ? ' on' : ''}" data-period="${k}">${v[0]}</button>`).join('');
-  const from = PERIODS[period][1](), list = rows.filter(r => new Date(r.ts) >= from), by = {};
-  let share = 0, paid = 0;
-  const cats = {};
-  list.forEach(r => cats[r.cat] = (cats[r.cat] || 0) + Number(r.share));
+  $('periods').innerHTML = Object.entries(PERIODS).map(([k, v]) => `<button type="button" class="small${k === period ? ' on' : ''}" data-period="${k}" aria-pressed="${k === period}">${v[0]}</button>`).join('');
+  const from = PERIODS[period][1](), list = rows.filter(r => new Date(r.ts) >= from);
+  const share = sum(list), days = Math.max(1, Math.ceil((Date.now() - from) / 864e5));
+  // Compare with an equally long stretch just before (we only hold about a year of data)
+  const prev = sum(rows.filter(r => { const t = new Date(r.ts).getTime(); return t < from && t >= from - (Date.now() - from); }));
+  const change = period !== 'year' && prev ? Math.round((share - prev) / prev * 100) : null;
+  const cats = group(list, 'cat');
   renderBudget();
-  list.forEach(r => { share += Number(r.share); paid += Number(r.paid); by[r.grp] = (by[r.grp] || 0) + Number(r.share); });
-  $('mine').innerHTML = `<div class="stats"><div>Your share<strong>${fmt(share)}</strong></div><div>You paid upfront<strong>${fmt(paid)}</strong></div><div>Expenses<strong>${list.length}</strong></div></div>` +
-    (share ? trend(list, from) + `<div class="charts">${pie('By category', cats)}${pie('By group', by)}</div>` : '<p class="empty">No spending in this period yet.</p>');
+  const recent = [...list].sort((a, b) => new Date(b.ts) - new Date(a.ts)).slice(0, 5);
+  $('mine').innerHTML = `<div class="hero">Your share, ${PERIODS[period][0].toLowerCase()}<strong>${fmt(share)}</strong>${change === null ? '' : `${Math.abs(change)}% ${change > 0 ? 'more' : 'less'} than the stretch just before`}</div>
+    <div class="kpis"><div>You paid<b>${fmt(sum(list, 'paid'))}</b></div><div>Daily average<b>${fmt(Math.round(share / days))}</b></div><div>Top category<b>${cats[0] ? esc(cats[0][0]) : 'None yet'}</b></div><div>Expenses<b>${list.length}</b></div></div>` +
+    (share ? trend(list, from) + `<div class="charts">${donut(cats, share)}${ranking(group(list, 'grp'))}</div>` : '') +
+    (recent.length ? '<div class="panel" style="margin-top:12px"><h2>Latest</h2>' + recent.map(r => `<div class="bal"><span>${esc(r.descr)} (${dstr(r.ts)})</span><span>${fmt(Number(r.share))}</span></div>`).join('') + '</div>'
+      : '<p class="panel empty">No spending in this period. Add an expense under Trackers and settings.</p>');
 }
 async function loadStats() { rows = await api('/stats'); renderMine(); }
 
@@ -552,9 +594,9 @@ $('pw-form').addEventListener('submit', ev => {
     setToken(d.token); ev.target.reset(); $('p-err').textContent = 'Password changed.';
   });
 });
-document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+document.querySelectorAll('.auth .tab').forEach(t => t.addEventListener('click', () => {
   mode = t.dataset.mode;
-  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+  document.querySelectorAll('.auth .tab').forEach(x => x.classList.toggle('on', x === t));
   $('a-name').required = mode === 'register';
   $('a-pw').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
   setStep(1);
@@ -619,7 +661,11 @@ function summaryText() {
 document.addEventListener('click', async ev => {
   const t = ev.target.closest('button'); if (!t) return;
   try {
-    if ('csv' in t.dataset) {
+    if (t.dataset.view) {
+      for (const v of ['dash', 'manage']) $(v).hidden = v !== t.dataset.view;
+      document.querySelectorAll('.nav button').forEach(x => x.classList.toggle('on', x === t));
+    }
+    else if ('csv' in t.dataset) {
       const q = v => '"' + String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"';
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob(['\ufeff' + [['Date','Group','Description','Category','Your share','You paid'], ...rows.map(r => [dstr(r.ts) + ' ' + new Date(r.ts).getFullYear(), r.grp, r.descr, r.cat, r.share / 100, r.paid / 100])].map(x => x.map(q).join(',')).join('\n')], { type: 'text/csv' }));
