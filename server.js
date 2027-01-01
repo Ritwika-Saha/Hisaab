@@ -252,7 +252,7 @@ app.post('/api/groups/:gid/expenses', auth, groupMember, wrap(async (req, res) =
   const amount = Number(req.body.amount), paidBy = Number(req.body.paidBy);
   const split = [...new Set((Array.isArray(req.body.split) ? req.body.split : []).map(Number))].sort((a, b) => a - b);
   if (!desc || !Number.isInteger(amount) || amount < 1 || amount > 1e10 || !split.length) return bad(res, 'Check the description, amount and split.');
-  const cat = ['Food', 'Rent', 'Bills', 'Travel', 'Shopping', 'Fun'].includes(req.body.cat) ? req.body.cat : 'Other';
+  const cat = ['Food', 'Groceries', 'Health', 'Rent', 'Bills', 'Travel', 'Shopping', 'Fun'].includes(req.body.cat) ? req.body.cat : 'Other';
   const [m] = await pool.query('SELECT user_id FROM group_members WHERE group_id=?', [gid]);
   const ids = m.map(r => r.user_id);
   if (!ids.includes(paidBy) || !split.every(i => ids.includes(i))) return bad(res, 'Everyone must be a member of this group.');
