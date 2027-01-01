@@ -1,5 +1,5 @@
 {
-  "name": "hisaab",
+  "name": "risplit",
   "version": "1.0.0",
   "description": "Full-stack shared expense splitter with login, groups and minimum-payment settle up",
   "main": "server.js",
