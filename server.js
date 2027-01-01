@@ -198,26 +198,27 @@ app.patch('/api/me', auth, wrap(async (req, res) => {
 /* ---------- groups ---------- */
 app.get('/api/groups', auth, wrap(async (req, res) => {
   const [r] = await pool.query(
-    'SELECT g.id,g.name FROM expense_groups g JOIN group_members m ON m.group_id=g.id WHERE m.user_id=? ORDER BY g.id DESC', [req.uid]);
+    'SELECT g.id,g.name,g.type FROM expense_groups g JOIN group_members m ON m.group_id=g.id WHERE m.user_id=? ORDER BY g.id DESC', [req.uid]);
   res.json(r);
 }));
 
 app.post('/api/groups', auth, wrap(async (req, res) => {
   const name = String(req.body.name || '').trim().slice(0, 80);
   if (!name) return bad(res, 'Give the group a name.');
+  const type = req.body.type === 'individual' ? 'individual' : 'team';
   const c = await pool.getConnection();
   try {
     await c.beginTransaction();
-    const [r] = await c.query('INSERT INTO expense_groups (name,created_by) VALUES (?,?)', [name, req.uid]);
+    const [r] = await c.query('INSERT INTO expense_groups (name,created_by,type) VALUES (?,?,?)', [name, req.uid, type]);
     await c.query('INSERT INTO group_members (group_id,user_id) VALUES (?,?)', [r.insertId, req.uid]);
     await c.commit();
-    res.json({ id: r.insertId, name });
+    res.json({ id: r.insertId, name, type });
   } catch (e) { await c.rollback(); throw e; } finally { c.release(); }
 }));
 
 app.get('/api/groups/:gid', auth, groupMember, wrap(async (req, res) => {
   const gid = req.params.gid;
-  const [[group]] = await pool.query('SELECT id,name FROM expense_groups WHERE id=?', [gid]);
+  const [[group]] = await pool.query('SELECT id,name,type FROM expense_groups WHERE id=?', [gid]);
   const [members] = await pool.query(
     'SELECT u.id,u.name,u.upi_id AS upi FROM group_members m JOIN users u ON u.id=m.user_id WHERE m.group_id=? ORDER BY u.id', [gid]);
   const [exps] = await pool.query(
@@ -234,6 +235,8 @@ app.get('/api/groups/:gid', auth, groupMember, wrap(async (req, res) => {
 
 app.post('/api/groups/:gid/members', limit, auth, groupMember, wrap(async (req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase();
+  const [[own]] = await pool.query('SELECT type FROM expense_groups WHERE id=?', [req.params.gid]);
+  if (own.type === 'individual') return bad(res, 'A personal tracker is only for you. Create a team group to split costs.');
   const [u] = await pool.query('SELECT id FROM users WHERE email=?', [email]);
   if (!u.length) return bad(res, 'No Hisaab account with that email. Ask them to sign up first.', 404);
   await pool.query('INSERT IGNORE INTO group_members (group_id,user_id) VALUES (?,?)', [req.params.gid, u[0].id]);
@@ -301,6 +304,8 @@ app.use('/api', (req, res) => bad(res, 'Not found.', 404));
 
 (async () => {
   await pool.query(fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8'));
+  await pool.query("ALTER TABLE expense_groups ADD COLUMN type VARCHAR(10) NOT NULL DEFAULT 'team'")
+    .catch(e => { if (e.code !== 'ER_DUP_FIELDNAME') throw e; });
   // add the category column once; later startups hit "duplicate column" and move on
   await pool.query("ALTER TABLE expenses ADD COLUMN category VARCHAR(20) NOT NULL DEFAULT 'Other'")
     .catch(e => { if (e.code !== 'ER_DUP_FIELDNAME') throw e; });
