@@ -1,4 +1,4 @@
-# 💸 Hisaab
+# 💸 RiSplit
 
 **Split shared expenses with friends and settle up in the fewest payments.**
 
@@ -13,7 +13,7 @@
 Roommates and friends lose track of who paid for what, so settling up turns into awkward maths and a pile of small transfers.
 
 ## The solution
-Hisaab lets a group record shared expenses, shows each person's balance, and works out a short list of payments that settles everyone. Each payment has a one-tap **UPI** button, and the summary can be shared on **WhatsApp**.
+RiSplit lets a group record shared expenses, shows each person's balance, and works out a short list of payments that settles everyone. Each payment has a one-tap **UPI** button, and the summary can be shared on **WhatsApp**.
 
 ## How settlement works
 Balances are netted first, then debtors are matched to creditors.
@@ -28,12 +28,14 @@ Balances are netted first, then debtors are matched to creditors.
 - Ravi pays Asha ₹200
 - Meera pays Asha ₹300
 
-The matching is greedy (largest debtor paired with largest creditor), so it never needs more than *n − 1* payments for *n* people.
+RiSplit first splits people into as many groups that net to zero as it can, then pairs the largest debtor with the largest creditor inside each. This gives the fewest payments for up to 15 people with a balance; above that it uses the pairing step alone (at most *n − 1* payments).
 
 ## Features
 - 🔐 Sign up / log in (bcrypt-hashed passwords, JWT sessions)
 - 👥 Create groups and add friends by email; everyone sees the same data on any device
-- 🧾 Add expenses split equally between any subset of members
+- 🧾 Add and edit expenses: split equally, by exact amount, percentage or shares
+- 🤝 Friends list, all-tracker activity timeline, totals owed and owing
+- ⚙️ Rename or delete a tracker, record part payments, monthly comparison, CSV export
 - 📊 Live balances: who gets back, who owes
 - ✅ Settlement suggestions with UPI deep links, WhatsApp sharing, mark as paid, and undo
 - 🧮 Money stored in **paise (integers)**, so no floating-point errors
@@ -53,7 +55,7 @@ server.js       Express API (auth, groups, expenses, settlements)
 schema.sql      MySQL tables
 public/         Frontend (index.html)
 render.yaml     Render deploy config
-FLOWCHART.md    Flow and architecture diagrams
+docs/           Flow and architecture diagrams (FLOWCHART.md)
 ```
 
 ## Run locally
@@ -87,13 +89,15 @@ npm run dev              # opens on http://localhost:3000
 - Server-side input validation
 
 ## Roadmap
-- [ ] Unequal / percentage-based splits
-- [ ] Expense categories and edit/delete
-- [ ] Export group summary as PDF or CSV
+- [ ] Receipt and profile photos
+- [ ] Google / phone login
+- [ ] Add friends by phone or QR
+- [ ] Push notifications, multiple currencies
+- [ ] Export as PDF
 - [ ] Installable PWA / offline support
 
 ## Flowcharts
-See [FLOWCHART.md](FLOWCHART.md) for flow and architecture diagrams.
+See [docs/FLOWCHART.md](docs/FLOWCHART.md) for flow and architecture diagrams.
 
 ## Author
 **Ritwika Saha** · [GitHub](https://github.com/Ritwika-Saha)
