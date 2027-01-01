@@ -1,4 +1,4 @@
-# How Hisaab works
+# How RiSplit works
 
 GitHub renders the diagrams below automatically.
 
@@ -31,8 +31,9 @@ flowchart TD
     E -->|"Positive"| F["Creditors<br/>(should receive)"]
     E -->|"Negative"| G["Debtors<br/>(should pay)"]
     E -->|"Zero"| H["Already settled"]
-    F --> I["Pick biggest debtor<br/>and biggest creditor"]
-    G --> I
+    F --> Z["Split into as many<br/>zero-sum circles as possible"]
+    G --> Z
+    Z --> I["In each circle, pick biggest<br/>debtor and biggest creditor"]
     I --> J["Debtor pays creditor<br/>the smaller of the two amounts"]
     J --> K{"Anyone still<br/>owing or owed?"}
     K -->|"Yes"| I
@@ -51,4 +52,4 @@ flowchart LR
 
 ## Example
 
-Aman paid ₹2,450 for groceries, Riya paid ₹799 for Wi-Fi, and so on. Instead of everyone paying everyone, Hisaab works out each person's net balance and clears the group in a few payments.
+Aman paid ₹2,450 for groceries, Riya paid ₹799 for Wi-Fi, and so on. Instead of everyone paying everyone, RiSplit works out each person's net balance and clears the group in a few payments.
