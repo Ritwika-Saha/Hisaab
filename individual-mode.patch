@@ -1,8 +1,8 @@
 diff --git a/public/index.html b/public/index.html
-index c80c166..b4cb889 100644
+index c80c166..5fa8774 100644
 --- a/public/index.html
 +++ b/public/index.html
-@@ -102,6 +102,28 @@ summary{cursor:pointer;font-weight:700}
+@@ -102,11 +102,41 @@ summary{cursor:pointer;font-weight:700}
  .bars i{flex:1;background:var(--accent);border-radius:3px 3px 0 0}
  .axis{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem}
  meter{width:100%}
@@ -28,10 +28,23 @@ index c80c166..b4cb889 100644
 +.track{height:8px;border-radius:9px;background:var(--bg);margin:4px 0 12px}
 +.track i{display:block;height:100%;border-radius:9px}
 +.line{display:flex;justify-content:space-between;gap:10px}
++/* dark theme */
++:root[data-theme="dark"]{color-scheme:dark;--bg:#101522;--surface:#1A2132;--ink:#E9EDF7;--muted:#A6B1C8;--line:#313C56;--pos:#4FD1A1;--neg:#FF8A8A}
++[data-theme="dark"] input,[data-theme="dark"] select{background:var(--bg)!important;color:var(--ink)}
++[data-theme="dark"] h1,[data-theme="dark"] .link{color:color-mix(in srgb,var(--accent),#fff 55%)}
++[data-theme="dark"] .tab.on,[data-theme="dark"] .av{color:var(--bg)}
++.dark .btn:not(.ghost){color:#1B2440}
++#theme{float:right}
  </style>
  </head>
  <body>
-@@ -122,14 +144,15 @@ meter{width:100%}
+ <div class="wrap">
+   <header>
++    <button type="button" class="ghost small" id="theme"></button>
+     <h1>Hisaab</h1>
+     <p>Add what everyone spent. Hisaab shows who owes whom and settles the whole group in the fewest possible payments.</p>
+   </header>
+@@ -122,14 +152,15 @@ meter{width:100%}
        <form id="auth-form">
          <div class="row" data-reg hidden><div><label for="a-name">Name</label><input id="a-name" type="text" maxlength="60" autocomplete="name"></div></div>
          <div class="row"><div><label for="a-email">Email</label><input id="a-email" type="email" required autocomplete="email"></div></div>
@@ -53,7 +66,7 @@ index c80c166..b4cb889 100644
        </form>
        <button type="button" class="link" id="forgot">Forgot password?</button>
        <form id="forgot-form" hidden>
-@@ -158,20 +181,26 @@ meter{width:100%}
+@@ -158,20 +189,26 @@ meter{width:100%}
    <main id="app-view" hidden>
      <div class="bar"><span>Signed in as <strong id="who"></strong></span><button class="ghost small" id="logout" type="button">Log out</button></div>
  
@@ -87,7 +100,7 @@ index c80c166..b4cb889 100644
          </form>
          <p class="err" id="g-err" role="alert"></p>
        </section>
-@@ -331,7 +360,7 @@ function show(app) {
+@@ -331,7 +368,7 @@ function show(app) {
  
  function renderGroups() {
    $('g-pick').hidden = groups.length < 1;
@@ -96,7 +109,7 @@ index c80c166..b4cb889 100644
    $('group-body').hidden = !gid;
  }
  
-@@ -341,17 +370,18 @@ function renderMembers() {
+@@ -341,17 +378,18 @@ function renderMembers() {
  
  function renderExpenseForm() {
    const f = $('exp-form');
@@ -107,8 +120,9 @@ index c80c166..b4cb889 100644
    const checks = state.members.map(m => `<label><input type="checkbox" name="split" value="${m.id}" checked> ${esc(m.name)}</label>`).join('');
    f.innerHTML = `
      <div class="row"><div><label for="e-desc">What was it for?</label><input id="e-desc" type="text" maxlength="40" placeholder="Groceries, Wi-Fi, dinner" required></div></div>
-     <div class="row"><div><label for="e-cat">Category</label><select id="e-cat"><option>Food</option><option>Rent</option><option>Bills</option><option>Travel</option><option>Shopping</option><option>Fun</option><option>Other</option></select></div></div>
+-    <div class="row"><div><label for="e-cat">Category</label><select id="e-cat"><option>Food</option><option>Rent</option><option>Bills</option><option>Travel</option><option>Shopping</option><option>Fun</option><option>Other</option></select></div></div>
 -    <div class="row two">
++    <div class="row"><div><label for="e-cat">Category</label><select id="e-cat"><option>Food</option><option>Groceries</option><option>Health</option><option>Rent</option><option>Bills</option><option>Travel</option><option>Shopping</option><option>Fun</option><option>Other</option></select></div></div>
 +    <div class="row${solo ? '' : ' two'}">
        <div><label for="e-amt">Amount (₹)</label><input id="e-amt" type="number" min="0.01" step="0.01" inputmode="decimal" required></div>
 -      <div><label for="e-paid">Paid by</label><select id="e-paid">${opts}</select></div>
@@ -119,7 +133,7 @@ index c80c166..b4cb889 100644
      <button type="submit">Add expense</button>
      <p class="err" id="e-err" role="alert"></p>`;
  }
-@@ -381,6 +411,10 @@ function renderResults() {
+@@ -381,6 +419,10 @@ function renderResults() {
    $('stats').innerHTML = `<div>Group spending<strong>${fmt(total)}</strong></div>
      <div>${mine > 0 ? 'You get back' : mine < 0 ? 'You owe' : 'Your balance'}<strong class="${mine > 0 ? 'pos' : mine < 0 ? 'neg' : ''}">${fmt(Math.abs(mine))}</strong></div>
      <div>Payments left<strong>${s.length}</strong></div>`;
@@ -130,7 +144,7 @@ index c80c166..b4cb889 100644
    $('balances').innerHTML = state.members.map(m => {
      const v = n[m.id];
      const t = v > 0 ? `<span class="pos">gets back ${fmt(v)}</span>` : v < 0 ? `<span class="neg">owes ${fmt(-v)}</span>` : '<span class="zero">settled</span>';
-@@ -388,7 +422,7 @@ function renderResults() {
+@@ -388,7 +430,7 @@ function renderResults() {
    }).join('');
    $('history').innerHTML = state.entries.length
      ? [...state.entries].reverse().map(e => e.type === 'expense'
@@ -139,7 +153,14 @@ index c80c166..b4cb889 100644
          : `<li><div>Payment<small>${esc(name(e.from))} paid ${esc(name(e.to))} · ${esc(e.date)}</small></div><div class="r">${fmt(e.amount)}<br><button class="del" type="button" data-del="${e.id}">Undo</button></div></li>`).join('')
      : '<li class="empty">No expenses yet.</li>';
    $('tools').innerHTML = s.length
-@@ -402,26 +436,37 @@ function paint() {
+@@ -396,32 +438,43 @@ function renderResults() {
+ }
+ 
+ /* ---------- personal stats ---------- */
+-const COLORS = ['#A4232B','#2848E8','#0B7A56','#F2B705','#6B2D8C','#E8722C','#6B7A90'];
++const COLORS = ['#A4232B','#2848E8','#0B7A56','#F2B705','#6B2D8C','#E8722C','#6B7A90','#1597A5','#D6458B'];
+ function paint() {
+   const c = store.get('hisaab.color') || '#A4232B';
    document.documentElement.style.setProperty('--accent', c);
    document.documentElement.style.setProperty('--dark', c);
  }
@@ -155,14 +176,15 @@ index c80c166..b4cb889 100644
 +};
 +function donut(list, total) {
    let at = 0;
-   const stops = list.map((x, i) => { const from = at; at += x[1] / total * 100; return `${COLORS[i % 7]} ${from}% ${at}%`; });
+-  const stops = list.map((x, i) => { const from = at; at += x[1] / total * 100; return `${COLORS[i % 7]} ${from}% ${at}%`; });
 -  return `<div><h2>${title}</h2><div class="pie" style="background:conic-gradient(${stops})" aria-hidden="true"></div>` +
 -    list.map((x, i) => `<div class="bal"><span><span class="dot" style="background:${COLORS[i % 7]}"></span>${esc(x[0])}</span><span>${fmt(x[1])} · ${Math.round(x[1] / total * 100)}%</span></div>`).join('') + '</div>';
-+  return `<div class="panel"><h2>Where it went</h2><div class="donut" style="background:conic-gradient(${stops})"><span>${fmt(total)}</span></div>` +
-+    list.map((x, i) => `<div class="line"><span><span class="dot" style="background:${COLORS[i % 7]}"></span>${esc(x[0])}</span><span>${fmt(x[1])} (${Math.round(x[1] / total * 100)}%)</span></div>`).join('') + '</div>';
++  const stops = list.map((x, i) => { const from = at; at += x[1] / total * 100; return `${COLORS[i % COLORS.length]} ${from}% ${at}%`; });
++  return `<div class="panel"><h2>Where it went</h2><div class="donut" style="background:conic-gradient(${stops})"></div>` +
++    list.map((x, i) => `<div class="line"><span><span class="dot" style="background:${COLORS[i % COLORS.length]}"></span>${esc(x[0])}</span><span>${fmt(x[1])} (${Math.round(x[1] / total * 100)}%)</span></div>`).join('') + '</div>';
 +}
 +function ranking(list) {
-+  return '<div class="panel"><h2>By tracker</h2>' + list.map((x, i) => `<div class="line"><span>${esc(x[0])}</span><span>${fmt(x[1])}</span></div><div class="track"><i style="width:${x[1] / list[0][1] * 100}%;background:${COLORS[i % 7]}"></i></div>`).join('') + '</div>';
++  return '<div class="panel"><h2>By tracker</h2>' + list.map((x, i) => `<div class="line"><span>${esc(x[0])}</span><span>${fmt(x[1])}</span></div><div class="track"><i style="width:${x[1] / list[0][1] * 100}%;background:${COLORS[i % COLORS.length]}"></i></div>`).join('') + '</div>';
  }
  function trend(list, from) {
 -  const monthly = period === 'year', step = period === 'q' ? 7 : 1, b = [];
@@ -190,7 +212,7 @@ index c80c166..b4cb889 100644
  }
  function renderBudget() {
    const max = Number(store.get('hisaab.budget.' + me.id)) * 100, from = PERIODS.month[1]();
-@@ -431,21 +476,27 @@ function renderBudget() {
+@@ -431,21 +484,27 @@ function renderBudget() {
  let rows = [], period = 'month';
  const ago = d => Date.now() - d * 864e5;
  const PERIODS = {
@@ -226,7 +248,7 @@ index c80c166..b4cb889 100644
  }
  async function loadStats() { rows = await api('/stats'); renderMine(); }
  
-@@ -457,6 +508,8 @@ async function loadGroup() {
+@@ -457,6 +516,8 @@ async function loadGroup() {
      ...d.expenses.map(e => ({ id: 'e' + e.id, rid: e.id, type: 'expense', desc: e.desc, cat: e.cat, amount: e.amount, paidBy: String(e.paidBy), split: e.split.map(String), ts: e.ts, date: dstr(e.ts) })),
      ...d.settlements.map(s => ({ id: 's' + s.id, rid: s.id, type: 'settle', from: String(s.from), to: String(s.to), amount: s.amount, ts: s.ts, date: dstr(s.ts) }))
    ].sort((a, b) => a.ts < b.ts ? -1 : a.ts > b.ts ? 1 : 0);
@@ -235,7 +257,7 @@ index c80c166..b4cb889 100644
    renderMembers(); renderExpenseForm(); renderResults();
    await loadStats();
  }
-@@ -483,15 +536,30 @@ async function boot() {
+@@ -483,15 +544,30 @@ async function boot() {
  }
  
  /* ---------- events ---------- */
@@ -275,7 +297,7 @@ index c80c166..b4cb889 100644
  });
  $('me-form').addEventListener('submit', ev => {
    ev.preventDefault();
-@@ -526,23 +594,24 @@ $('pw-form').addEventListener('submit', ev => {
+@@ -526,23 +602,24 @@ $('pw-form').addEventListener('submit', ev => {
      setToken(d.token); ev.target.reset(); $('p-err').textContent = 'Password changed.';
    });
  });
@@ -308,7 +330,7 @@ index c80c166..b4cb889 100644
      await boot();
    });
  });
-@@ -560,7 +629,7 @@ $('g-sel').addEventListener('change', async ev => {
+@@ -560,7 +637,7 @@ $('g-sel').addEventListener('change', async ev => {
  $('g-form').addEventListener('submit', ev => {
    ev.preventDefault();
    run(ev.target, 'g-err', async () => {
@@ -317,7 +339,7 @@ index c80c166..b4cb889 100644
      gid = String(d.id); ev.target.reset(); await loadGroups();
    });
  });
-@@ -592,7 +661,11 @@ function summaryText() {
+@@ -592,7 +669,11 @@ function summaryText() {
  document.addEventListener('click', async ev => {
    const t = ev.target.closest('button'); if (!t) return;
    try {
@@ -330,7 +352,7 @@ index c80c166..b4cb889 100644
        const q = v => '"' + String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"';
        const a = document.createElement('a');
        a.href = URL.createObjectURL(new Blob(['\ufeff' + [['Date','Group','Description','Category','Your share','You paid'], ...rows.map(r => [dstr(r.ts) + ' ' + new Date(r.ts).getFullYear(), r.grp, r.descr, r.cat, r.share / 100, r.paid / 100])].map(x => x.map(q).join(',')).join('\n')], { type: 'text/csv' }));
-@@ -606,7 +679,7 @@ document.addEventListener('click', async ev => {
+@@ -606,7 +687,7 @@ document.addEventListener('click', async ev => {
        await loadGroup();
      } else if (t.dataset.del) {
        const e = state.entries.find(x => x.id === t.dataset.del); if (!e) return;
@@ -339,8 +361,25 @@ index c80c166..b4cb889 100644
        t.disabled = true;
        await api('/' + (e.type === 'expense' ? 'expenses' : 'settlements') + '/' + e.rid, 'DELETE');
        await loadGroup();
+@@ -619,6 +700,16 @@ document.addEventListener('click', async ev => {
+   } catch (e) { $('h-err').textContent = e.message; t.disabled = false; }
+ });
+ 
++function setTheme(t) {
++  document.documentElement.dataset.theme = t;
++  $('theme').textContent = t === 'dark' ? 'Light mode' : 'Dark mode';
++}
++setTheme(store.get('hisaab.theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
++$('theme').addEventListener('click', () => {
++  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
++  store.set('hisaab.theme', t); setTheme(t);
++});
++
+ boot();
+ </script>
+ </body>
 diff --git a/server.js b/server.js
-index 941a4f4..b4bea66 100644
+index 941a4f4..2d1d6af 100644
 --- a/server.js
 +++ b/server.js
 @@ -198,26 +198,27 @@ app.patch('/api/me', auth, wrap(async (req, res) => {
@@ -384,6 +423,15 @@ index 941a4f4..b4bea66 100644
    const [u] = await pool.query('SELECT id FROM users WHERE email=?', [email]);
    if (!u.length) return bad(res, 'No Hisaab account with that email. Ask them to sign up first.', 404);
    await pool.query('INSERT IGNORE INTO group_members (group_id,user_id) VALUES (?,?)', [req.params.gid, u[0].id]);
+@@ -249,7 +252,7 @@ app.post('/api/groups/:gid/expenses', auth, groupMember, wrap(async (req, res) =
+   const amount = Number(req.body.amount), paidBy = Number(req.body.paidBy);
+   const split = [...new Set((Array.isArray(req.body.split) ? req.body.split : []).map(Number))].sort((a, b) => a - b);
+   if (!desc || !Number.isInteger(amount) || amount < 1 || amount > 1e10 || !split.length) return bad(res, 'Check the description, amount and split.');
+-  const cat = ['Food', 'Rent', 'Bills', 'Travel', 'Shopping', 'Fun'].includes(req.body.cat) ? req.body.cat : 'Other';
++  const cat = ['Food', 'Groceries', 'Health', 'Rent', 'Bills', 'Travel', 'Shopping', 'Fun'].includes(req.body.cat) ? req.body.cat : 'Other';
+   const [m] = await pool.query('SELECT user_id FROM group_members WHERE group_id=?', [gid]);
+   const ids = m.map(r => r.user_id);
+   if (!ids.includes(paidBy) || !split.every(i => ids.includes(i))) return bad(res, 'Everyone must be a member of this group.');
 @@ -301,6 +304,8 @@ app.use('/api', (req, res) => bad(res, 'Not found.', 404));
  
  (async () => {
