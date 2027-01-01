@@ -1,0 +1,156 @@
+diff --git a/public/index.html b/public/index.html
+index c80c166..b3feb02 100644
+--- a/public/index.html
++++ b/public/index.html
+@@ -167,11 +167,14 @@ meter{width:100%}
+         <div class="tools"><button type="button" class="ghost small" data-csv>Download CSV</button></div>
+       </section>
+       <section class="card" aria-labelledby="h-group">
+-        <h2 id="h-group">Group</h2>
+-        <div class="row" id="g-pick" hidden><div><label for="g-sel">Open a group</label><select id="g-sel"></select></div></div>
+-        <form id="g-form" class="inline" autocomplete="off">
+-          <div><label for="g-name">New group</label><input id="g-name" type="text" maxlength="80" placeholder="Flat 302, Goa trip" required></div>
++        <h2 id="h-group">Your trackers</h2>
++        <div class="row" id="g-pick" hidden><div><label for="g-sel">Open</label><select id="g-sel"></select></div></div>
++        <form id="g-form" autocomplete="off">
++          <div class="row"><div><label for="g-type">Who is it for?</label><select id="g-type"><option value="individual">Individual: just my expenses</option><option value="team" selected>Team: split with others</option></select></div></div>
++          <div class="inline">
++          <div><label for="g-name">New tracker name</label><input id="g-name" type="text" maxlength="80" placeholder="Flat 302, Goa trip" required></div>
+           <button type="submit">Create</button>
++          </div>
+         </form>
+         <p class="err" id="g-err" role="alert"></p>
+       </section>
+@@ -331,7 +334,7 @@ function show(app) {
+ 
+ function renderGroups() {
+   $('g-pick').hidden = groups.length < 1;
+-  $('g-sel').innerHTML = groups.map(g => `<option value="${g.id}"${String(g.id) === gid ? ' selected' : ''}>${esc(g.name)}</option>`).join('');
++  $('g-sel').innerHTML = groups.map(g => `<option value="${g.id}"${String(g.id) === gid ? ' selected' : ''}>${esc(g.name)} (${g.type === 'individual' ? 'Individual' : 'Team'})</option>`).join('');
+   $('group-body').hidden = !gid;
+ }
+ 
+@@ -341,17 +344,18 @@ function renderMembers() {
+ 
+ function renderExpenseForm() {
+   const f = $('exp-form');
+-  if (state.members.length < 2) { f.innerHTML = '<p class="empty">Add at least one more person to start adding expenses.</p>'; return; }
++  const solo = state.solo;
++  if (!solo && state.members.length < 2) { f.innerHTML = '<p class="empty">Add at least one more person to start adding expenses.</p>'; return; }
+   const opts = state.members.map(m => `<option value="${m.id}"${m.id === String(me.id) ? ' selected' : ''}>${esc(m.name)}</option>`).join('');
+   const checks = state.members.map(m => `<label><input type="checkbox" name="split" value="${m.id}" checked> ${esc(m.name)}</label>`).join('');
+   f.innerHTML = `
+     <div class="row"><div><label for="e-desc">What was it for?</label><input id="e-desc" type="text" maxlength="40" placeholder="Groceries, Wi-Fi, dinner" required></div></div>
+     <div class="row"><div><label for="e-cat">Category</label><select id="e-cat"><option>Food</option><option>Rent</option><option>Bills</option><option>Travel</option><option>Shopping</option><option>Fun</option><option>Other</option></select></div></div>
+-    <div class="row two">
++    <div class="row${solo ? '' : ' two'}">
+       <div><label for="e-amt">Amount (₹)</label><input id="e-amt" type="number" min="0.01" step="0.01" inputmode="decimal" required></div>
+-      <div><label for="e-paid">Paid by</label><select id="e-paid">${opts}</select></div>
++      <div${solo ? ' hidden' : ''}><label for="e-paid">Paid by</label><select id="e-paid">${opts}</select></div>
+     </div>
+-    <div class="row"><div><label id="split-l">Split equally between</label><div class="checks" role="group" aria-labelledby="split-l">${checks}</div></div></div>
++    <div class="row"${solo ? ' hidden' : ''}><div><label id="split-l">Split equally between</label><div class="checks" role="group" aria-labelledby="split-l">${checks}</div></div></div>
+     <button type="submit">Add expense</button>
+     <p class="err" id="e-err" role="alert"></p>`;
+ }
+@@ -381,6 +385,10 @@ function renderResults() {
+   $('stats').innerHTML = `<div>Group spending<strong>${fmt(total)}</strong></div>
+     <div>${mine > 0 ? 'You get back' : mine < 0 ? 'You owe' : 'Your balance'}<strong class="${mine > 0 ? 'pos' : mine < 0 ? 'neg' : ''}">${fmt(Math.abs(mine))}</strong></div>
+     <div>Payments left<strong>${s.length}</strong></div>`;
++  if (state.solo) {
++    const now = new Date(), month = state.entries.reduce((t, e) => { const d = new Date(e.ts); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear() ? t + e.amount : t; }, 0);
++    $('stats').innerHTML = `<div>Total spent<strong>${fmt(total)}</strong></div><div>This month<strong>${fmt(month)}</strong></div><div>Expenses<strong>${state.entries.length}</strong></div>`;
++  }
+   $('balances').innerHTML = state.members.map(m => {
+     const v = n[m.id];
+     const t = v > 0 ? `<span class="pos">gets back ${fmt(v)}</span>` : v < 0 ? `<span class="neg">owes ${fmt(-v)}</span>` : '<span class="zero">settled</span>';
+@@ -388,7 +396,7 @@ function renderResults() {
+   }).join('');
+   $('history').innerHTML = state.entries.length
+     ? [...state.entries].reverse().map(e => e.type === 'expense'
+-        ? `<li><div>${esc(e.desc)}<small>${esc(e.cat)} · ${esc(name(e.paidBy))} paid · split ${e.split.length} way${e.split.length > 1 ? 's' : ''} · ${esc(e.date)}</small></div><div class="r">${fmt(e.amount)}<br><button class="del" type="button" data-del="${e.id}">Delete</button></div></li>`
++        ? `<li><div>${esc(e.desc)}<small>${esc(e.cat)} · ${state.solo ? '' : `${esc(name(e.paidBy))} paid · split ${e.split.length} way${e.split.length > 1 ? 's' : ''} · `}${esc(e.date)}</small></div><div class="r">${fmt(e.amount)}<br><button class="del" type="button" data-del="${e.id}">Delete</button></div></li>`
+         : `<li><div>Payment<small>${esc(name(e.from))} paid ${esc(name(e.to))} · ${esc(e.date)}</small></div><div class="r">${fmt(e.amount)}<br><button class="del" type="button" data-del="${e.id}">Undo</button></div></li>`).join('')
+     : '<li class="empty">No expenses yet.</li>';
+   $('tools').innerHTML = s.length
+@@ -457,6 +465,8 @@ async function loadGroup() {
+     ...d.expenses.map(e => ({ id: 'e' + e.id, rid: e.id, type: 'expense', desc: e.desc, cat: e.cat, amount: e.amount, paidBy: String(e.paidBy), split: e.split.map(String), ts: e.ts, date: dstr(e.ts) })),
+     ...d.settlements.map(s => ({ id: 's' + s.id, rid: s.id, type: 'settle', from: String(s.from), to: String(s.to), amount: s.amount, ts: s.ts, date: dstr(s.ts) }))
+   ].sort((a, b) => a.ts < b.ts ? -1 : a.ts > b.ts ? 1 : 0);
++  state.solo = d.group.type === 'individual';
++  ['h-people', 'h-settle', 'h-bal'].forEach(id => $(id).closest('section').hidden = state.solo);
+   renderMembers(); renderExpenseForm(); renderResults();
+   await loadStats();
+ }
+@@ -560,7 +570,7 @@ $('g-sel').addEventListener('change', async ev => {
+ $('g-form').addEventListener('submit', ev => {
+   ev.preventDefault();
+   run(ev.target, 'g-err', async () => {
+-    const d = await api('/groups', 'POST', { name: $('g-name').value });
++    const d = await api('/groups', 'POST', { name: $('g-name').value, type: $('g-type').value });
+     gid = String(d.id); ev.target.reset(); await loadGroups();
+   });
+ });
+@@ -606,7 +616,7 @@ document.addEventListener('click', async ev => {
+       await loadGroup();
+     } else if (t.dataset.del) {
+       const e = state.entries.find(x => x.id === t.dataset.del); if (!e) return;
+-      if (!confirm(e.type === 'expense' ? `Delete “${e.desc}”? Balances will change for everyone.` : 'Undo this payment?')) return;
++      if (!confirm(e.type === 'expense' ? `Delete “${e.desc}”?${state.solo ? '' : ' Balances will change for everyone.'}` : 'Undo this payment?')) return;
+       t.disabled = true;
+       await api('/' + (e.type === 'expense' ? 'expenses' : 'settlements') + '/' + e.rid, 'DELETE');
+       await loadGroup();
+diff --git a/server.js b/server.js
+index 941a4f4..b4bea66 100644
+--- a/server.js
++++ b/server.js
+@@ -198,26 +198,27 @@ app.patch('/api/me', auth, wrap(async (req, res) => {
+ /* ---------- groups ---------- */
+ app.get('/api/groups', auth, wrap(async (req, res) => {
+   const [r] = await pool.query(
+-    'SELECT g.id,g.name FROM expense_groups g JOIN group_members m ON m.group_id=g.id WHERE m.user_id=? ORDER BY g.id DESC', [req.uid]);
++    'SELECT g.id,g.name,g.type FROM expense_groups g JOIN group_members m ON m.group_id=g.id WHERE m.user_id=? ORDER BY g.id DESC', [req.uid]);
+   res.json(r);
+ }));
+ 
+ app.post('/api/groups', auth, wrap(async (req, res) => {
+   const name = String(req.body.name || '').trim().slice(0, 80);
+   if (!name) return bad(res, 'Give the group a name.');
++  const type = req.body.type === 'individual' ? 'individual' : 'team';
+   const c = await pool.getConnection();
+   try {
+     await c.beginTransaction();
+-    const [r] = await c.query('INSERT INTO expense_groups (name,created_by) VALUES (?,?)', [name, req.uid]);
++    const [r] = await c.query('INSERT INTO expense_groups (name,created_by,type) VALUES (?,?,?)', [name, req.uid, type]);
+     await c.query('INSERT INTO group_members (group_id,user_id) VALUES (?,?)', [r.insertId, req.uid]);
+     await c.commit();
+-    res.json({ id: r.insertId, name });
++    res.json({ id: r.insertId, name, type });
+   } catch (e) { await c.rollback(); throw e; } finally { c.release(); }
+ }));
+ 
+ app.get('/api/groups/:gid', auth, groupMember, wrap(async (req, res) => {
+   const gid = req.params.gid;
+-  const [[group]] = await pool.query('SELECT id,name FROM expense_groups WHERE id=?', [gid]);
++  const [[group]] = await pool.query('SELECT id,name,type FROM expense_groups WHERE id=?', [gid]);
+   const [members] = await pool.query(
+     'SELECT u.id,u.name,u.upi_id AS upi FROM group_members m JOIN users u ON u.id=m.user_id WHERE m.group_id=? ORDER BY u.id', [gid]);
+   const [exps] = await pool.query(
+@@ -234,6 +235,8 @@ app.get('/api/groups/:gid', auth, groupMember, wrap(async (req, res) => {
+ 
+ app.post('/api/groups/:gid/members', limit, auth, groupMember, wrap(async (req, res) => {
+   const email = String(req.body.email || '').trim().toLowerCase();
++  const [[own]] = await pool.query('SELECT type FROM expense_groups WHERE id=?', [req.params.gid]);
++  if (own.type === 'individual') return bad(res, 'A personal tracker is only for you. Create a team group to split costs.');
+   const [u] = await pool.query('SELECT id FROM users WHERE email=?', [email]);
+   if (!u.length) return bad(res, 'No Hisaab account with that email. Ask them to sign up first.', 404);
+   await pool.query('INSERT IGNORE INTO group_members (group_id,user_id) VALUES (?,?)', [req.params.gid, u[0].id]);
+@@ -301,6 +304,8 @@ app.use('/api', (req, res) => bad(res, 'Not found.', 404));
+ 
+ (async () => {
+   await pool.query(fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8'));
++  await pool.query("ALTER TABLE expense_groups ADD COLUMN type VARCHAR(10) NOT NULL DEFAULT 'team'")
++    .catch(e => { if (e.code !== 'ER_DUP_FIELDNAME') throw e; });
+   // add the category column once; later startups hit "duplicate column" and move on
+   await pool.query("ALTER TABLE expenses ADD COLUMN category VARCHAR(20) NOT NULL DEFAULT 'Other'")
+     .catch(e => { if (e.code !== 'ER_DUP_FIELDNAME') throw e; });
