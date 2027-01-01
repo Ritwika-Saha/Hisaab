@@ -88,7 +88,7 @@ app.post('/api/register/code', limit, wrap(async (req, res) => {
   if (u.length) return bad(res, 'That email is already registered. Log in instead.', 409);
   const code = String(crypto.randomInt(100000, 1000000));
   await pool.query('REPLACE INTO email_codes VALUES (?,?,0,NOW() + INTERVAL 10 MINUTE)', [email, sha(code)]);
-  if (!(await mail(email, 'Your Hisaab code', 'Your code is ' + code + '. It expires in 10 minutes.')))
+  if (!(await mail(email, 'Your RiSplit code', 'Your code is ' + code + '. It expires in 10 minutes.')))
     return bad(res, 'Could not send the email. Try again later.', 502);
   res.json({ ok: true });
 }));
@@ -110,7 +110,7 @@ app.post('/api/register', limit, wrap(async (req, res) => {
     const [r] = await pool.query('INSERT INTO users (name,email,password_hash,upi_id) VALUES (?,?,?,?)',
       [name, email, hash, upi || null]);
     await pool.query('DELETE FROM email_codes WHERE email=?', [email]);
-    mail(email, 'Welcome to Hisaab', 'Your Hisaab account is ready.');
+    mail(email, 'Welcome to RiSplit', 'Your RiSplit account is ready.');
     res.json({ token: signToken(r.insertId, hash), user: { id: r.insertId, name, email } });
   } catch (e) {
     if (e.code === 'ER_DUP_ENTRY') return bad(res, 'That email is already registered. Log in instead.', 409);
@@ -124,7 +124,7 @@ app.post('/api/login', limit, wrap(async (req, res) => {
   if (!r.length) return bad(res, 'No account with that email. Sign up first.', 404);
   if (!(await bcrypt.compare(String(req.body.password || ''), r[0].password_hash)))
     return bad(res, 'Wrong password.', 401);
-  mail(email, 'New Hisaab login', 'Your account was just logged in to. If this was not you, reset your password: ' + APP_URL);
+  mail(email, 'New RiSplit login', 'Your account was just logged in to. If this was not you, reset your password: ' + APP_URL);
   res.json({ token: signToken(r[0].id, r[0].password_hash), user: { id: r[0].id, name: r[0].name, email: r[0].email } });
 }));
 
@@ -142,7 +142,7 @@ app.post('/api/forgot', limit, wrap(async (req, res) => {
     const token = crypto.randomBytes(32).toString('hex');
     await pool.query('DELETE FROM password_resets WHERE user_id=?', [u[0].id]);
     await pool.query('INSERT INTO password_resets VALUES (?,?,NOW() + INTERVAL 30 MINUTE)', [sha(token), u[0].id]);
-    if (!(await mail(email, 'Reset your Hisaab password', 'Open this link within 30 minutes to set a new password:\n' + APP_URL + '/#reset=' + token))) return bad(res, 'Could not send the email. Try again later.', 502);
+    if (!(await mail(email, 'Reset your RiSplit password', 'Open this link within 30 minutes to set a new password:\n' + APP_URL + '/#reset=' + token))) return bad(res, 'Could not send the email. Try again later.', 502);
   }
   res.json({ ok: true });
 }));
@@ -151,7 +151,7 @@ async function setPassword(id, pw) {
   await pool.query('UPDATE users SET password_hash=? WHERE id=?', [await bcrypt.hash(pw, 10), id]);
   await pool.query('DELETE FROM password_resets WHERE user_id=?', [id]);
   const [[u]] = await pool.query('SELECT email,password_hash FROM users WHERE id=?', [id]);
-  mail(u.email, 'Your Hisaab password was changed', 'If you did not do this, reset it now: ' + APP_URL);
+  mail(u.email, 'Your RiSplit password was changed', 'If you did not do this, reset it now: ' + APP_URL);
   return u.password_hash;
 }
 const validPw = p => p.length >= 8 && p.length <= 72;
@@ -191,7 +191,7 @@ app.patch('/api/me', auth, wrap(async (req, res) => {
   if (!name || (upi && !UPI.test(upi))) return bad(res, 'Enter a name, and a UPI ID like name@bank.');
   const [[u]] = await pool.query('SELECT email,upi_id FROM users WHERE id=?', [req.uid]);
   await pool.query('UPDATE users SET name=?, upi_id=? WHERE id=?', [name, upi || null, req.uid]);
-  if ((u.upi_id || '') !== upi) mail(u.email, 'Your Hisaab UPI ID was changed', 'If this was not you, change your password now: ' + APP_URL);
+  if ((u.upi_id || '') !== upi) mail(u.email, 'Your RiSplit UPI ID was changed', 'If this was not you, change your password now: ' + APP_URL);
   res.json({ ok: true });
 }));
 
@@ -275,10 +275,10 @@ app.post('/api/groups/:gid/members', limit, auth, groupMember, wrap(async (req, 
   const [[own]] = await pool.query('SELECT type FROM expense_groups WHERE id=?', [req.params.gid]);
   if (own.type === 'individual') return bad(res, 'A personal tracker is only for you. Create a team group to split costs.');
   const [u] = await pool.query('SELECT id FROM users WHERE email=?', [email]);
-  if (!u.length) return bad(res, 'No Hisaab account with that email. Ask them to sign up first.', 404);
+  if (!u.length) return bad(res, 'No RiSplit account with that email. Ask them to sign up first.', 404);
   await pool.query('INSERT IGNORE INTO group_members (group_id,user_id) VALUES (?,?)', [req.params.gid, u[0].id]);
   const [[g]] = await pool.query('SELECT name FROM expense_groups WHERE id=?', [req.params.gid]);
-  mail(email, 'You were added to a Hisaab group', 'You are now in "' + g.name + '": ' + APP_URL);
+  mail(email, 'You were added to a RiSplit group', 'You are now in "' + g.name + '": ' + APP_URL);
   res.json({ ok: true });
 }));
 
@@ -379,5 +379,5 @@ app.use('/api', (req, res) => bad(res, 'Not found.', 404));
   // add the category column once; later startups hit "duplicate column" and move on
   await pool.query("ALTER TABLE expenses ADD COLUMN category VARCHAR(20) NOT NULL DEFAULT 'Other'")
     .catch(e => { if (e.code !== 'ER_DUP_FIELDNAME') throw e; });
-  app.listen(PORT, () => console.log('Hisaab running on port ' + PORT));
+  app.listen(PORT, () => console.log('RiSplit running on port ' + PORT));
 })().catch(e => { console.error('Startup failed:', e.message); process.exit(1); });
