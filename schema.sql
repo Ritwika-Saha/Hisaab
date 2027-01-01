@@ -58,3 +58,10 @@ CREATE TABLE IF NOT EXISTS settlements (
   FOREIGN KEY (from_user) REFERENCES users(id),
   FOREIGN KEY (to_user)   REFERENCES users(id)
 );
+
+CREATE TABLE IF NOT EXISTS password_resets (
+  token_hash CHAR(64) PRIMARY KEY,
+  user_id    BIGINT UNSIGNED NOT NULL,
+  expires_at DATETIME NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
