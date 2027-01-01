@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hisaab – split shared expenses, settle in fewer payments</title>
+<title>RiSplit – split shared expenses, settle in fewer payments</title>
 <meta name="description" content="Track shared expenses with roommates and friends, see who owes whom, and settle up with the minimum number of UPI payments.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%BE%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -103,7 +103,7 @@ summary{cursor:pointer;font-weight:700}
 .axis{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem}
 meter{width:100%}
 /* dashboard */
-.nav{display:flex;gap:6px;margin-bottom:18px}
+.nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
 .nav button,#periods button{border-radius:999px}
 #periods button{background:var(--surface);color:var(--muted);border:1px solid var(--line)}
 #periods button.on,.nav button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
@@ -131,14 +131,18 @@ meter{width:100%}
 [data-theme="dark"] .tab.on,[data-theme="dark"] .av{color:var(--bg)}
 .dark .btn:not(.ghost){color:#1B2440}
 #theme{float:right}
+.steps{margin:0;padding-left:36px}
+#fab{position:fixed;right:20px;bottom:20px;width:56px;height:56px;border-radius:50%;font-size:2rem;line-height:1;padding:0;box-shadow:0 4px 14px #0005}
+.vals{display:grid;gap:8px;margin-top:10px}
+.vals label{display:grid;grid-template-columns:1fr 120px;align-items:center;gap:8px;margin:0}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <button type="button" class="ghost small" id="theme"></button>
-    <h1>Hisaab</h1>
-    <p>Add what everyone spent. Hisaab shows who owes whom and settles the whole group in the fewest possible payments.</p>
+    <h1>RiSplit</h1>
+    <p>Add what everyone spent. RiSplit shows who owes whom and settles the whole group in the fewest possible payments.</p>
   </header>
 
   <!-- Login / sign up -->
@@ -174,6 +178,12 @@ meter{width:100%}
         <p class="err" id="r-err" role="status"></p>
       </form>
     </section>
+    <div class="stack">
+    <ol class="card steps">
+      <li><b>Create a tracker</b> for your flat, trip or friends.</li>
+      <li><b>Add expenses</b> and split them your way.</li>
+      <li><b>Settle up</b> in as few payments as possible, by UPI.</li>
+    </ol>
     <section class="sample" aria-label="Example of a settled group">
       <p>Example: Goa trip, 3 friends</p>
       <p><span>Asha paid for the hotel</span><span>₹900</span></p>
@@ -183,22 +193,27 @@ meter{width:100%}
       <p><span>Ravi pays Asha</span><span class="pos">₹150</span></p>
       <p><span>Meera pays Asha</span><span class="pos">₹300</span></p>
     </section>
+    </div>
   </main>
 
   <!-- App -->
   <main id="app-view" hidden>
     <div class="bar"><span>Signed in as <strong id="who"></strong></span><button class="ghost small" id="logout" type="button">Log out</button></div>
 
-    <nav class="nav"><button type="button" class="on" data-view="dash">Dashboard</button><button type="button" data-view="manage">Trackers and settings</button></nav>
+    <nav class="nav"><button type="button" class="on" data-view="dash">Dashboard</button><button type="button" data-view="manage">Trackers</button><button type="button" data-view="friends">Friends</button><button type="button" data-view="activity">Activity</button></nav>
     <div id="dash">
       <section aria-labelledby="h-me">
         <h2 id="h-me">Your spending</h2>
+        <div class="kpis" id="totals"></div>
         <div id="budget"></div>
         <div id="periods"></div>
         <div id="mine"></div>
         <div class="tools"><button type="button" class="ghost small" data-csv>Download CSV</button></div>
       </section>
     </div>
+    <section id="activity" class="card" hidden><h2>All activity</h2><ul class="hist" id="timeline"></ul></section>
+    <section id="friends" class="card" hidden><h2>Friends</h2><div id="friend-list"></div></section>
+    <button type="button" id="fab" aria-label="Add expense">+</button>
     <div class="stack" id="manage" hidden>
       <section class="card" aria-labelledby="h-group">
         <h2 id="h-group">Your trackers</h2>
@@ -215,23 +230,6 @@ meter{width:100%}
 
       <div class="grid" id="group-body" hidden>
         <div class="stats" id="stats"></div>
-        <div class="col">
-          <section class="card" aria-labelledby="h-people">
-            <h2 id="h-people">People</h2>
-            <ul class="chips" id="members"></ul>
-            <form id="member-form" class="inline" autocomplete="off">
-              <div><label for="m-email">Add by email</label><input id="m-email" type="email" placeholder="friend@example.com" required></div>
-              <button type="submit">Add</button>
-            </form>
-            <p class="err" id="m-err" role="alert"></p>
-          </section>
-
-          <section class="card" aria-labelledby="h-exp">
-            <h2 id="h-exp">Add an expense</h2>
-            <form id="exp-form" autocomplete="off"></form>
-          </section>
-        </div>
-
         <div class="col">
           <section class="card dark" aria-labelledby="h-settle">
             <h2 id="h-settle">Settle up</h2>
@@ -250,7 +248,33 @@ meter{width:100%}
             <div class="tools" id="tools"></div>
           </section>
         </div>
+
+        <div class="col">
+          <section class="card" aria-labelledby="h-people">
+            <h2 id="h-people">People</h2>
+            <ul class="chips" id="members"></ul>
+            <form id="member-form" class="inline" autocomplete="off">
+              <div><label for="m-email">Add by email</label><input id="m-email" type="email" placeholder="friend@example.com" required></div>
+              <button type="submit">Add</button>
+            </form>
+            <p class="err" id="m-err" role="alert"></p>
+          </section>
+
+          <section class="card" aria-labelledby="h-exp">
+            <h2 id="h-exp">Add an expense</h2>
+            <form id="exp-form" autocomplete="off"></form>
+          </section>
+        </div>
       </div>
+      <details class="card" id="g-settings" hidden>
+        <summary>Tracker settings</summary>
+        <form id="rename-form" class="inline">
+          <div><label for="g-rename">Tracker name</label><input id="g-rename" type="text" maxlength="80" required></div>
+          <button type="submit">Rename</button>
+        </form>
+        <p class="err" id="rn-err" role="status"></p>
+        <button type="button" class="ghost small" id="g-delete">Delete tracker</button>
+      </details>
       <details class="card">
         <summary>Personalise</summary>
         <form id="me-form">
@@ -293,7 +317,7 @@ const store = {
 const dstr = ts => new Date(ts).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 
 let token = store.get('hisaab.token'), gid = store.get('hisaab.gid');
-let me = null, groups = [], mode = 'login';
+let me = null, groups = [], mode = 'login', editing = null;
 let state = { members: [], entries: [] };           // members: {id,name,upi}  entries: expenses + settlements
 const av = n => `<span class="av" aria-hidden="true">${esc([...n.trim()][0] || '?').toUpperCase()}</span>`;
 const name = id => (state.members.find(x => x.id === id) || { name: 'Someone' }).name;
@@ -326,31 +350,54 @@ function balances() {
   for (const e of state.entries) {
     if (e.type === 'expense') {
       n[e.paidBy] += e.amount;
-      const k = e.split.length, base = Math.floor(e.amount / k);
-      let rem = e.amount - base * k;
-      e.split.forEach((id, i) => { n[id] -= base + (i < rem ? 1 : 0); });
+      e.split.forEach(id => { n[id] -= e.shares[id]; });
     } else { n[e.from] += e.amount; n[e.to] -= e.amount; }
   }
   return n;
 }
-function settlements() {
-  const n = balances(), cr = [], db = [], out = [];
-  for (const id in n) { if (n[id] > 0) cr.push({ id, v: n[id] }); else if (n[id] < 0) db.push({ id, v: -n[id] }); }
-  while (cr.length && db.length) {
-    cr.sort((a, b) => b.v - a.v); db.sort((a, b) => b.v - a.v);
-    const c = cr[0], d = db[0], x = Math.min(c.v, d.v);
-    out.push({ from: d.id, to: c.id, amount: x });
-    c.v -= x; d.v -= x;
-    if (!c.v) cr.shift();
-    if (!d.v) db.shift();
+// Fewest payments: split people into as many zero-sum circles as possible (each circle of k needs k-1),
+// then match biggest debtor with biggest creditor inside each circle. Above 15 people it skips the search.
+function circles(list) {
+  const n = list.length;
+  if (n > 15 || n < 4) return [list];
+  const sums = new Array(1 << n).fill(0), best = new Array(1 << n).fill(0);
+  for (let m = 1; m < 1 << n; m++) {
+    const low = 31 - Math.clz32(m & -m);
+    sums[m] = sums[m & (m - 1)] + list[low].v;
+    for (let i = 0; i < n; i++) if (m >> i & 1) best[m] = Math.max(best[m], best[m ^ (1 << i)]);
+    if (!sums[m]) best[m]++;
+  }
+  const out = [];
+  let m = (1 << n) - 1, cur = [];
+  while (m) {
+    const want = best[m] - (sums[m] ? 0 : 1);
+    const i = list.findIndex((_, i) => m >> i & 1 && best[m ^ (1 << i)] === want);
+    cur.push(list[i]); m ^= 1 << i;
+    if (!sums[m]) { out.push(cur); cur = []; }
   }
   return out;
 }
+function plan(n) {
+  const out = [];
+  for (const circle of circles(Object.entries(n).filter(x => x[1]).map(([id, v]) => ({ id, v })))) {
+    const cr = circle.filter(x => x.v > 0).map(x => ({ ...x })), db = circle.filter(x => x.v < 0).map(x => ({ id: x.id, v: -x.v }));
+    while (cr.length && db.length) {
+      cr.sort((a, b) => b.v - a.v); db.sort((a, b) => b.v - a.v);
+      const c = cr[0], d = db[0], x = Math.min(c.v, d.v);
+      out.push({ from: d.id, to: c.id, amount: x });
+      c.v -= x; d.v -= x;
+      if (!c.v) cr.shift();
+      if (!d.v) db.shift();
+    }
+  }
+  return out;
+}
+const settlements = () => plan(balances());
 function upiLink(to, amount) {
   const m = state.members.find(x => x.id === to);
   if (!m || !m.upi) return null;
   return 'upi://pay?pa=' + encodeURIComponent(m.upi) + '&pn=' + encodeURIComponent(m.name) +
-    '&am=' + (amount / 100).toFixed(2) + '&cu=INR&tn=' + encodeURIComponent('Hisaab settle up');
+    '&am=' + (amount / 100).toFixed(2) + '&cu=INR&tn=' + encodeURIComponent('RiSplit settle up');
 }
 
 /* ---------- rendering ---------- */
@@ -389,9 +436,27 @@ function renderExpenseForm() {
       <div><label for="e-amt">Amount (₹)</label><input id="e-amt" type="number" min="0.01" step="0.01" inputmode="decimal" required></div>
       <div${solo ? ' hidden' : ''}><label for="e-paid">Paid by</label><select id="e-paid">${opts}</select></div>
     </div>
-    <div class="row"${solo ? ' hidden' : ''}><div><label id="split-l">Split equally between</label><div class="checks" role="group" aria-labelledby="split-l">${checks}</div></div></div>
-    <button type="submit">Add expense</button>
+    <div class="row"${solo ? ' hidden' : ''}><div><label id="split-l">Split between</label><div class="checks" role="group" aria-labelledby="split-l">${checks}</div></div></div>
+    <div class="row"${solo ? ' hidden' : ''}><div><label for="e-mode">How to split</label><select id="e-mode"><option value="equal">Equally</option><option value="exact">Exact amounts (₹)</option><option value="percent">Percentage</option><option value="shares">Shares</option></select><div class="vals" id="e-vals"></div></div></div>
+    <button type="submit">${editing ? 'Save changes' : 'Add expense'}</button>${editing ? ' <button type="button" class="ghost" id="e-cancel">Cancel</button>' : ''}
     <p class="err" id="e-err" role="alert"></p>`;
+  if (editing) fillExpense(editing);
+}
+
+// One input per ticked person, for unequal splits
+function renderValues(preset) {
+  const box = $('e-vals'), mode = $('e-mode').value, old = preset || {};
+  if (!preset) box.querySelectorAll('input').forEach(x => old[x.dataset.id] = x.value);
+  box.innerHTML = mode === 'equal' ? '' : [...$('exp-form').querySelectorAll('input[name=split]:checked')].map(x =>
+    `<label>${esc(name(x.value))}<input type="number" min="0.01" step="0.01" data-id="${x.value}" value="${esc(old[x.value] || (mode === 'shares' ? 1 : ''))}" required></label>`).join('');
+}
+
+function fillExpense(e) {
+  $('e-desc').value = e.desc; $('e-cat').value = e.cat; $('e-amt').value = e.amount / 100; $('e-paid').value = e.paidBy;
+  $('exp-form').querySelectorAll('input[name=split]').forEach(x => x.checked = e.split.includes(x.value));
+  const v = e.split.map(id => e.shares[id]), equal = Math.max(...v) - Math.min(...v) <= 1;
+  $('e-mode').value = equal ? 'equal' : 'exact';
+  renderValues(Object.fromEntries(e.split.map(id => [id, e.shares[id] / 100])));
 }
 
 function renderResults() {
@@ -410,6 +475,7 @@ function renderResults() {
           <div class="acts">
             ${link ? `<a class="btn small" href="${link}">Pay with UPI</a>` : ''}
             <button class="ghost small" type="button" data-paid="${i}">Mark as paid</button>
+            <button class="ghost small" type="button" data-part="${i}">Record part payment</button>
           </div></div>`;
       }).join('');
   }
@@ -430,7 +496,7 @@ function renderResults() {
   }).join('');
   $('history').innerHTML = state.entries.length
     ? [...state.entries].reverse().map(e => e.type === 'expense'
-        ? `<li><div>${esc(e.desc)}<small>${esc(e.cat)} · ${state.solo ? '' : `${esc(name(e.paidBy))} paid · split ${e.split.length} way${e.split.length > 1 ? 's' : ''} · `}${esc(e.date)}</small></div><div class="r">${fmt(e.amount)}<br><button class="del" type="button" data-del="${e.id}">Delete</button></div></li>`
+        ? `<li><div>${esc(e.desc)}<small>${esc(e.cat)} · ${state.solo ? '' : `${esc(name(e.paidBy))} paid · split ${e.split.length} way${e.split.length > 1 ? 's' : ''} · `}${esc(e.date)}</small></div><div class="r">${fmt(e.amount)}<br><button class="del" type="button" data-del="${e.id}">Delete</button> <button class="del" type="button" data-edit="${e.id}">Edit</button></div></li>`
         : `<li><div>Payment<small>${esc(name(e.from))} paid ${esc(name(e.to))} · ${esc(e.date)}</small></div><div class="r">${fmt(e.amount)}<br><button class="del" type="button" data-del="${e.id}">Undo</button></div></li>`).join('')
     : '<li class="empty">No expenses yet.</li>';
   $('tools').innerHTML = s.length
@@ -503,20 +569,71 @@ function renderMine() {
   $('mine').innerHTML = `<div class="hero">Your share, ${PERIODS[period][0].toLowerCase()}<strong>${fmt(share)}</strong>${change === null ? '' : `${Math.abs(change)}% ${change > 0 ? 'more' : 'less'} than the stretch just before`}</div>
     <div class="kpis"><div>You paid<b>${fmt(sum(list, 'paid'))}</b></div><div>Daily average<b>${fmt(Math.round(share / days))}</b></div><div>Top category<b>${cats[0] ? esc(cats[0][0]) : 'None yet'}</b></div><div>Expenses<b>${list.length}</b></div></div>` +
     (share ? trend(list, from) + `<div class="charts">${donut(cats, share)}${ranking(group(list, 'grp'))}</div>` : '') +
+    (rows.length ? months() : '') +
     (recent.length ? '<div class="panel" style="margin-top:12px"><h2>Latest</h2>' + recent.map(r => `<div class="bal"><span>${esc(r.descr)} (${dstr(r.ts)})</span><span>${fmt(Number(r.share))}</span></div>`).join('') + '</div>'
-      : '<p class="panel empty">No spending in this period. Add an expense under Trackers and settings.</p>');
+      : '<p class="panel empty">No spending in this period. Add an expense under Trackers.</p>');
 }
-async function loadStats() { rows = await api('/stats'); renderMine(); }
+async function loadStats() {
+  let o;
+  [rows, o] = await Promise.all([api('/stats'), api('/overview')]);
+  renderMine(); renderOverview(o);
+}
+function renderOverview(o) {
+  const my = String(me.id), friends = {};
+  let owed = 0, owe = 0;
+  for (const g of o.groups) {
+    const n = {}, people = o.members.filter(m => m.gid === g.id);
+    people.forEach(m => n[m.id] = 0);
+    const ids = new Set();
+    o.expenses.filter(e => e.gid === g.id).forEach(e => { n[e.paidBy] += e.amount; ids.add(e.id); });
+    o.splits.filter(s => ids.has(s.eid)).forEach(s => n[s.uid] -= s.share);
+    o.settlements.filter(s => s.gid === g.id).forEach(s => { n[s.from] += s.amount; n[s.to] -= s.amount; });
+    if (n[my] > 0) owed += n[my]; else owe -= n[my];
+    people.filter(m => String(m.id) !== my).forEach(m => {
+      const f = friends[m.id] = friends[m.id] || { name: m.name, groups: [], net: 0 };
+      f.groups.push(g.name);
+    });
+    // net with each friend follows the suggested settle-up payments
+    for (const p of plan(n)) {
+      if (p.to === my) friends[p.from].net += p.amount;
+      if (p.from === my) friends[p.to].net -= p.amount;
+    }
+  }
+  $('totals').innerHTML = `<div>You are owed<b class="pos">${fmt(owed)}</b></div><div>You owe<b class="neg">${fmt(owe)}</b></div>`;
+  $('friend-list').innerHTML = Object.values(friends).sort((a, b) => a.name.localeCompare(b.name)).map(f =>
+    `<div class="bal"><span>${av(f.name)}<span>${esc(f.name)}<br><small>${esc(f.groups.join(', '))}</small></span></span>${f.net > 0 ? `<span class="pos">pays you ${fmt(f.net)}</span>` : f.net < 0 ? `<span class="neg">you pay ${fmt(-f.net)}</span>` : '<span class="zero">settled</span>'}</div>`).join('')
+    || '<p class="empty">Add someone to a team tracker to see them here.</p>';
+  const who = (g, id) => (o.members.find(m => m.gid === g && m.id === id) || { name: 'Someone' }).name;
+  const tracker = id => o.groups.find(g => g.id === id).name;
+  const all = [
+    ...o.expenses.map(e => ({ ...e, title: e.descr, sub: who(e.gid, e.paidBy) + ' paid' })),
+    ...o.settlements.map(s => ({ ...s, title: 'Payment', sub: who(s.gid, s.from) + ' paid ' + who(s.gid, s.to) }))
+  ].sort((a, b) => new Date(b.ts) - new Date(a.ts)).slice(0, 100);
+  $('timeline').innerHTML = all.map(x => `<li><div>${esc(x.title)}<small>${esc(tracker(x.gid))} · ${esc(x.sub)} · ${dstr(x.ts)}</small></div><div class="r">${fmt(x.amount)}</div></li>`).join('') || '<li class="empty">Nothing yet.</li>';
+}
+// Last six calendar months, whatever period is selected
+function months() {
+  const now = new Date();
+  const list = [5, 4, 3, 2, 1, 0].map(k => {
+    const from = new Date(now.getFullYear(), now.getMonth() - k, 1), to = new Date(now.getFullYear(), now.getMonth() - k + 1, 1);
+    return [from.toLocaleDateString('en-IN', { month: 'short', year: '2-digit' }), sum(rows.filter(r => new Date(r.ts) >= from && new Date(r.ts) < to))];
+  });
+  const max = Math.max(1, ...list.map(x => x[1]));
+  return '<div class="panel" style="margin-top:12px"><h2>Monthly comparison</h2>' + list.map(x => `<div class="line"><span>${x[0]}</span><span>${fmt(x[1])}</span></div><div class="track"><i style="width:${x[1] / max * 100}%;background:var(--accent)"></i></div>`).join('') + '</div>';
+}
 
 /* ---------- loading ---------- */
 async function loadGroup() {
   const d = await api('/groups/' + gid);
   state.members = d.members.map(m => ({ id: String(m.id), name: m.name, upi: m.upi || '' }));
   state.entries = [
-    ...d.expenses.map(e => ({ id: 'e' + e.id, rid: e.id, type: 'expense', desc: e.desc, cat: e.cat, amount: e.amount, paidBy: String(e.paidBy), split: e.split.map(String), ts: e.ts, date: dstr(e.ts) })),
+    ...d.expenses.map(e => ({ id: 'e' + e.id, rid: e.id, shares: e.shares, type: 'expense', desc: e.desc, cat: e.cat, amount: e.amount, paidBy: String(e.paidBy), split: e.split.map(String), ts: e.ts, date: dstr(e.ts) })),
     ...d.settlements.map(s => ({ id: 's' + s.id, rid: s.id, type: 'settle', from: String(s.from), to: String(s.to), amount: s.amount, ts: s.ts, date: dstr(s.ts) }))
   ].sort((a, b) => a.ts < b.ts ? -1 : a.ts > b.ts ? 1 : 0);
   state.solo = d.group.type === 'individual';
+  if (editing && !state.entries.some(x => x.id === editing.id)) editing = null;
+  $('g-settings').hidden = String(d.group.createdBy) !== String(me.id);
+  $('g-rename').value = d.group.name;
   ['h-people', 'h-settle', 'h-bal'].forEach(id => $(id).closest('section').hidden = state.solo);
   renderMembers(); renderExpenseForm(); renderResults();
   await loadStats();
@@ -527,7 +644,7 @@ async function loadGroups() {
   if (!groups.some(g => String(g.id) === gid)) gid = groups[0] ? String(groups[0].id) : null;
   store.set('hisaab.gid', gid);
   renderGroups();
-  if (gid) await loadGroup(); else await loadStats();
+  if (gid) await loadGroup(); else { $('g-settings').hidden = true; await loadStats(); }
 }
 
 async function boot() {
@@ -625,12 +742,12 @@ $('auth-form').addEventListener('submit', ev => {
 });
 
 $('logout').addEventListener('click', () => {
-  setToken(null); gid = null; store.set('hisaab.gid', null); groups = []; state = { members: [], entries: [] };
+  setToken(null); editing = null; showView('dash'); gid = null; store.set('hisaab.gid', null); groups = []; state = { members: [], entries: [] };
   show(false);
 });
 
 $('g-sel').addEventListener('change', async ev => {
-  gid = ev.target.value; store.set('hisaab.gid', gid);
+  editing = null; gid = ev.target.value; store.set('hisaab.gid', gid);
   try { await loadGroup(); } catch (e) { $('g-err').textContent = e.message; }
 });
 
@@ -650,6 +767,10 @@ $('member-form').addEventListener('submit', ev => {
   });
 });
 
+$('exp-form').addEventListener('change', ev => {
+  if (ev.target.name === 'split' || ev.target.id === 'e-mode') renderValues();
+});
+
 $('exp-form').addEventListener('submit', ev => {
   ev.preventDefault();
   run(ev.target, 'e-err', async () => {
@@ -657,27 +778,62 @@ $('exp-form').addEventListener('submit', ev => {
     const split = [...ev.target.querySelectorAll('input[name=split]:checked')].map(x => Number(x.value));
     if (!amount || amount < 1) throw new Error('Enter an amount greater than zero.');
     if (!split.length) throw new Error('Pick at least one person to split with.');
-    await api('/groups/' + gid + '/expenses', 'POST', { desc: $('e-desc').value, cat: $('e-cat').value, amount, paidBy: Number($('e-paid').value), split });
+    const values = Object.fromEntries([...$('e-vals').querySelectorAll('input')].map(x => [x.dataset.id, Number(x.value)]));
+    const body = { desc: $('e-desc').value, cat: $('e-cat').value, amount, paidBy: Number($('e-paid').value), split, mode: $('e-mode').value, values };
+    await api(editing ? '/expenses/' + editing.rid : '/groups/' + gid + '/expenses', editing ? 'PUT' : 'POST', body);
+    editing = null;
     await loadGroup();
   });
 });
 
+function showView(view) {
+  for (const v of ['dash', 'manage', 'friends', 'activity']) $(v).hidden = v !== view;
+  document.querySelectorAll('.nav button').forEach(x => x.classList.toggle('on', x.dataset.view === view));
+}
+
+$('rename-form').addEventListener('submit', ev => {
+  ev.preventDefault();
+  run(ev.target, 'rn-err', async () => {
+    await api('/groups/' + gid, 'PATCH', { name: $('g-rename').value });
+    await loadGroups();
+  });
+});
+
 function summaryText() {
-  return 'Hisaab – settle up:\n' + settlements().map(p => `${name(p.from)} pays ${name(p.to)} ${fmt(p.amount)}`).join('\n');
+  return 'RiSplit – settle up:\n' + settlements().map(p => `${name(p.from)} pays ${name(p.to)} ${fmt(p.amount)}`).join('\n');
 }
 
 document.addEventListener('click', async ev => {
   const t = ev.target.closest('button'); if (!t) return;
   try {
     if (t.dataset.view) {
-      for (const v of ['dash', 'manage']) $(v).hidden = v !== t.dataset.view;
-      document.querySelectorAll('.nav button').forEach(x => x.classList.toggle('on', x === t));
+      showView(t.dataset.view);
     }
     else if ('csv' in t.dataset) {
       const q = v => '"' + String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"';
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob(['\ufeff' + [['Date','Group','Description','Category','Your share','You paid'], ...rows.map(r => [dstr(r.ts) + ' ' + new Date(r.ts).getFullYear(), r.grp, r.descr, r.cat, r.share / 100, r.paid / 100])].map(x => x.map(q).join(',')).join('\n')], { type: 'text/csv' }));
-      a.download = 'hisaab.csv'; a.click();
+      a.download = 'risplit.csv'; a.click();
+    }
+    else if (t.dataset.part !== undefined) {
+      const p = settlements()[+t.dataset.part]; if (!p) return;
+      const text = prompt(`How much did ${name(p.from)} pay ${name(p.to)}? (up to ${fmt(p.amount)})`);
+      if (text === null) return;
+      const amount = Math.round(Number(text) * 100);
+      if (!(amount > 0 && amount <= p.amount)) throw new Error('Enter an amount between 0 and ' + fmt(p.amount) + '.');
+      await api('/groups/' + gid + '/settlements', 'POST', { from: Number(p.from), to: Number(p.to), amount });
+      await loadGroup();
+    } else if (t.dataset.edit) {
+      editing = state.entries.find(x => x.id === t.dataset.edit); renderExpenseForm();
+      $('exp-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else if (t.id === 'e-cancel') { editing = null; renderExpenseForm(); }
+    else if (t.id === 'fab') {
+      if (!gid) { showView('manage'); $('g-name').focus(); return; }
+      editing = null; renderExpenseForm(); showView('manage');
+      $('exp-form').scrollIntoView({ block: 'center' }); if ($('e-desc')) $('e-desc').focus();
+    } else if (t.id === 'g-delete') {
+      if (!confirm('Delete this tracker with all its expenses and payments, for everyone?')) return;
+      await api('/groups/' + gid, 'DELETE'); gid = null; await loadGroups();
     }
     else if (t.dataset.period) { period = t.dataset.period; renderMine(); }
     else if (t.dataset.paid !== undefined) {
