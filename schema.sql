@@ -1,4 +1,4 @@
--- Hisaab MySQL schema (MySQL 8+). server.js runs this file on startup, so it is safe to re-run.
+-- RiSplit MySQL schema (MySQL 8+). server.js runs this file on startup, so it is safe to re-run.
 -- Money is stored in paise (integers) to avoid decimal rounding errors.
 
 CREATE TABLE IF NOT EXISTS users (
