@@ -1,8 +1,30 @@
 diff --git a/public/index.html b/public/index.html
-index c80c166..b3feb02 100644
+index c80c166..fc2bd06 100644
 --- a/public/index.html
 +++ b/public/index.html
-@@ -167,11 +167,14 @@ meter{width:100%}
+@@ -122,14 +122,15 @@ meter{width:100%}
+       <form id="auth-form">
+         <div class="row" data-reg hidden><div><label for="a-name">Name</label><input id="a-name" type="text" maxlength="60" autocomplete="name"></div></div>
+         <div class="row"><div><label for="a-email">Email</label><input id="a-email" type="email" required autocomplete="email"></div></div>
+-        <div class="row"><div><label for="a-pw">Password</label><input id="a-pw" type="password" minlength="8" required autocomplete="current-password"></div></div>
+-        <div class="row" data-reg hidden><div><label for="a-upi">UPI ID (optional)</label><input id="a-upi" type="text" placeholder="name@bank" autocomplete="off"></div></div>
+-        <div class="row" data-reg hidden><div class="inline">
+-          <div><label for="a-code">Email code</label><input id="a-code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
+-          <button type="button" class="ghost" id="send-code">Send code</button>
+-        </div></div>
++        <div class="row"><div><label for="a-pw">Password</label><input id="a-pw" type="password" minlength="8" maxlength="72" required autocomplete="current-password"></div></div>
++        <div class="row" data-reg hidden><div><label for="a-upi">UPI ID (optional)</label><input id="a-upi" type="text" placeholder="name@bank" pattern="[\w.\-]{2,}@\w{2,}" autocomplete="off"></div></div>
++        <div id="code-step" hidden>
++          <p id="code-to"></p>
++          <div class="row"><div><label for="a-code">6-digit code</label><input id="a-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"></div></div>
++        </div>
+         <button type="submit" id="auth-btn">Log in</button>
+         <p class="err" id="auth-err" role="alert"></p>
++        <div class="tools" id="code-acts" hidden><button type="button" class="ghost small" id="resend">Resend code</button><button type="button" class="ghost small" id="back">Change details</button></div>
+       </form>
+       <button type="button" class="link" id="forgot">Forgot password?</button>
+       <form id="forgot-form" hidden>
+@@ -167,11 +168,14 @@ meter{width:100%}
          <div class="tools"><button type="button" class="ghost small" data-csv>Download CSV</button></div>
        </section>
        <section class="card" aria-labelledby="h-group">
@@ -21,7 +43,7 @@ index c80c166..b3feb02 100644
          </form>
          <p class="err" id="g-err" role="alert"></p>
        </section>
-@@ -331,7 +334,7 @@ function show(app) {
+@@ -331,7 +335,7 @@ function show(app) {
  
  function renderGroups() {
    $('g-pick').hidden = groups.length < 1;
@@ -30,7 +52,7 @@ index c80c166..b3feb02 100644
    $('group-body').hidden = !gid;
  }
  
-@@ -341,17 +344,18 @@ function renderMembers() {
+@@ -341,17 +345,18 @@ function renderMembers() {
  
  function renderExpenseForm() {
    const f = $('exp-form');
@@ -53,7 +75,7 @@ index c80c166..b3feb02 100644
      <button type="submit">Add expense</button>
      <p class="err" id="e-err" role="alert"></p>`;
  }
-@@ -381,6 +385,10 @@ function renderResults() {
+@@ -381,6 +386,10 @@ function renderResults() {
    $('stats').innerHTML = `<div>Group spending<strong>${fmt(total)}</strong></div>
      <div>${mine > 0 ? 'You get back' : mine < 0 ? 'You owe' : 'Your balance'}<strong class="${mine > 0 ? 'pos' : mine < 0 ? 'neg' : ''}">${fmt(Math.abs(mine))}</strong></div>
      <div>Payments left<strong>${s.length}</strong></div>`;
@@ -64,7 +86,7 @@ index c80c166..b3feb02 100644
    $('balances').innerHTML = state.members.map(m => {
      const v = n[m.id];
      const t = v > 0 ? `<span class="pos">gets back ${fmt(v)}</span>` : v < 0 ? `<span class="neg">owes ${fmt(-v)}</span>` : '<span class="zero">settled</span>';
-@@ -388,7 +396,7 @@ function renderResults() {
+@@ -388,7 +397,7 @@ function renderResults() {
    }).join('');
    $('history').innerHTML = state.entries.length
      ? [...state.entries].reverse().map(e => e.type === 'expense'
@@ -73,7 +95,7 @@ index c80c166..b3feb02 100644
          : `<li><div>Payment<small>${esc(name(e.from))} paid ${esc(name(e.to))} · ${esc(e.date)}</small></div><div class="r">${fmt(e.amount)}<br><button class="del" type="button" data-del="${e.id}">Undo</button></div></li>`).join('')
      : '<li class="empty">No expenses yet.</li>';
    $('tools').innerHTML = s.length
-@@ -457,6 +465,8 @@ async function loadGroup() {
+@@ -457,6 +466,8 @@ async function loadGroup() {
      ...d.expenses.map(e => ({ id: 'e' + e.id, rid: e.id, type: 'expense', desc: e.desc, cat: e.cat, amount: e.amount, paidBy: String(e.paidBy), split: e.split.map(String), ts: e.ts, date: dstr(e.ts) })),
      ...d.settlements.map(s => ({ id: 's' + s.id, rid: s.id, type: 'settle', from: String(s.from), to: String(s.to), amount: s.amount, ts: s.ts, date: dstr(s.ts) }))
    ].sort((a, b) => a.ts < b.ts ? -1 : a.ts > b.ts ? 1 : 0);
@@ -82,7 +104,75 @@ index c80c166..b3feb02 100644
    renderMembers(); renderExpenseForm(); renderResults();
    await loadStats();
  }
-@@ -560,7 +570,7 @@ $('g-sel').addEventListener('change', async ev => {
+@@ -483,15 +494,30 @@ async function boot() {
+ }
+ 
+ /* ---------- events ---------- */
+-$('send-code').addEventListener('click', async ev => {
+-  const b = ev.target;
+-  if (!$('a-email').reportValidity()) return;
+-  b.disabled = true; $('auth-err').textContent = 'Sending…';
+-  try {
+-    await api('/register/code', 'POST', { email: $('a-email').value });
+-    $('auth-err').textContent = 'Code sent. Check your inbox and spam folder.';
+-  } catch (e) { $('auth-err').textContent = e.message; }
+-  b.disabled = false;
++// Sign up has two screens: 1 = details, 2 = email code
++let step = 1;
++function setStep(n) {
++  step = n;
++  const code = n === 2;
++  document.querySelectorAll('#auth-form > .row').forEach(x => x.hidden = code || (x.hasAttribute('data-reg') && mode === 'login'));
++  document.querySelector('.auth .tabs').hidden = $('forgot').hidden = code;
++  if (code) $('forgot-form').hidden = true;
++  $('code-step').hidden = $('code-acts').hidden = !code;
++  $('a-code').required = code;
++  $('a-code').value = '';
++  $('h-auth').textContent = code ? 'Check your email' : 'Welcome';
++  $('auth-btn').textContent = mode === 'login' ? 'Log in' : code ? 'Verify and create account' : 'Send code';
++  $('auth-err').textContent = '';
++}
++async function sendCode() {
++  await api('/register/code', 'POST', { email: $('a-email').value });
++  $('code-to').textContent = `Enter the code sent to ${$('a-email').value}. It expires in 10 minutes; check spam too.`;
++}
++$('back').addEventListener('click', () => setStep(1));
++$('resend').addEventListener('click', async ev => {
++  ev.target.disabled = true; $('auth-err').textContent = 'Sending…';
++  try { await sendCode(); $('auth-err').textContent = 'New code sent.'; } catch (e) { $('auth-err').textContent = e.message; }
++  ev.target.disabled = false;
+ });
+ $('me-form').addEventListener('submit', ev => {
+   ev.preventDefault();
+@@ -529,20 +555,21 @@ $('pw-form').addEventListener('submit', ev => {
+ document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+   mode = t.dataset.mode;
+   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+-  document.querySelectorAll('[data-reg]').forEach(x => x.hidden = mode === 'login');
+-  $('a-name').required = $('a-code').required = mode === 'register';
++  $('a-name').required = mode === 'register';
+   $('a-pw').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
+-  $('auth-btn').textContent = mode === 'login' ? 'Log in' : 'Create account';
+-  $('auth-err').textContent = '';
++  setStep(1);
+ }));
+ 
+ $('auth-form').addEventListener('submit', ev => {
+   ev.preventDefault();
+   run(ev.target, 'auth-err', async () => {
++    if (mode === 'register' && step === 1) {
++      await sendCode(); setStep(2); $('a-code').focus(); return;
++    }
+     const body = { email: $('a-email').value, password: $('a-pw').value };
+-    if (mode === 'register') { body.name = $('a-name').value; body.upi = $('a-upi').value; body.code = $('a-code').value; }
++    if (mode === 'register') { body.name = $('a-name').value; body.upi = $('a-upi').value; body.code = $('a-code').value.trim(); }
+     const d = await api(mode === 'login' ? '/login' : '/register', 'POST', body);
+-    setToken(d.token); $('a-pw').value = '';
++    setToken(d.token); $('a-pw').value = ''; setStep(1);
+     await boot();
+   });
+ });
+@@ -560,7 +587,7 @@ $('g-sel').addEventListener('change', async ev => {
  $('g-form').addEventListener('submit', ev => {
    ev.preventDefault();
    run(ev.target, 'g-err', async () => {
@@ -91,7 +181,7 @@ index c80c166..b3feb02 100644
      gid = String(d.id); ev.target.reset(); await loadGroups();
    });
  });
-@@ -606,7 +616,7 @@ document.addEventListener('click', async ev => {
+@@ -606,7 +633,7 @@ document.addEventListener('click', async ev => {
        await loadGroup();
      } else if (t.dataset.del) {
        const e = state.entries.find(x => x.id === t.dataset.del); if (!e) return;
