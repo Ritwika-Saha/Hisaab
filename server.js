@@ -216,20 +216,57 @@ app.post('/api/groups', auth, wrap(async (req, res) => {
   } catch (e) { await c.rollback(); throw e; } finally { c.release(); }
 }));
 
+// Everything needed for cross-tracker totals, friends and the activity timeline
+app.get('/api/overview', auth, wrap(async (req, res) => {
+  const mine = 'SELECT group_id FROM group_members WHERE user_id=?';
+  const q = sql => pool.query(sql, [req.uid]).then(r => r[0]);
+  const [groups, members, expenses, splits, settlements] = await Promise.all([
+    q(`SELECT id,name FROM expense_groups WHERE id IN (${mine})`),
+    q(`SELECT m.group_id AS gid,u.id,u.name FROM group_members m JOIN users u ON u.id=m.user_id WHERE m.group_id IN (${mine})`),
+    q(`SELECT id,group_id AS gid,description AS descr,amount_paise AS amount,paid_by AS paidBy,created_at AS ts FROM expenses WHERE group_id IN (${mine})`),
+    q(`SELECT s.expense_id AS eid,s.user_id AS uid,s.share_paise AS share FROM expense_splits s JOIN expenses e ON e.id=s.expense_id WHERE e.group_id IN (${mine})`),
+    q(`SELECT group_id AS gid,from_user AS \`from\`,to_user AS \`to\`,amount_paise AS amount,created_at AS ts FROM settlements WHERE group_id IN (${mine})`)
+  ]);
+  res.json({ groups, members, expenses, splits, settlements });
+}));
+
+// Tracker settings: only the creator can rename or delete
+async function creatorOnly(req, res) {
+  const [r] = await pool.query('SELECT 1 FROM expense_groups WHERE id=? AND created_by=?', [req.params.gid, req.uid]);
+  if (!r.length) bad(res, 'Only the person who created this tracker can do that.', 403);
+  return r.length > 0;
+}
+app.patch('/api/groups/:gid', auth, groupMember, wrap(async (req, res) => {
+  const name = String(req.body.name || '').trim().slice(0, 80);
+  if (!name) return bad(res, 'Give the group a name.');
+  if (!(await creatorOnly(req, res))) return;
+  await pool.query('UPDATE expense_groups SET name=? WHERE id=?', [name, req.params.gid]);
+  res.json({ ok: true });
+}));
+app.delete('/api/groups/:gid', auth, groupMember, wrap(async (req, res) => {
+  if (!(await creatorOnly(req, res))) return;
+  // splits first: they reference expenses and users
+  await pool.query('DELETE s FROM expense_splits s JOIN expenses e ON e.id=s.expense_id WHERE e.group_id=?', [req.params.gid]);
+  await pool.query('DELETE FROM expense_groups WHERE id=?', [req.params.gid]);
+  res.json({ ok: true });
+}));
+
 app.get('/api/groups/:gid', auth, groupMember, wrap(async (req, res) => {
   const gid = req.params.gid;
-  const [[group]] = await pool.query('SELECT id,name,type FROM expense_groups WHERE id=?', [gid]);
+  const [[group]] = await pool.query('SELECT id,name,type,created_by AS createdBy FROM expense_groups WHERE id=?', [gid]);
   const [members] = await pool.query(
     'SELECT u.id,u.name,u.upi_id AS upi FROM group_members m JOIN users u ON u.id=m.user_id WHERE m.group_id=? ORDER BY u.id', [gid]);
   const [exps] = await pool.query(
     'SELECT id,description AS `desc`,category AS cat,amount_paise AS amount,paid_by AS paidBy,created_at AS ts FROM expenses WHERE group_id=? ORDER BY id', [gid]);
   const [splits] = await pool.query(
-    'SELECT s.expense_id,s.user_id FROM expense_splits s JOIN expenses e ON e.id=s.expense_id WHERE e.group_id=? ORDER BY s.expense_id,s.user_id', [gid]);
+    'SELECT s.expense_id,s.user_id,s.share_paise FROM expense_splits s JOIN expenses e ON e.id=s.expense_id WHERE e.group_id=? ORDER BY s.expense_id,s.user_id', [gid]);
   const [settlements] = await pool.query(
     'SELECT id,from_user AS `from`,to_user AS `to`,amount_paise AS amount,created_at AS ts FROM settlements WHERE group_id=? ORDER BY id', [gid]);
   res.json({
     group, members, settlements,
-    expenses: exps.map(e => ({ ...e, split: splits.filter(s => s.expense_id === e.id).map(s => s.user_id) }))
+    expenses: exps.map(e => ({ ...e, split: splits.filter(s => s.expense_id === e.id).map(s => s.user_id),
+      shares: Object.fromEntries(splits.filter(s => s.expense_id === e.id).map(s => [s.user_id, s.share_paise]))
+    }))
   });
 }));
 
@@ -246,31 +283,64 @@ app.post('/api/groups/:gid/members', limit, auth, groupMember, wrap(async (req, 
 }));
 
 /* ---------- expenses ---------- */
-app.post('/api/groups/:gid/expenses', auth, groupMember, wrap(async (req, res) => {
-  const gid = req.params.gid;
-  const desc = String(req.body.desc || '').trim().slice(0, 80);
-  const amount = Number(req.body.amount), paidBy = Number(req.body.paidBy);
-  const split = [...new Set((Array.isArray(req.body.split) ? req.body.split : []).map(Number))].sort((a, b) => a - b);
-  if (!desc || !Number.isInteger(amount) || amount < 1 || amount > 1e10 || !split.length) return bad(res, 'Check the description, amount and split.');
-  const cat = ['Food', 'Groceries', 'Health', 'Rent', 'Bills', 'Travel', 'Shopping', 'Fun'].includes(req.body.cat) ? req.body.cat : 'Other';
+// Turns the request into one share (in paise) per person. Returns { error } or the clean expense.
+async function readExpense(body, gid) {
+  const desc = String(body.desc || '').trim().slice(0, 80);
+  const amount = Number(body.amount), paidBy = Number(body.paidBy);
+  const split = [...new Set((Array.isArray(body.split) ? body.split : []).map(Number))].sort((a, b) => a - b);
+  if (!desc || !Number.isInteger(amount) || amount < 1 || amount > 1e10 || !split.length) return { error: 'Check the description, amount and split.' };
+  const cat = ['Food', 'Groceries', 'Health', 'Rent', 'Bills', 'Travel', 'Shopping', 'Fun'].includes(body.cat) ? body.cat : 'Other';
   const [m] = await pool.query('SELECT user_id FROM group_members WHERE group_id=?', [gid]);
   const ids = m.map(r => r.user_id);
-  if (!ids.includes(paidBy) || !split.every(i => ids.includes(i))) return bad(res, 'Everyone must be a member of this group.');
+  if (!ids.includes(paidBy) || !split.every(i => ids.includes(i))) return { error: 'Everyone must be a member of this group.' };
 
-  // Equal split in paise: the first few people absorb the remainder
-  const base = Math.floor(amount / split.length);
-  let rem = amount - base * split.length;
-  const rows = split.map((uid, i) => [null, uid, base + (i < rem ? 1 : 0)]);
+  const mode = ['exact', 'percent', 'shares'].includes(body.mode) ? body.mode : 'equal';
+  // values: rupees for exact, percentages for percent, counts for shares. Kept as integers (x100).
+  const w = split.map(id => mode === 'equal' ? 1 : Math.round(Number((body.values || {})[id]) * 100));
+  if (!w.every(x => Number.isInteger(x) && x > 0 && x <= 1e10)) return { error: 'Give every selected person a value above zero.' };
+  const total = w.reduce((t, x) => t + x, 0);
+  if (mode === 'exact' && total !== amount) return { error: 'The exact amounts must add up to the total.' };
+  if (mode === 'percent' && total !== 10000) return { error: 'The percentages must add up to 100.' };
 
+  // Round down, then hand the leftover paise to the first few people
+  const shares = w.map(x => Number(BigInt(amount) * BigInt(x) / BigInt(total)));
+  let rem = amount - shares.reduce((t, x) => t + x, 0);
+  for (let i = 0; rem > 0; i++, rem--) shares[i]++;
+  return { desc, amount, paidBy, cat, rows: split.map((uid, i) => [uid, shares[i]]) };
+}
+
+// Insert a new expense, or overwrite the one with this id
+async function saveExpense(gid, e, id) {
   const c = await pool.getConnection();
   try {
     await c.beginTransaction();
-    const [r] = await c.query('INSERT INTO expenses (group_id,description,amount_paise,paid_by,category) VALUES (?,?,?,?,?)', [gid, desc, amount, paidBy, cat]);
-    rows.forEach(x => x[0] = r.insertId);
-    await c.query('INSERT INTO expense_splits (expense_id,user_id,share_paise) VALUES ?', [rows]);
+    if (id) {
+      await c.query('UPDATE expenses SET description=?,amount_paise=?,paid_by=?,category=? WHERE id=?', [e.desc, e.amount, e.paidBy, e.cat, id]);
+      await c.query('DELETE FROM expense_splits WHERE expense_id=?', [id]);
+    } else {
+      const [r] = await c.query('INSERT INTO expenses (group_id,description,amount_paise,paid_by,category) VALUES (?,?,?,?,?)', [gid, e.desc, e.amount, e.paidBy, e.cat]);
+      id = r.insertId;
+    }
+    await c.query('INSERT INTO expense_splits (expense_id,user_id,share_paise) VALUES ?', [e.rows.map(([u, s]) => [id, u, s])]);
     await c.commit();
-    res.json({ id: r.insertId });
-  } catch (e) { await c.rollback(); throw e; } finally { c.release(); }
+    return id;
+  } catch (err) { await c.rollback(); throw err; } finally { c.release(); }
+}
+
+app.post('/api/groups/:gid/expenses', auth, groupMember, wrap(async (req, res) => {
+  const e = await readExpense(req.body, req.params.gid);
+  if (e.error) return bad(res, e.error);
+  res.json({ id: await saveExpense(req.params.gid, e) });
+}));
+
+app.put('/api/expenses/:id', auth, wrap(async (req, res) => {
+  const [r] = await pool.query(
+    'SELECT e.id,e.group_id FROM expenses e JOIN group_members m ON m.group_id=e.group_id JOIN expense_groups g ON g.id=e.group_id WHERE e.id=? AND m.user_id=? AND (e.paid_by=? OR g.created_by=?)', [req.params.id, req.uid, req.uid, req.uid]);
+  if (!r.length) return bad(res, 'Only the payer or group creator can edit this.', 404);
+  const e = await readExpense(req.body, r[0].group_id);
+  if (e.error) return bad(res, e.error);
+  await saveExpense(r[0].group_id, e, r[0].id);
+  res.json({ ok: true });
 }));
 
 app.delete('/api/expenses/:id', auth, wrap(async (req, res) => {
