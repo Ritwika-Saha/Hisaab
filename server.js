@@ -15,7 +15,30 @@ const pool = mysql.createPool({
   ssl: process.env.DB_SSL === 'off' ? undefined : { minVersion: 'TLSv1.2' }
 });
 
+const crypto = require('crypto');
+const { MAIL_URL, MAIL_SECRET, APP_URL = 'http://localhost:3000' } = process.env;
+const sha = s => crypto.createHash('sha256').update(s).digest('hex');
+
+// Gmail via an Apps Script web app (HTTPS, because free Render blocks SMTP). Never throws.
+async function mail(to, subject, text) {
+  try {
+    if (!MAIL_URL) { if (process.env.MAIL_LOG) console.log(to, subject, text); return; }
+    const r = await fetch(MAIL_URL, { method: 'POST', body: JSON.stringify({ secret: MAIL_SECRET, to, subject, text }) });
+    if ((await r.text()) !== 'ok') console.error('Mail relay refused the message');
+  } catch (e) { console.error('Mail failed:', e.message); }
+}
+
+// Simple in-memory limit: 10 tries per IP per route in 15 minutes
+const hits = new Map();
+setInterval(() => hits.clear(), 15 * 60 * 1000).unref();
+function limit(req, res, next) {
+  const k = req.ip + req.route.path, n = (hits.get(k) || 0) + 1;
+  hits.set(k, n);
+  n > 10 ? bad(res, 'Too many tries. Wait 15 minutes.', 429) : next();
+}
+
 const app = express();
+app.set('trust proxy', 1);
 app.use(express.json({ limit: '50kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -24,12 +47,18 @@ const wrap = fn => (req, res) => fn(req, res).catch(e => {
   res.status(500).json({ error: 'Something went wrong. Try again.' });
 });
 const bad = (res, msg, code = 400) => res.status(code).json({ error: msg });
-const signToken = id => jwt.sign({ uid: id }, JWT_SECRET, { expiresIn: '7d' });
+// v ties a session to the current password, so changing it logs out other devices
+const signToken = (id, hash) => jwt.sign({ uid: id, v: sha(hash).slice(0, 16) }, JWT_SECRET, { expiresIn: '7d' });
 const UPI = /^[\w.\-]{2,}@[\w]{2,}$/;
 
 function auth(req, res, next) {
-  try { req.uid = jwt.verify((req.headers.authorization || '').replace('Bearer ', ''), JWT_SECRET).uid; next(); }
-  catch (e) { bad(res, 'Please log in again.', 401); }
+  let t;
+  try { t = jwt.verify((req.headers.authorization || '').replace('Bearer ', ''), JWT_SECRET); }
+  catch (e) { return bad(res, 'Please log in again.', 401); }
+  pool.query('SELECT password_hash FROM users WHERE id=?', [t.uid]).then(([r]) => {
+    if (!r.length || sha(r[0].password_hash).slice(0, 16) !== t.v) return bad(res, 'Please log in again.', 401);
+    req.uid = t.uid; next();
+  }).catch(() => bad(res, 'Something went wrong. Try again.', 500));
 }
 
 // Only members of a group may touch it
@@ -41,7 +70,7 @@ function groupMember(req, res, next) {
 }
 
 /* ---------- auth ---------- */
-app.post('/api/register', wrap(async (req, res) => {
+app.post('/api/register', limit, wrap(async (req, res) => {
   const name = String(req.body.name || '').trim().slice(0, 60);
   const email = String(req.body.email || '').trim().toLowerCase().slice(0, 120);
   const pw = String(req.body.password || '');
@@ -50,27 +79,81 @@ app.post('/api/register', wrap(async (req, res) => {
   if (pw.length < 8 || pw.length > 72) return bad(res, 'Password must be 8 to 72 characters.');
   if (upi && !UPI.test(upi)) return bad(res, 'UPI ID should look like name@bank.');
   try {
+    const hash = await bcrypt.hash(pw, 10);
     const [r] = await pool.query('INSERT INTO users (name,email,password_hash,upi_id) VALUES (?,?,?,?)',
-      [name, email, await bcrypt.hash(pw, 10), upi || null]);
-    res.json({ token: signToken(r.insertId), user: { id: r.insertId, name, email } });
+      [name, email, hash, upi || null]);
+    mail(email, 'Welcome to Hisaab', 'Your Hisaab account is ready.');
+    res.json({ token: signToken(r.insertId, hash), user: { id: r.insertId, name, email } });
   } catch (e) {
     if (e.code === 'ER_DUP_ENTRY') return bad(res, 'That email is already registered. Log in instead.', 409);
     throw e;
   }
 }));
 
-app.post('/api/login', wrap(async (req, res) => {
+app.post('/api/login', limit, wrap(async (req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase();
   const [r] = await pool.query('SELECT id,name,email,password_hash FROM users WHERE email=?', [email]);
   if (!r.length || !(await bcrypt.compare(String(req.body.password || ''), r[0].password_hash)))
     return bad(res, 'Wrong email or password.', 401);
-  res.json({ token: signToken(r[0].id), user: { id: r[0].id, name: r[0].name, email: r[0].email } });
+  mail(email, 'New Hisaab login', 'Your account was just logged in to. If this was not you, reset your password: ' + APP_URL);
+  res.json({ token: signToken(r[0].id, r[0].password_hash), user: { id: r[0].id, name: r[0].name, email: r[0].email } });
 }));
 
 app.get('/api/me', auth, wrap(async (req, res) => {
   const [r] = await pool.query('SELECT id,name,email FROM users WHERE id=?', [req.uid]);
   if (!r.length) return bad(res, 'Please log in again.', 401);
   res.json(r[0]);
+}));
+
+app.post('/api/forgot', limit, wrap(async (req, res) => {
+  const email = String(req.body.email || '').trim().toLowerCase();
+  const [u] = await pool.query('SELECT id FROM users WHERE email=?', [email]);
+  if (u.length) {
+    const token = crypto.randomBytes(32).toString('hex');
+    await pool.query('DELETE FROM password_resets WHERE user_id=?', [u[0].id]);
+    await pool.query('INSERT INTO password_resets VALUES (?,?,NOW() + INTERVAL 30 MINUTE)', [sha(token), u[0].id]);
+    mail(email, 'Reset your Hisaab password', 'Open this link within 30 minutes to set a new password:\n' + APP_URL + '/#reset=' + token);
+  }
+  res.json({ ok: true }); // same answer either way
+}));
+
+async function setPassword(id, pw) {
+  await pool.query('UPDATE users SET password_hash=? WHERE id=?', [await bcrypt.hash(pw, 10), id]);
+  await pool.query('DELETE FROM password_resets WHERE user_id=?', [id]);
+  const [[u]] = await pool.query('SELECT email,password_hash FROM users WHERE id=?', [id]);
+  mail(u.email, 'Your Hisaab password was changed', 'If you did not do this, reset it now: ' + APP_URL);
+  return u.password_hash;
+}
+const validPw = p => p.length >= 8 && p.length <= 72;
+
+app.post('/api/reset', limit, wrap(async (req, res) => {
+  const pw = String(req.body.password || ''), h = sha(String(req.body.token || ''));
+  if (!validPw(pw)) return bad(res, 'Password must be 8 to 72 characters.');
+  const [r] = await pool.query('SELECT user_id FROM password_resets WHERE token_hash=? AND expires_at>NOW()', [h]);
+  if (!r.length) return bad(res, 'This link has expired. Request a new one.');
+  const [d] = await pool.query('DELETE FROM password_resets WHERE token_hash=?', [h]);
+  if (!d.affectedRows) return bad(res, 'This link was already used.');
+  await setPassword(r[0].user_id, pw);
+  res.json({ ok: true });
+}));
+
+app.post('/api/password', limit, auth, wrap(async (req, res) => {
+  const pw = String(req.body.password || '');
+  const [[u]] = await pool.query('SELECT password_hash FROM users WHERE id=?', [req.uid]);
+  if (!(await bcrypt.compare(String(req.body.current || ''), u.password_hash))) return bad(res, 'Current password is wrong.');
+  if (!validPw(pw)) return bad(res, 'Password must be 8 to 72 characters.');
+  res.json({ token: signToken(req.uid, await setPassword(req.uid, pw)) });
+}));
+
+// Personal spending over the last year, across all groups
+app.get('/api/stats', auth, wrap(async (req, res) => {
+  const [r] = await pool.query(
+    `SELECT e.created_at AS ts, g.name AS grp, COALESCE(s.share_paise,0) AS share, IF(e.paid_by=?,e.amount_paise,0) AS paid
+     FROM expenses e JOIN expense_groups g ON g.id=e.group_id
+     LEFT JOIN expense_splits s ON s.expense_id=e.id AND s.user_id=?
+     WHERE (s.user_id IS NOT NULL OR e.paid_by=?) AND e.created_at > NOW() - INTERVAL 366 DAY`,
+    [req.uid, req.uid, req.uid]);
+  res.json(r);
 }));
 
 /* ---------- groups ---------- */
@@ -110,11 +193,13 @@ app.get('/api/groups/:gid', auth, groupMember, wrap(async (req, res) => {
   });
 }));
 
-app.post('/api/groups/:gid/members', auth, groupMember, wrap(async (req, res) => {
+app.post('/api/groups/:gid/members', limit, auth, groupMember, wrap(async (req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase();
   const [u] = await pool.query('SELECT id FROM users WHERE email=?', [email]);
   if (!u.length) return bad(res, 'No Hisaab account with that email. Ask them to sign up first.', 404);
   await pool.query('INSERT IGNORE INTO group_members (group_id,user_id) VALUES (?,?)', [req.params.gid, u[0].id]);
+  const [[g]] = await pool.query('SELECT name FROM expense_groups WHERE id=?', [req.params.gid]);
+  mail(email, 'You were added to a Hisaab group', 'You are now in "' + g.name + '": ' + APP_URL);
   res.json({ ok: true });
 }));
 
@@ -147,8 +232,8 @@ app.post('/api/groups/:gid/expenses', auth, groupMember, wrap(async (req, res) =
 
 app.delete('/api/expenses/:id', auth, wrap(async (req, res) => {
   const [r] = await pool.query(
-    'SELECT e.id FROM expenses e JOIN group_members m ON m.group_id=e.group_id WHERE e.id=? AND m.user_id=?', [req.params.id, req.uid]);
-  if (!r.length) return bad(res, 'Expense not found.', 404);
+    'SELECT e.id FROM expenses e JOIN group_members m ON m.group_id=e.group_id JOIN expense_groups g ON g.id=e.group_id WHERE e.id=? AND m.user_id=? AND (e.paid_by=? OR g.created_by=?)', [req.params.id, req.uid, req.uid, req.uid]);
+  if (!r.length) return bad(res, 'Only the payer or group creator can delete this.', 404);
   await pool.query('DELETE FROM expense_splits WHERE expense_id=?', [r[0].id]);
   await pool.query('DELETE FROM expenses WHERE id=?', [r[0].id]);
   res.json({ ok: true });
@@ -167,8 +252,8 @@ app.post('/api/groups/:gid/settlements', auth, groupMember, wrap(async (req, res
 
 app.delete('/api/settlements/:id', auth, wrap(async (req, res) => {
   const [r] = await pool.query(
-    'DELETE t FROM settlements t JOIN group_members m ON m.group_id=t.group_id WHERE t.id=? AND m.user_id=?', [req.params.id, req.uid]);
-  if (!r.affectedRows) return bad(res, 'Payment not found.', 404);
+    'DELETE t FROM settlements t JOIN group_members m ON m.group_id=t.group_id WHERE t.id=? AND m.user_id=? AND (t.from_user=? OR t.to_user=?)', [req.params.id, req.uid, req.uid, req.uid]);
+  if (!r.affectedRows) return bad(res, 'Only the two people in this payment can undo it.', 404);
   res.json({ ok: true });
 }));
 
