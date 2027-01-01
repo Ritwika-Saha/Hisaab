@@ -95,6 +95,13 @@ header{border-bottom:3px double var(--accent);padding-bottom:16px}
 .sample p:first-child{font-weight:700}
 .link{background:none;color:var(--accent);padding:8px 0;text-decoration:underline}
 summary{cursor:pointer;font-weight:700}
+.charts{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:16px}
+.pie{width:150px;height:150px;border-radius:50%;margin:0 auto 10px;-webkit-mask:radial-gradient(transparent 42px,#000 43px);mask:radial-gradient(transparent 42px,#000 43px)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px}
+.bars{display:flex;align-items:flex-end;gap:2px;height:140px;margin:16px 0 4px;border-bottom:1px solid var(--line)}
+.bars i{flex:1;background:var(--accent);border-radius:3px 3px 0 0}
+.axis{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem}
+meter{width:100%}
 </style>
 </head>
 <body>
@@ -154,8 +161,10 @@ summary{cursor:pointer;font-weight:700}
     <div class="stack">
       <section class="card" aria-labelledby="h-me">
         <h2 id="h-me">Your spending</h2>
+        <div id="budget"></div>
         <div class="tabs" id="periods" style="flex-wrap:wrap"></div>
         <div id="mine"></div>
+        <div class="tools"><button type="button" class="ghost small" data-csv>Download CSV</button></div>
       </section>
       <section class="card" aria-labelledby="h-group">
         <h2 id="h-group">Group</h2>
@@ -205,6 +214,21 @@ summary{cursor:pointer;font-weight:700}
           </section>
         </div>
       </div>
+      <details class="card">
+        <summary>Personalise</summary>
+        <form id="me-form">
+          <div class="row two">
+            <div><label for="s-name">Display name</label><input id="s-name" type="text" maxlength="60" required></div>
+            <div><label for="s-upi">UPI ID</label><input id="s-upi" type="text" maxlength="80"></div>
+          </div>
+          <div class="row two">
+            <div><label for="s-budget">Monthly budget (₹, this device)</label><input id="s-budget" type="number" min="0"></div>
+            <div><label for="s-color">Theme colour</label><select id="s-color"><option value="#A4232B">Ledger red</option><option value="#2848E8">Ink blue</option><option value="#0B6E4F">Money green</option><option value="#6B2D8C">Plum</option></select></div>
+          </div>
+          <button type="submit">Save</button>
+          <p class="err" id="s-err" role="status"></p>
+        </form>
+      </details>
       <details class="card">
         <summary>Change password</summary>
         <form id="pw-form">
@@ -295,7 +319,14 @@ function upiLink(to, amount) {
 /* ---------- rendering ---------- */
 function show(app) {
   $('auth-view').hidden = app; $('app-view').hidden = !app;
-  if (app) $('who').textContent = me.name;
+  if (!app) return;
+  const h = new Date().getHours();
+  $('who').textContent = me.name;
+  $('h-me').textContent = `Good ${h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'}, ${me.name.split(' ')[0]}. Here’s your spending`;
+  $('s-name').value = me.name; $('s-upi').value = me.upi || '';
+  $('s-budget').value = store.get('hisaab.budget.' + me.id) || '';
+  $('s-color').value = store.get('hisaab.color') || '#A4232B';
+  paint();
 }
 
 function renderGroups() {
@@ -315,6 +346,7 @@ function renderExpenseForm() {
   const checks = state.members.map(m => `<label><input type="checkbox" name="split" value="${m.id}" checked> ${esc(m.name)}</label>`).join('');
   f.innerHTML = `
     <div class="row"><div><label for="e-desc">What was it for?</label><input id="e-desc" type="text" maxlength="40" placeholder="Groceries, Wi-Fi, dinner" required></div></div>
+    <div class="row"><div><label for="e-cat">Category</label><select id="e-cat"><option>Food</option><option>Rent</option><option>Bills</option><option>Travel</option><option>Shopping</option><option>Fun</option><option>Other</option></select></div></div>
     <div class="row two">
       <div><label for="e-amt">Amount (₹)</label><input id="e-amt" type="number" min="0.01" step="0.01" inputmode="decimal" required></div>
       <div><label for="e-paid">Paid by</label><select id="e-paid">${opts}</select></div>
@@ -356,7 +388,7 @@ function renderResults() {
   }).join('');
   $('history').innerHTML = state.entries.length
     ? [...state.entries].reverse().map(e => e.type === 'expense'
-        ? `<li><div>${esc(e.desc)}<small>${esc(name(e.paidBy))} paid · split ${e.split.length} way${e.split.length > 1 ? 's' : ''} · ${esc(e.date)}</small></div><div class="r">${fmt(e.amount)}<br><button class="del" type="button" data-del="${e.id}">Delete</button></div></li>`
+        ? `<li><div>${esc(e.desc)}<small>${esc(e.cat)} · ${esc(name(e.paidBy))} paid · split ${e.split.length} way${e.split.length > 1 ? 's' : ''} · ${esc(e.date)}</small></div><div class="r">${fmt(e.amount)}<br><button class="del" type="button" data-del="${e.id}">Delete</button></div></li>`
         : `<li><div>Payment<small>${esc(name(e.from))} paid ${esc(name(e.to))} · ${esc(e.date)}</small></div><div class="r">${fmt(e.amount)}<br><button class="del" type="button" data-del="${e.id}">Undo</button></div></li>`).join('')
     : '<li class="empty">No expenses yet.</li>';
   $('tools').innerHTML = s.length
@@ -364,6 +396,38 @@ function renderResults() {
 }
 
 /* ---------- personal stats ---------- */
+const COLORS = ['#A4232B','#2848E8','#0B7A56','#F2B705','#6B2D8C','#E8722C','#6B7A90'];
+function paint() {
+  const c = store.get('hisaab.color') || '#A4232B';
+  document.documentElement.style.setProperty('--accent', c);
+  document.documentElement.style.setProperty('--dark', c);
+}
+function pie(title, data) {
+  const list = Object.entries(data).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+  const total = list.reduce((t, x) => t + x[1], 0);
+  if (!total) return '';
+  let at = 0;
+  const stops = list.map((x, i) => { const from = at; at += x[1] / total * 100; return `${COLORS[i % 7]} ${from}% ${at}%`; });
+  return `<div><h2>${title}</h2><div class="pie" style="background:conic-gradient(${stops})" aria-hidden="true"></div>` +
+    list.map((x, i) => `<div class="bal"><span><span class="dot" style="background:${COLORS[i % 7]}"></span>${esc(x[0])}</span><span>${fmt(x[1])} · ${Math.round(x[1] / total * 100)}%</span></div>`).join('') + '</div>';
+}
+function trend(list, from) {
+  const monthly = period === 'year', step = period === 'q' ? 7 : 1, b = [];
+  const d = new Date(from); d.setHours(0, 0, 0, 0); if (monthly) d.setDate(1);
+  while (d <= new Date()) {
+    const start = new Date(d);
+    monthly ? d.setMonth(d.getMonth() + 1) : d.setDate(d.getDate() + step);
+    b.push({ start, v: list.reduce((t, r) => { const x = new Date(r.ts); return x >= start && x < d ? t + Number(r.share) : t; }, 0) });
+  }
+  const max = Math.max(1, ...b.map(x => x.v));
+  const label = x => x.start.toLocaleDateString('en-IN', monthly ? { month: 'short', year: '2-digit' } : { day: 'numeric', month: 'short' });
+  return `<div class="bars">${b.map(x => `<i style="height:${x.v / max * 100}%" title="${label(x)}: ${fmt(x.v)}"></i>`).join('')}</div><div class="axis"><span>${label(b[0])}</span><span>Highest: ${fmt(Math.max(...b.map(x => x.v)))}</span><span>${label(b[b.length - 1])}</span></div>`;
+}
+function renderBudget() {
+  const max = Number(store.get('hisaab.budget.' + me.id)) * 100, from = PERIODS.month[1]();
+  const used = rows.filter(r => new Date(r.ts) >= from).reduce((t, r) => t + Number(r.share), 0);
+  $('budget').innerHTML = max ? `<p>${used > max ? `<span class="neg">Over budget by ${fmt(used - max)}</span>` : `${fmt(max - used)} left of this month’s ${fmt(max)}`}</p><meter max="${max}" high="${max * .8}" optimum="0" value="${used}"></meter>` : '';
+}
 let rows = [], period = 'month';
 const ago = d => Date.now() - d * 864e5;
 const PERIODS = {
@@ -376,9 +440,12 @@ function renderMine() {
   $('periods').innerHTML = Object.entries(PERIODS).map(([k, v]) => `<button type="button" class="tab${k === period ? ' on' : ''}" data-period="${k}">${v[0]}</button>`).join('');
   const from = PERIODS[period][1](), list = rows.filter(r => new Date(r.ts) >= from), by = {};
   let share = 0, paid = 0;
+  const cats = {};
+  list.forEach(r => cats[r.cat] = (cats[r.cat] || 0) + Number(r.share));
+  renderBudget();
   list.forEach(r => { share += Number(r.share); paid += Number(r.paid); by[r.grp] = (by[r.grp] || 0) + Number(r.share); });
   $('mine').innerHTML = `<div class="stats"><div>Your share<strong>${fmt(share)}</strong></div><div>You paid upfront<strong>${fmt(paid)}</strong></div><div>Expenses<strong>${list.length}</strong></div></div>` +
-    Object.entries(by).sort((a, b) => b[1] - a[1]).map(([g, v]) => `<div class="bal"><span>${esc(g)}</span><span>${fmt(v)}</span></div><meter style="width:100%" max="${share || 1}" value="${v}"></meter>`).join('');
+    (share ? trend(list, from) + `<div class="charts">${pie('By category', cats)}${pie('By group', by)}</div>` : '<p class="empty">No spending in this period yet.</p>');
 }
 async function loadStats() { rows = await api('/stats'); renderMine(); }
 
@@ -387,7 +454,7 @@ async function loadGroup() {
   const d = await api('/groups/' + gid);
   state.members = d.members.map(m => ({ id: String(m.id), name: m.name, upi: m.upi || '' }));
   state.entries = [
-    ...d.expenses.map(e => ({ id: 'e' + e.id, rid: e.id, type: 'expense', desc: e.desc, amount: e.amount, paidBy: String(e.paidBy), split: e.split.map(String), ts: e.ts, date: dstr(e.ts) })),
+    ...d.expenses.map(e => ({ id: 'e' + e.id, rid: e.id, type: 'expense', desc: e.desc, cat: e.cat, amount: e.amount, paidBy: String(e.paidBy), split: e.split.map(String), ts: e.ts, date: dstr(e.ts) })),
     ...d.settlements.map(s => ({ id: 's' + s.id, rid: s.id, type: 'settle', from: String(s.from), to: String(s.to), amount: s.amount, ts: s.ts, date: dstr(s.ts) }))
   ].sort((a, b) => a.ts < b.ts ? -1 : a.ts > b.ts ? 1 : 0);
   renderMembers(); renderExpenseForm(); renderResults();
@@ -425,6 +492,16 @@ $('send-code').addEventListener('click', async ev => {
     $('auth-err').textContent = 'Code sent. Check your inbox and spam folder.';
   } catch (e) { $('auth-err').textContent = e.message; }
   b.disabled = false;
+});
+$('me-form').addEventListener('submit', ev => {
+  ev.preventDefault();
+  run(ev.target, 's-err', async () => {
+    await api('/me', 'PATCH', { name: $('s-name').value, upi: $('s-upi').value });
+    store.set('hisaab.budget.' + me.id, $('s-budget').value || null);
+    store.set('hisaab.color', $('s-color').value);
+    await boot();
+    $('s-err').textContent = 'Saved.';
+  });
 });
 window.addEventListener('hashchange', () => location.reload());
 $('forgot').addEventListener('click', () => { $('forgot-form').hidden = !$('forgot-form').hidden; $('f-email').value = $('a-email').value; });
@@ -503,7 +580,7 @@ $('exp-form').addEventListener('submit', ev => {
     const split = [...ev.target.querySelectorAll('input[name=split]:checked')].map(x => Number(x.value));
     if (!amount || amount < 1) throw new Error('Enter an amount greater than zero.');
     if (!split.length) throw new Error('Pick at least one person to split with.');
-    await api('/groups/' + gid + '/expenses', 'POST', { desc: $('e-desc').value, amount, paidBy: Number($('e-paid').value), split });
+    await api('/groups/' + gid + '/expenses', 'POST', { desc: $('e-desc').value, cat: $('e-cat').value, amount, paidBy: Number($('e-paid').value), split });
     await loadGroup();
   });
 });
@@ -515,7 +592,13 @@ function summaryText() {
 document.addEventListener('click', async ev => {
   const t = ev.target.closest('button'); if (!t) return;
   try {
-    if (t.dataset.period) { period = t.dataset.period; renderMine(); }
+    if ('csv' in t.dataset) {
+      const q = v => '"' + String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"';
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\ufeff' + [['Date','Group','Description','Category','Your share','You paid'], ...rows.map(r => [dstr(r.ts) + ' ' + new Date(r.ts).getFullYear(), r.grp, r.descr, r.cat, r.share / 100, r.paid / 100])].map(x => x.map(q).join(',')).join('\n')], { type: 'text/csv' }));
+      a.download = 'hisaab.csv'; a.click();
+    }
+    else if (t.dataset.period) { period = t.dataset.period; renderMine(); }
     else if (t.dataset.paid !== undefined) {
       const p = settlements()[+t.dataset.paid]; if (!p) return;
       t.disabled = true;
