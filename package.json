@@ -1,0 +1,17 @@
+{
+  "name": "hisaab",
+  "version": "1.0.0",
+  "description": "Full-stack shared expense splitter with login, groups and minimum-payment settle up",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --env-file=.env server.js"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "mysql2": "^3.11.0"
+  }
+}
