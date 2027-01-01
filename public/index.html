@@ -124,11 +124,19 @@ meter{width:100%}
 .track{height:8px;border-radius:9px;background:var(--bg);margin:4px 0 12px}
 .track i{display:block;height:100%;border-radius:9px}
 .line{display:flex;justify-content:space-between;gap:10px}
+/* dark theme */
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101522;--surface:#1A2132;--ink:#E9EDF7;--muted:#A6B1C8;--line:#313C56;--pos:#4FD1A1;--neg:#FF8A8A}
+[data-theme="dark"] input,[data-theme="dark"] select{background:var(--bg)!important;color:var(--ink)}
+[data-theme="dark"] h1,[data-theme="dark"] .link{color:color-mix(in srgb,var(--accent),#fff 55%)}
+[data-theme="dark"] .tab.on,[data-theme="dark"] .av{color:var(--bg)}
+.dark .btn:not(.ghost){color:#1B2440}
+#theme{float:right}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
+    <button type="button" class="ghost small" id="theme"></button>
     <h1>Hisaab</h1>
     <p>Add what everyone spent. Hisaab shows who owes whom and settles the whole group in the fewest possible payments.</p>
   </header>
@@ -376,7 +384,7 @@ function renderExpenseForm() {
   const checks = state.members.map(m => `<label><input type="checkbox" name="split" value="${m.id}" checked> ${esc(m.name)}</label>`).join('');
   f.innerHTML = `
     <div class="row"><div><label for="e-desc">What was it for?</label><input id="e-desc" type="text" maxlength="40" placeholder="Groceries, Wi-Fi, dinner" required></div></div>
-    <div class="row"><div><label for="e-cat">Category</label><select id="e-cat"><option>Food</option><option>Rent</option><option>Bills</option><option>Travel</option><option>Shopping</option><option>Fun</option><option>Other</option></select></div></div>
+    <div class="row"><div><label for="e-cat">Category</label><select id="e-cat"><option>Food</option><option>Groceries</option><option>Health</option><option>Rent</option><option>Bills</option><option>Travel</option><option>Shopping</option><option>Fun</option><option>Other</option></select></div></div>
     <div class="row${solo ? '' : ' two'}">
       <div><label for="e-amt">Amount (₹)</label><input id="e-amt" type="number" min="0.01" step="0.01" inputmode="decimal" required></div>
       <div${solo ? ' hidden' : ''}><label for="e-paid">Paid by</label><select id="e-paid">${opts}</select></div>
@@ -430,7 +438,7 @@ function renderResults() {
 }
 
 /* ---------- personal stats ---------- */
-const COLORS = ['#A4232B','#2848E8','#0B7A56','#F2B705','#6B2D8C','#E8722C','#6B7A90'];
+const COLORS = ['#A4232B','#2848E8','#0B7A56','#F2B705','#6B2D8C','#E8722C','#6B7A90','#1597A5','#D6458B'];
 function paint() {
   const c = store.get('hisaab.color') || '#A4232B';
   document.documentElement.style.setProperty('--accent', c);
@@ -444,12 +452,12 @@ const group = (list, key) => {
 };
 function donut(list, total) {
   let at = 0;
-  const stops = list.map((x, i) => { const from = at; at += x[1] / total * 100; return `${COLORS[i % 7]} ${from}% ${at}%`; });
-  return `<div class="panel"><h2>Where it went</h2><div class="donut" style="background:conic-gradient(${stops})"><span>${fmt(total)}</span></div>` +
-    list.map((x, i) => `<div class="line"><span><span class="dot" style="background:${COLORS[i % 7]}"></span>${esc(x[0])}</span><span>${fmt(x[1])} (${Math.round(x[1] / total * 100)}%)</span></div>`).join('') + '</div>';
+  const stops = list.map((x, i) => { const from = at; at += x[1] / total * 100; return `${COLORS[i % COLORS.length]} ${from}% ${at}%`; });
+  return `<div class="panel"><h2>Where it went</h2><div class="donut" style="background:conic-gradient(${stops})"></div>` +
+    list.map((x, i) => `<div class="line"><span><span class="dot" style="background:${COLORS[i % COLORS.length]}"></span>${esc(x[0])}</span><span>${fmt(x[1])} (${Math.round(x[1] / total * 100)}%)</span></div>`).join('') + '</div>';
 }
 function ranking(list) {
-  return '<div class="panel"><h2>By tracker</h2>' + list.map((x, i) => `<div class="line"><span>${esc(x[0])}</span><span>${fmt(x[1])}</span></div><div class="track"><i style="width:${x[1] / list[0][1] * 100}%;background:${COLORS[i % 7]}"></i></div>`).join('') + '</div>';
+  return '<div class="panel"><h2>By tracker</h2>' + list.map((x, i) => `<div class="line"><span>${esc(x[0])}</span><span>${fmt(x[1])}</span></div><div class="track"><i style="width:${x[1] / list[0][1] * 100}%;background:${COLORS[i % COLORS.length]}"></i></div>`).join('') + '</div>';
 }
 function trend(list, from) {
   const b = [], d = new Date(from);
@@ -690,6 +698,16 @@ document.addEventListener('click', async ev => {
     }
     $('h-err').textContent = '';
   } catch (e) { $('h-err').textContent = e.message; t.disabled = false; }
+});
+
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  $('theme').textContent = t === 'dark' ? 'Light mode' : 'Dark mode';
+}
+setTheme(store.get('hisaab.theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+$('theme').addEventListener('click', () => {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  store.set('hisaab.theme', t); setTheme(t);
 });
 
 boot();
