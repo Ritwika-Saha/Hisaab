@@ -8,13 +8,13 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%BE%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#EDF1F7;--surface:#fff;--ink:#14213D;--muted:#566178;--line:#D8DFEA;--accent:#2848E8;--pos:#0B7A56;--neg:#C43D3D;--dark:#14213D;--dark-ink:#F3F6FC;--dark-muted:#9FAECB;--r:14px}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{color-scheme:light}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.5;font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Anek Latin",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.5;font-variant-numeric:tabular-nums}
 .wrap{max-width:1040px;margin:0 auto;padding:28px 18px 64px}
 header{margin-bottom:24px}
 h1{font-size:clamp(2.2rem,6vw,3.4rem);line-height:1.02;margin:0 0 8px;letter-spacing:-.03em;font-weight:700}
@@ -71,6 +71,30 @@ button:hover:not(:disabled),.btn:hover{filter:brightness(1.08)}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 footer{margin-top:28px;color:var(--muted);font-size:.88rem}
 @media(prefers-reduced-motion:no-preference){.pay{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+
+/* ledger theme: red bahi-khata cover, ruled blue lines */
+:root{--bg:#F3F6FA;--ink:#1B2440;--line:#CFDAEA;--accent:#A4232B;--dark:#8E1C25;--dark-ink:#fff;--dark-muted:#F4CDD0;--gold:#F2B705}
+h1{color:var(--accent);font-size:clamp(2.6rem,7vw,4rem);letter-spacing:-.02em}
+header{border-bottom:3px double var(--accent);padding-bottom:16px}
+.card{border-radius:8px}
+.dark{border:0;box-shadow:inset 0 0 0 6px var(--dark),inset 0 0 0 7px var(--gold);padding:24px}
+.pay{border-color:#ffffff40}
+.dark .btn{background:var(--gold);color:var(--ink)}
+.dark .btn.ghost,.dark button.ghost{background:transparent;color:#fff;border-color:#ffffff80}
+.tab.on{background:var(--ink)}
+.chip{display:flex;align-items:center;gap:8px;padding-left:4px}
+.av{width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;background:var(--ink);color:#fff;font-size:.85rem;font-weight:700;flex:none}
+.bal{align-items:center}.bal>span:first-child{display:flex;align-items:center;gap:8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));background:var(--surface);border:1px solid var(--line);border-radius:8px;grid-column:1/-1}
+.stats div{padding:14px 18px;color:var(--muted)}.stats strong{display:block;font-size:1.8rem;color:var(--ink);line-height:1.2}
+.stats .pos{color:var(--pos)}.stats .neg{color:var(--neg)}
+.landing{display:grid;gap:28px;align-items:start}
+@media(min-width:860px){.landing{grid-template-columns:420px 1fr}}
+.sample{background:repeating-linear-gradient(var(--surface) 0 43px,var(--line) 43px 44px);border-left:3px double var(--accent);padding:0 18px}
+.sample p{margin:0;height:44px;line-height:44px;display:flex;justify-content:space-between;gap:12px}
+.sample p:first-child{font-weight:700}
+.link{background:none;color:var(--accent);padding:8px 0;text-decoration:underline}
+summary{cursor:pointer;font-weight:700}
 </style>
 </head>
 <body>
@@ -81,7 +105,7 @@ footer{margin-top:28px;color:var(--muted);font-size:.88rem}
   </header>
 
   <!-- Login / sign up -->
-  <main id="auth-view">
+  <main id="auth-view" class="landing">
     <section class="card auth" aria-labelledby="h-auth">
       <h2 id="h-auth">Welcome</h2>
       <div class="tabs">
@@ -96,6 +120,26 @@ footer{margin-top:28px;color:var(--muted);font-size:.88rem}
         <button type="submit" id="auth-btn">Log in</button>
         <p class="err" id="auth-err" role="alert"></p>
       </form>
+      <button type="button" class="link" id="forgot">Forgot password?</button>
+      <form id="forgot-form" hidden>
+        <div class="row"><div><label for="f-email">Your account email</label><input id="f-email" type="email" required></div></div>
+        <button type="submit">Email me a reset link</button>
+        <p class="err" id="f-err" role="status"></p>
+      </form>
+      <form id="reset-form" hidden>
+        <div class="row"><div><label for="r-pw">New password</label><input id="r-pw" type="password" minlength="8" required autocomplete="new-password"></div></div>
+        <button type="submit">Save new password</button>
+        <p class="err" id="r-err" role="status"></p>
+      </form>
+    </section>
+    <section class="sample" aria-label="Example of a settled group">
+      <p>Example: Goa trip, 3 friends</p>
+      <p><span>Asha paid for the hotel</span><span>₹900</span></p>
+      <p><span>Ravi paid for dinner</span><span>₹300</span></p>
+      <p><span>Meera paid for the cab</span><span>₹150</span></p>
+      <p><span>Each person’s share</span><span>₹450</span></p>
+      <p><span>Ravi pays Asha</span><span class="pos">₹150</span></p>
+      <p><span>Meera pays Asha</span><span class="pos">₹300</span></p>
     </section>
   </main>
 
@@ -104,6 +148,11 @@ footer{margin-top:28px;color:var(--muted);font-size:.88rem}
     <div class="bar"><span>Signed in as <strong id="who"></strong></span><button class="ghost small" id="logout" type="button">Log out</button></div>
 
     <div class="stack">
+      <section class="card" aria-labelledby="h-me">
+        <h2 id="h-me">Your spending</h2>
+        <div class="tabs" id="periods" style="flex-wrap:wrap"></div>
+        <div id="mine"></div>
+      </section>
       <section class="card" aria-labelledby="h-group">
         <h2 id="h-group">Group</h2>
         <div class="row" id="g-pick" hidden><div><label for="g-sel">Open a group</label><select id="g-sel"></select></div></div>
@@ -115,6 +164,7 @@ footer{margin-top:28px;color:var(--muted);font-size:.88rem}
       </section>
 
       <div class="grid" id="group-body" hidden>
+        <div class="stats" id="stats"></div>
         <div class="col">
           <section class="card" aria-labelledby="h-people">
             <h2 id="h-people">People</h2>
@@ -151,6 +201,17 @@ footer{margin-top:28px;color:var(--muted);font-size:.88rem}
           </section>
         </div>
       </div>
+      <details class="card">
+        <summary>Change password</summary>
+        <form id="pw-form">
+          <div class="row two">
+            <div><label for="p-old">Current password</label><input id="p-old" type="password" required autocomplete="current-password"></div>
+            <div><label for="p-new">New password</label><input id="p-new" type="password" minlength="8" required autocomplete="new-password"></div>
+          </div>
+          <button type="submit">Change password</button>
+          <p class="err" id="p-err" role="status"></p>
+        </form>
+      </details>
     </div>
   </main>
   <footer>Accounts and groups are stored securely on the server. Passwords are hashed.</footer>
@@ -169,6 +230,7 @@ const dstr = ts => new Date(ts).toLocaleDateString('en-IN', { day: 'numeric', mo
 let token = store.get('hisaab.token'), gid = store.get('hisaab.gid');
 let me = null, groups = [], mode = 'login';
 let state = { members: [], entries: [] };           // members: {id,name,upi}  entries: expenses + settlements
+const av = n => `<span class="av" aria-hidden="true">${esc([...n.trim()][0] || '?').toUpperCase()}</span>`;
 const name = id => (state.members.find(x => x.id === id) || { name: 'Someone' }).name;
 
 /* ---------- API ---------- */
@@ -239,7 +301,7 @@ function renderGroups() {
 }
 
 function renderMembers() {
-  $('members').innerHTML = state.members.map(m => `<li class="chip">${esc(m.name)}</li>`).join('');
+  $('members').innerHTML = state.members.map(m => `<li class="chip">${av(m.name)}${esc(m.name)}</li>`).join('');
 }
 
 function renderExpenseForm() {
@@ -278,10 +340,15 @@ function renderResults() {
       }).join('');
   }
   const n = balances();
+  const total = state.entries.reduce((t, e) => t + (e.type === 'expense' ? e.amount : 0), 0);
+  const mine = n[String(me.id)] || 0;
+  $('stats').innerHTML = `<div>Group spending<strong>${fmt(total)}</strong></div>
+    <div>${mine > 0 ? 'You get back' : mine < 0 ? 'You owe' : 'Your balance'}<strong class="${mine > 0 ? 'pos' : mine < 0 ? 'neg' : ''}">${fmt(Math.abs(mine))}</strong></div>
+    <div>Payments left<strong>${s.length}</strong></div>`;
   $('balances').innerHTML = state.members.map(m => {
     const v = n[m.id];
     const t = v > 0 ? `<span class="pos">gets back ${fmt(v)}</span>` : v < 0 ? `<span class="neg">owes ${fmt(-v)}</span>` : '<span class="zero">settled</span>';
-    return `<div class="bal"><span>${esc(m.name)}</span>${t}</div>`;
+    return `<div class="bal"><span>${av(m.name)}${esc(m.name)}</span>${t}</div>`;
   }).join('');
   $('history').innerHTML = state.entries.length
     ? [...state.entries].reverse().map(e => e.type === 'expense'
@@ -292,6 +359,25 @@ function renderResults() {
     ? '<button type="button" class="small" data-share>Share on WhatsApp</button><button type="button" class="ghost small" data-copy>Copy summary</button>' : '';
 }
 
+/* ---------- personal stats ---------- */
+let rows = [], period = 'month';
+const ago = d => Date.now() - d * 864e5;
+const PERIODS = {
+  week: ['This week', () => { const d = new Date(); d.setHours(0,0,0,0); return d.setDate(d.getDate() - (d.getDay() + 6) % 7); }],
+  month: ['This month', () => new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime()],
+  q: ['Last 90 days', () => ago(90)],
+  year: ['Last 1 year', () => ago(365)]
+};
+function renderMine() {
+  $('periods').innerHTML = Object.entries(PERIODS).map(([k, v]) => `<button type="button" class="tab${k === period ? ' on' : ''}" data-period="${k}">${v[0]}</button>`).join('');
+  const from = PERIODS[period][1](), list = rows.filter(r => new Date(r.ts) >= from), by = {};
+  let share = 0, paid = 0;
+  list.forEach(r => { share += Number(r.share); paid += Number(r.paid); by[r.grp] = (by[r.grp] || 0) + Number(r.share); });
+  $('mine').innerHTML = `<div class="stats"><div>Your share<strong>${fmt(share)}</strong></div><div>You paid upfront<strong>${fmt(paid)}</strong></div><div>Expenses<strong>${list.length}</strong></div></div>` +
+    Object.entries(by).sort((a, b) => b[1] - a[1]).map(([g, v]) => `<div class="bal"><span>${esc(g)}</span><span>${fmt(v)}</span></div><meter style="width:100%" max="${share || 1}" value="${v}"></meter>`).join('');
+}
+async function loadStats() { rows = await api('/stats'); renderMine(); }
+
 /* ---------- loading ---------- */
 async function loadGroup() {
   const d = await api('/groups/' + gid);
@@ -301,6 +387,7 @@ async function loadGroup() {
     ...d.settlements.map(s => ({ id: 's' + s.id, rid: s.id, type: 'settle', from: String(s.from), to: String(s.to), amount: s.amount, ts: s.ts, date: dstr(s.ts) }))
   ].sort((a, b) => a.ts < b.ts ? -1 : a.ts > b.ts ? 1 : 0);
   renderMembers(); renderExpenseForm(); renderResults();
+  await loadStats();
 }
 
 async function loadGroups() {
@@ -308,17 +395,46 @@ async function loadGroups() {
   if (!groups.some(g => String(g.id) === gid)) gid = groups[0] ? String(groups[0].id) : null;
   store.set('hisaab.gid', gid);
   renderGroups();
-  if (gid) await loadGroup();
+  if (gid) await loadGroup(); else await loadStats();
 }
 
 async function boot() {
+  if (location.hash.startsWith('#reset=')) {
+    show(false); $('auth-form').hidden = $('forgot').hidden = true; document.querySelector('.auth .tabs').hidden = true;
+    $('reset-form').hidden = false; return;
+  }
   if (!token) return show(false);
-  try { me = await api('/me'); } catch (e) { return show(false); }
+  const slow = setTimeout(() => $('auth-err').textContent = 'Waking the server. This can take up to a minute.', 3000);
+  try { me = await api('/me'); $('auth-err').textContent = ''; } catch (e) { $('auth-err').textContent = e.message; return show(false); }
+  finally { clearTimeout(slow); }
   show(true);
   try { await loadGroups(); } catch (e) { $('g-err').textContent = e.message; }
 }
 
 /* ---------- events ---------- */
+window.addEventListener('hashchange', () => location.reload());
+$('forgot').addEventListener('click', () => { $('forgot-form').hidden = !$('forgot-form').hidden; $('f-email').value = $('a-email').value; });
+$('forgot-form').addEventListener('submit', ev => {
+  ev.preventDefault();
+  run(ev.target, 'f-err', async () => {
+    await api('/forgot', 'POST', { email: $('f-email').value });
+    $('f-err').textContent = 'If that email has an account, a reset link is on its way.';
+  });
+});
+$('reset-form').addEventListener('submit', ev => {
+  ev.preventDefault();
+  run(ev.target, 'r-err', async () => {
+    await api('/reset', 'POST', { token: location.hash.slice(7), password: $('r-pw').value });
+    setToken(null); alert('Password saved. Log in with the new one.'); history.replaceState(null, '', '/'); location.reload();
+  });
+});
+$('pw-form').addEventListener('submit', ev => {
+  ev.preventDefault();
+  run(ev.target, 'p-err', async () => {
+    const d = await api('/password', 'POST', { current: $('p-old').value, password: $('p-new').value });
+    setToken(d.token); ev.target.reset(); $('p-err').textContent = 'Password changed.';
+  });
+});
 document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
   mode = t.dataset.mode;
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
@@ -385,13 +501,15 @@ function summaryText() {
 document.addEventListener('click', async ev => {
   const t = ev.target.closest('button'); if (!t) return;
   try {
-    if (t.dataset.paid !== undefined) {
+    if (t.dataset.period) { period = t.dataset.period; renderMine(); }
+    else if (t.dataset.paid !== undefined) {
       const p = settlements()[+t.dataset.paid]; if (!p) return;
       t.disabled = true;
       await api('/groups/' + gid + '/settlements', 'POST', { from: Number(p.from), to: Number(p.to), amount: p.amount });
       await loadGroup();
     } else if (t.dataset.del) {
       const e = state.entries.find(x => x.id === t.dataset.del); if (!e) return;
+      if (!confirm(e.type === 'expense' ? `Delete “${e.desc}”? Balances will change for everyone.` : 'Undo this payment?')) return;
       t.disabled = true;
       await api('/' + (e.type === 'expense' ? 'expenses' : 'settlements') + '/' + e.rid, 'DELETE');
       await loadGroup();
