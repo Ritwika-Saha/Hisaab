@@ -19,13 +19,17 @@ const crypto = require('crypto');
 const { MAIL_URL, MAIL_SECRET, APP_URL = 'http://localhost:3000' } = process.env;
 const sha = s => crypto.createHash('sha256').update(s).digest('hex');
 
-// Gmail via an Apps Script web app (HTTPS, because free Render blocks SMTP). Never throws.
+const dns = require('dns').promises;
+
+// Gmail via an Apps Script web app (HTTPS, because free Render blocks SMTP). Returns true only if sent.
 async function mail(to, subject, text) {
   try {
-    if (!MAIL_URL) { if (process.env.MAIL_LOG) console.log(to, subject, text); return; }
+    if (!MAIL_URL) { if (process.env.MAIL_LOG) console.log(to, subject, text); return !!process.env.MAIL_LOG; }
     const r = await fetch(MAIL_URL, { method: 'POST', body: JSON.stringify({ secret: MAIL_SECRET, to, subject, text }) });
-    if ((await r.text()) !== 'ok') console.error('Mail relay refused the message');
+    if ((await r.text()) === 'ok') return true;
+    console.error('Mail relay refused the message');
   } catch (e) { console.error('Mail failed:', e.message); }
+  return false;
 }
 
 // Simple in-memory limit: 10 tries per IP per route in 15 minutes
@@ -70,6 +74,25 @@ function groupMember(req, res, next) {
 }
 
 /* ---------- auth ---------- */
+// Can this domain receive email at all? Catches typos before sending a code.
+async function domainTakesMail(email) {
+  try { return (await dns.resolveMx(email.split('@')[1])).some(m => m.exchange); }
+  catch (e) { return !['ENOTFOUND', 'ENODATA'].includes(e.code); }
+}
+
+app.post('/api/register/code', limit, wrap(async (req, res) => {
+  const email = String(req.body.email || '').trim().toLowerCase();
+  if (email.length > 120 || !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(email)) return bad(res, 'Enter a valid email.');
+  if (!(await domainTakesMail(email))) return bad(res, 'That email domain cannot receive mail. Check the spelling.');
+  const [u] = await pool.query('SELECT 1 FROM users WHERE email=?', [email]);
+  if (u.length) return bad(res, 'That email is already registered. Log in instead.', 409);
+  const code = String(crypto.randomInt(100000, 1000000));
+  await pool.query('REPLACE INTO email_codes VALUES (?,?,0,NOW() + INTERVAL 10 MINUTE)', [email, sha(code)]);
+  if (!(await mail(email, 'Your Hisaab code', 'Your code is ' + code + '. It expires in 10 minutes.')))
+    return bad(res, 'Could not send the email. Try again later.', 502);
+  res.json({ ok: true });
+}));
+
 app.post('/api/register', limit, wrap(async (req, res) => {
   const name = String(req.body.name || '').trim().slice(0, 60);
   const email = String(req.body.email || '').trim().toLowerCase().slice(0, 120);
@@ -78,10 +101,15 @@ app.post('/api/register', limit, wrap(async (req, res) => {
   if (!name || !/^\S+@\S+\.\S+$/.test(email)) return bad(res, 'Enter your name and a valid email.');
   if (pw.length < 8 || pw.length > 72) return bad(res, 'Password must be 8 to 72 characters.');
   if (upi && !UPI.test(upi)) return bad(res, 'UPI ID should look like name@bank.');
+  // Only the person who can read the inbox knows the code. 5 guesses per code.
+  const [t] = await pool.query('UPDATE email_codes SET attempts=attempts+1 WHERE email=? AND expires_at>NOW() AND attempts<5', [email]);
+  const [c] = await pool.query('SELECT 1 FROM email_codes WHERE email=? AND code_hash=?', [email, sha(String(req.body.code || '').trim())]);
+  if (!t.affectedRows || !c.length) return bad(res, 'Wrong or expired code.');
   try {
     const hash = await bcrypt.hash(pw, 10);
     const [r] = await pool.query('INSERT INTO users (name,email,password_hash,upi_id) VALUES (?,?,?,?)',
       [name, email, hash, upi || null]);
+    await pool.query('DELETE FROM email_codes WHERE email=?', [email]);
     mail(email, 'Welcome to Hisaab', 'Your Hisaab account is ready.');
     res.json({ token: signToken(r.insertId, hash), user: { id: r.insertId, name, email } });
   } catch (e) {
@@ -93,8 +121,9 @@ app.post('/api/register', limit, wrap(async (req, res) => {
 app.post('/api/login', limit, wrap(async (req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase();
   const [r] = await pool.query('SELECT id,name,email,password_hash FROM users WHERE email=?', [email]);
-  if (!r.length || !(await bcrypt.compare(String(req.body.password || ''), r[0].password_hash)))
-    return bad(res, 'Wrong email or password.', 401);
+  if (!r.length) return bad(res, 'No account with that email. Sign up first.', 404);
+  if (!(await bcrypt.compare(String(req.body.password || ''), r[0].password_hash)))
+    return bad(res, 'Wrong password.', 401);
   mail(email, 'New Hisaab login', 'Your account was just logged in to. If this was not you, reset your password: ' + APP_URL);
   res.json({ token: signToken(r[0].id, r[0].password_hash), user: { id: r[0].id, name: r[0].name, email: r[0].email } });
 }));
@@ -108,13 +137,14 @@ app.get('/api/me', auth, wrap(async (req, res) => {
 app.post('/api/forgot', limit, wrap(async (req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase();
   const [u] = await pool.query('SELECT id FROM users WHERE email=?', [email]);
-  if (u.length) {
+  if (!u.length) return bad(res, 'No account with that email. Sign up first.', 404);
+  {
     const token = crypto.randomBytes(32).toString('hex');
     await pool.query('DELETE FROM password_resets WHERE user_id=?', [u[0].id]);
     await pool.query('INSERT INTO password_resets VALUES (?,?,NOW() + INTERVAL 30 MINUTE)', [sha(token), u[0].id]);
-    mail(email, 'Reset your Hisaab password', 'Open this link within 30 minutes to set a new password:\n' + APP_URL + '/#reset=' + token);
+    if (!(await mail(email, 'Reset your Hisaab password', 'Open this link within 30 minutes to set a new password:\n' + APP_URL + '/#reset=' + token))) return bad(res, 'Could not send the email. Try again later.', 502);
   }
-  res.json({ ok: true }); // same answer either way
+  res.json({ ok: true });
 }));
 
 async function setPassword(id, pw) {
