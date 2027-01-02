@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>RiSplit — Shared expenses, family controls &amp; Minto AI</title>
-<meta name="description" content="Sophisticated shared expense splitter with smart minimum-payment settlements, family parental controls, and Minto — your conversational AI money assistant.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234F46E5'/%3E%3Cstop offset='1' stop-color='%230EA5E9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='6' y='6' width='52' height='52' rx='14' fill='url(%23g)'/%3E%3Cpath d='M20 24h24M20 33h15M20 42h19' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>RiSplit — Precision Shared Finance &amp; Minto AI</title>
+<meta name="description" content="Futuristic, sophisticated shared expense splitter with minimum-payment settlements, Monochrome &amp; curated palettes, family guardrails, and Minto AI.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2318181B'/%3E%3Cstop offset='1' stop-color='%234F46E5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='6' y='6' width='52' height='52' rx='16' fill='url(%23g)'/%3E%3Cpath d='M20 24h24M20 33h15M20 42h19' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600&family=Nunito:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
@@ -18,7 +18,7 @@
   <aside class="sidebar" id="sidebar" aria-label="Workspace navigation">
     <button type="button" class="brand" id="brand-home">
       <span class="brand-mark"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8 9h8M8 13h5M8 17h7"/></svg></span>
-      <span class="brand-text"><span class="brand-word">RiSplit</span><span class="brand-sub">Split · Family · Minto</span></span>
+      <span class="brand-text"><span class="brand-word">RiSplit</span><span class="brand-sub">Finance OS</span></span>
     </button>
 
     <div class="side-nav">
@@ -26,47 +26,62 @@
       <button type="button" class="side-btn" data-view="manage"><span><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/></svg>Trackers</span><span class="badge" id="sb-tcount">0</span></button>
       <button type="button" class="side-btn" data-view="friends"><span><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 19c0-3.2 2.7-5 6-5s6 1.8 6 5"/></svg>Friends</span></button>
       <button type="button" class="side-btn" data-view="activity"><span><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Activity</span></button>
-      <button type="button" class="side-btn" data-view="ai"><span><span class="minto-bot sz-xs" data-minto-slot="nav"></span>Minto AI</span><span class="badge violet">Live</span></button>
+      <button type="button" class="side-btn" data-view="ai"><span><span class="minto-bot sz-xs" data-minto-slot="nav"></span>Minto AI</span></button>
       <button type="button" class="side-btn" data-view="family"><span><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Family &amp; Kids</span><span class="badge warn" id="sb-fcount" hidden>0</span></button>
       <button type="button" class="side-btn" data-view="settings"><span><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Settings</span></button>
     </div>
 
-    <div class="side-sec-lbl"><span>Your Trackers</span><button type="button" class="link" id="sb-new-t" style="font-size:0.74rem">+ New</button></div>
-    <div class="side-nav" id="sb-trackers"></div>
+    <div class="side-sec-lbl"><span>Trackers</span><button type="button" class="link link-xs" id="sb-new-t">+ New</button></div>
+    <div class="side-nav side-trackers" id="sb-trackers"></div>
 
-    <div class="mode-switch">
+    <div class="mode-switch" id="sb-mode-switch" hidden>
       <div><small>Access mode</small><strong id="sb-role-lbl">Standard / Parent</strong></div>
       <button type="button" class="btn-soft btn-xs" id="btn-toggle-role">Switch</button>
     </div>
 
     <button type="button" class="side-profile" data-view="settings">
       <span id="nav-av"></span>
-      <span class="side-profile-text"><strong id="who">User</strong><small id="sb-sub">Profile &amp; preferences</small></span>
+      <span class="side-profile-text"><strong id="who">User</strong><small id="sb-sub">Account</small></span>
     </button>
   </aside>
 
-  <!-- ================= CENTER COLUMN ================= -->
+  <!-- ================= MAIN COLUMN (Full Spacious Canvas) ================= -->
   <div class="shell-center">
     <header class="topbar">
       <button type="button" class="topbar-brand-mob" id="brand-mob" aria-label="Go to Dashboard">
-        <span class="brand-mark" style="width:28px;height:28px"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8 9h8M8 13h5"/></svg></span>
-        <span class="brand-word" style="font-size:1.08rem">RiSplit</span>
+        <span class="brand-mark brand-mark-sm"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8 9h8M8 13h5"/></svg></span>
+        <span class="brand-word brand-word-sm">RiSplit</span>
       </button>
 
       <div class="topbar-search" id="topbar-search">
         <span class="s-ico" aria-hidden="true"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
-        <input type="search" id="global-q" maxlength="120" placeholder="Search activity or ask Minto…" aria-label="Search activity or ask Minto">
-        <span class="kbd s-kbd" aria-hidden="true">/</span>
+        <input type="search" id="global-q" maxlength="120" placeholder="Search, run command, or ask Minto…" aria-label="Search activity or ask Minto">
+        <button type="button" class="kbd s-kbd" id="btn-cmd" title="Command Palette (Ctrl+K)">⌘K</button>
       </div>
 
       <div class="top-actions">
-        <select id="vibe-sel" class="tone-select" title="Minto &amp; insights tone" aria-label="Minto tone">
+        <select id="vibe-sel" class="tone-select" title="Minto &amp; insights tone" aria-label="Minto tone" hidden>
           <option value="chill">Calm &amp; Clear</option>
           <option value="genz">Gen-Z Friendly</option>
           <option value="finance">Finance Pro</option>
           <option value="mom">Strict Mom</option>
         </select>
-        <button type="button" class="icon-btn" id="btn-drawer" title="Appearance &amp; Themes" aria-label="Appearance and themes"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-1.5-1.2-2.5-2.5-2.5H16a2 2 0 0 1-2-2V5.5C14 4.1 13.1 3 12 3z"/><circle cx="7.5" cy="10.5" r="1" fill="currentColor" stroke="none"/><circle cx="10.5" cy="7.5" r="1" fill="currentColor" stroke="none"/><circle cx="14.5" cy="15.5" r="1" fill="currentColor" stroke="none"/><circle cx="8" cy="14.5" r="1" fill="currentColor" stroke="none"/></svg></button>
+
+        <div class="notif-wrap" id="notif-wrap" hidden>
+          <button type="button" class="icon-btn notif-btn" id="btn-notif" title="Alerts &amp; reminders" aria-label="Notifications" aria-expanded="false">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="notif-dot" id="notif-dot" hidden></span>
+          </button>
+          <div class="notif-pop" id="notif-pop" hidden role="region" aria-label="Notifications">
+            <div class="notif-head"><strong>Alerts &amp; Reminders</strong><button type="button" class="link link-xs" id="notif-add-rem">+ Bill</button></div>
+            <div id="notif-list"></div>
+          </div>
+        </div>
+
+        <button type="button" class="palette-trigger" id="btn-drawer" title="Color Palette &amp; Themes" aria-label="Color palette and themes">
+          <span class="pt-dots" aria-hidden="true"><i></i><i></i></span>
+          <span class="pt-lbl">Palette</span>
+        </button>
         <button type="button" class="icon-btn" id="theme" title="Switch light or dark theme" aria-label="Toggle theme"></button>
         <button type="button" class="btn-primary btn-sm" data-open-exp id="top-add-btn" hidden>+ Expense</button>
       </div>
@@ -78,11 +93,11 @@
         <section class="card auth-card">
           <div class="auth-brand-row">
             <span class="brand-mark"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8 9h8M8 13h5M8 17h7"/></svg></span>
-            <div><strong style="font-size:1.12rem;display:block;line-height:1.1">RiSplit</strong><small class="muted" style="font-size:0.72rem">Smart Expense Studio</small></div>
+            <div><strong class="auth-brand-title">RiSplit</strong><small class="muted auth-brand-sub">Precision Shared Finance</small></div>
           </div>
           <h2 id="h-auth">Welcome back</h2>
-          <p class="card-sub" id="auth-sub" style="margin-bottom:14px">Sign in to manage shared bills, family controls, and chat with Minto.</p>
-          <div class="seg" id="auth-tabs" style="margin-bottom:14px">
+          <p class="card-sub auth-sub" id="auth-sub">Sign in to manage shared bills, settlements, and chat with Minto.</p>
+          <div class="seg auth-tabs" id="auth-tabs">
             <button type="button" class="on" data-mode="login">Log in</button>
             <button type="button" data-mode="register">Create account</button>
           </div>
@@ -90,7 +105,7 @@
             <div class="field" data-reg hidden>
               <label for="a-name"><span>Full name</span><span class="char-cnt" data-cnt="a-name">0/50</span></label>
               <input id="a-name" type="text" minlength="2" maxlength="50" autocomplete="name" placeholder="e.g. Ritwika Saha">
-              <span class="field-hint">Letters, spaces, dots, hyphens or apostrophes only (2–50 chars).</span>
+              <span class="field-hint">2–50 characters using letters, spaces, dots, hyphens or apostrophes.</span>
             </div>
             <div class="field">
               <label for="a-email">Email</label>
@@ -114,24 +129,30 @@
                 <input id="a-code" class="code-input" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000">
               </div>
             </div>
-            <button type="submit" class="btn-primary" id="auth-btn" style="width:100%;height:40px">Log in</button>
+            <button type="submit" class="btn-primary btn-block btn-lg" id="auth-btn">Log in</button>
             <p class="err" id="auth-err" role="alert"></p>
-            <div style="display:flex;justify-content:space-between;margin-top:8px" id="code-acts" hidden>
+            <div class="row-between mt-sm" id="code-acts" hidden>
               <button type="button" class="btn-ghost btn-sm" id="back">Back</button>
               <button type="button" class="btn-soft btn-sm" id="resend">Resend code</button>
             </div>
           </form>
-          <div class="auth-foot-links">
+          <div class="auth-foot-links" id="auth-foot">
             <button type="button" class="link" id="forgot">Forgot password?</button>
           </div>
-          <form id="forgot-form" hidden style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+          <form id="forgot-form" class="auth-divider-form" hidden>
             <div class="field"><label for="f-email">Account email</label><input id="f-email" type="email" maxlength="120" placeholder="you@example.com" required></div>
-            <button type="submit" class="btn-ghost" style="width:100%">Send reset link</button>
+            <button type="submit" class="btn-ghost btn-block">Send reset link</button>
             <p class="err" id="f-err" role="status"></p>
           </form>
           <form id="reset-form" hidden>
-            <div class="field"><label for="r-pw">New password</label><div class="pw-wrap"><input id="r-pw" type="password" minlength="8" maxlength="72" placeholder="8–72 characters" required><button type="button" class="pw-eye" data-eye="r-pw" aria-label="Show or hide password"></button></div></div>
-            <button type="submit" class="btn-primary" style="width:100%">Save new password</button>
+            <div class="field">
+              <label for="r-pw">New password</label>
+              <div class="pw-wrap">
+                <input id="r-pw" type="password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="8–72 characters" required>
+                <button type="button" class="pw-eye" data-eye="r-pw" aria-label="Show or hide password"></button>
+              </div>
+            </div>
+            <button type="submit" class="btn-primary btn-block btn-lg">Save new password</button>
             <p class="err" id="r-err" role="alert"></p>
           </form>
         </section>
@@ -139,20 +160,33 @@
         <div class="landing-side">
           <div class="landing-hero">
             <h1>Clarity for every shared rupee.</h1>
-            <p>Split group trips, household bills, and personal budgets with minimum-payment settlements, real-time parental guardrails, and Minto — an AI assistant that speaks human.</p>
+            <p>Split group trips, household bills, and personal budgets with minimum-payment settlements, built-in tax &amp; tip splitting, optional parental guardrails, and Minto AI on demand.</p>
             <div class="landing-minto-peek">
               <span class="minto-bot sz-sm" data-minto-slot="landing"></span>
-              <span>Meet <strong>Minto</strong> — log expenses &amp; get answers naturally</span>
+              <span>Meet <strong>Minto</strong> — tap the floating assistant anytime</span>
             </div>
           </div>
           <div class="landing-grid">
-            <div class="feat-tile"><div class="feat-ico">⇄</div><strong>Fewest Payments</strong><p>Automatic minimum-transfer settlement math with one-tap UPI links and WhatsApp summaries.</p></div>
-            <div class="feat-tile"><div class="feat-ico">◈</div><strong>Family Guardrails</strong><p>Optional PIN-locked child allowances, daily caps, category blocks, and purchase approvals — blank until you set it up.</p></div>
-            <div class="feat-tile"><div class="feat-ico">✦</div><strong>Minto AI Assistant</strong><p>Multi-turn conversations grounded in your real expenses, balances, budgets, and quick math.</p></div>
+            <div class="feat-tile">
+              <div class="feat-ico">⇄</div>
+              <strong>Fewest Payments</strong>
+              <p>Zero-sum paise math with one-tap UPI deep links, part payments, and WhatsApp nudges.</p>
+            </div>
+            <div class="feat-tile">
+              <div class="feat-ico">◈</div>
+              <strong>Smart Budgets &amp; Bills</strong>
+              <p>Monthly targets, recurring bill reminders, GST/tip calculator, and PDF/CSV reports.</p>
+            </div>
+            <div class="feat-tile">
+              <div class="feat-ico">✦</div>
+              <strong>On-Demand Minto AI</strong>
+              <p>Slide-out conversational assistant grounded in your live expenses, balances, and split math.</p>
+            </div>
           </div>
-          <div class="card">
-            <div class="card-head" style="margin-bottom:8px"><h2>Preview theme palette</h2><span class="card-sub">Switch anytime</span></div>
-            <div class="preset-cards" data-preset-host></div>
+          <div class="landing-theme-bar">
+            <span class="card-sub">Palette</span>
+            <div class="landing-swatches" id="landing-presets"></div>
+            <button type="button" class="link link-xs" data-open-drawer>All palettes →</button>
           </div>
         </div>
       </div>
@@ -163,11 +197,10 @@
       <!-- DASHBOARD -->
       <section id="dash">
         <div class="page-head">
-          <div><h1 id="h-me">Dashboard</h1><p id="h-tagline">Your overview across trackers, budgets, and family.</p></div>
+          <div><h1 id="h-me">Dashboard</h1><p id="h-tagline">Your overview across trackers, budgets, and balances.</p></div>
           <div class="page-acts">
-            <button type="button" class="btn-soft btn-sm" data-view="family">Family</button>
+            <button type="button" class="btn-ghost btn-sm" id="btn-print-report" title="Print or save PDF report">Print / PDF</button>
             <button type="button" class="btn-ghost btn-sm" data-csv>Export CSV</button>
-            <button type="button" class="btn-primary btn-sm" data-open-exp>+ Add expense</button>
           </div>
         </div>
 
@@ -178,8 +211,8 @@
           <select id="q-grp" class="ql-sel" aria-label="Tracker"></select>
           <select id="q-mood" class="ql-sel" title="Spending mood" aria-label="Mood">
             <option value="">Mood (opt.)</option>
-            <option value="Worth it">✨ Worth it</option>
-            <option value="Essential">🫶 Essential</option>
+            <option value="Worth it">Worth it</option>
+            <option value="Essential">Essential</option>
             <option value="Impulse">Impulse</option>
             <option value="Treat">Treat</option>
             <option value="Regret">Regret</option>
@@ -194,17 +227,17 @@
           <span class="minto-bot sz-sm" data-minto-slot="banner"></span>
           <p id="vibe-quote">Checking your latest activity…</p>
           <div class="vibe-strip-acts">
-            <button type="button" class="btn-ghost btn-xs" id="btn-next-vibe">Next insight</button>
-            <button type="button" class="btn-soft btn-xs" data-view="ai">Chat with Minto</button>
+            <button type="button" class="btn-ghost btn-xs" id="btn-next-vibe">Next</button>
+            <button type="button" class="btn-soft btn-xs" data-open-ai>Ask Minto</button>
           </div>
         </div>
 
-        <div class="strip-row">
+        <div class="strip-row" id="strip-row">
           <div class="pills" id="periods"></div>
           <div class="card-sub" id="pace-info"></div>
         </div>
 
-        <div class="top-bento">
+        <div class="top-bento" id="top-bento">
           <div id="hero-slot"></div>
           <div id="owed-tile"></div>
           <div id="owe-tile"></div>
@@ -217,7 +250,7 @@
       <!-- TRACKERS -->
       <section id="manage" hidden>
         <div class="page-head">
-          <div><h1>Trackers</h1><p>Minimum UPI settlements, group invites, and category breakdown.</p></div>
+          <div><h1>Trackers</h1><p>Minimum UPI settlements, expandable split breakdowns, and group members.</p></div>
           <div class="page-acts">
             <button type="button" class="btn-ghost btn-sm" id="btn-export-tracker" hidden>Export CSV</button>
             <button type="button" class="btn-ghost btn-sm" id="btn-tracker-settings" hidden>Settings</button>
@@ -236,12 +269,12 @@
           <div class="tracker-grid" id="tracker-grid">
             <div class="col">
               <section class="settle-card" id="settle-card">
-                <div class="card-head" style="margin-bottom:4px"><div><h2>Settle up</h2><p style="font-size:0.78rem;color:rgba(255,255,255,0.88)" id="settle-sub"></p></div></div>
+                <div class="card-head settle-head"><div><h2>Settle up</h2><p class="settle-sub" id="settle-sub"></p></div></div>
                 <div id="settle"></div>
                 <div class="settle-foot" id="tools"></div>
               </section>
               <section class="card">
-                <div class="card-head"><h2>History</h2><button type="button" class="btn-soft btn-xs" data-open-exp>+ Add expense</button></div>
+                <div class="card-head"><h2>History <span class="card-sub" style="font-weight:500">· Click any expense for split details</span></h2><button type="button" class="btn-soft btn-xs" data-open-exp>+ Add expense</button></div>
                 <div class="feed-tools">
                   <input type="search" id="hist-q" maxlength="120" placeholder="Search description or person…">
                   <select id="hist-cat" aria-label="Filter category"><option value="all">All categories</option></select>
@@ -253,16 +286,16 @@
             <div class="col">
               <section class="card" id="bal-card"><div class="card-head"><h2>Balances</h2></div><div id="balances"></div></section>
               <section class="card" id="people-card">
-                <div class="card-head"><h2>Members &amp; Share Code</h2><span class="badge" id="member-count"></span></div>
+                <div class="card-head"><h2>Members</h2><span class="badge" id="member-count"></span></div>
                 <ul class="chips" id="members"></ul>
                 <form id="member-form" class="inline-form" autocomplete="off">
                   <div><label for="m-email">Add by email</label><input id="m-email" type="email" maxlength="120" placeholder="friend@example.com" required></div>
-                  <button type="submit" class="btn-primary btn-sm" style="height:36px">Add</button>
+                  <button type="submit" class="btn-primary btn-sm btn-input-h">Add</button>
                 </form>
                 <p class="err" id="m-err" role="alert"></p>
-                <div class="join-code-box">
-                  <div><small class="muted" style="display:block;font-size:0.66rem;font-weight:700;letter-spacing:0.04em">GROUP REFERENCE CODE</small><span class="join-code" id="squad-code">—</span></div>
-                  <div style="display:flex;gap:5px"><button type="button" class="btn-ghost btn-xs" id="btn-regen-code" title="Regenerate code">↻</button><button type="button" class="btn-primary btn-xs" id="btn-copy-code">Copy</button></div>
+                <div class="invite-row">
+                  <span class="card-sub">Friend not on RiSplit yet?</span>
+                  <button type="button" class="btn-ghost btn-xs" id="btn-copy-invite">Copy invite link</button>
                 </div>
               </section>
               <section class="card"><div class="card-head"><h2>Spend by category</h2><span class="card-sub">This tracker</span></div><div id="t-cats"></div></section>
@@ -273,7 +306,7 @@
 
       <!-- FRIENDS -->
       <section id="friends" hidden>
-        <div class="page-head"><div><h1>Friends</h1><p>Combined net balances across every shared tracker.</p></div><span class="badge accent" id="friends-summary">0 friends</span></div>
+        <div class="page-head"><div><h1>Friends</h1><p>Combined net balances across every shared tracker with one-tap reminders.</p></div><span class="badge accent" id="friends-summary">0 friends</span></div>
         <div id="friend-list"></div>
       </section>
 
@@ -296,17 +329,17 @@
           <div class="minto-hero-left">
             <span class="minto-bot sz-lg" id="minto-hero-bot" data-minto-slot="hero" title="Say hi to Minto!"></span>
             <div>
-              <h1>Minto <span class="badge pos"><span class="minto-status-dot"></span> Online</span></h1>
-              <p>Your natural conversational money assistant — ask follow-ups, log expenses in plain English or Hinglish, split bills, check budgets, or get savings advice.</p>
+              <h1>Minto <span class="minto-online-pill"><span class="minto-status-dot"></span>Ready</span></h1>
+              <p>Ask follow-ups, log expenses in plain English or Hinglish, split bills, check budgets, or get tailored savings advice.</p>
             </div>
           </div>
           <button type="button" class="btn-ghost btn-sm" id="ai-clear-btn">New chat</button>
         </div>
-        <div class="card" style="display:flex;flex-direction:column;gap:12px">
+        <div class="card ai-main-card">
           <div class="ai-log full" id="ai-log-main" role="log" aria-live="polite"></div>
           <div class="ai-chips" id="ai-chips-main"></div>
           <form class="ai-input-row" data-ai-form="main" autocomplete="off">
-            <input type="text" maxlength="500" placeholder="Message Minto… (e.g. 'How much did I spend on food?', 'log chai 40', 'split 1450 by 4')" required aria-label="Message Minto">
+            <input type="text" maxlength="500" placeholder="Message Minto… (e.g. 'Who owes me?', 'log chai 40', 'split 1450 by 4')" required aria-label="Message Minto">
             <button type="submit" class="btn-primary">Send</button>
           </form>
         </div>
@@ -315,17 +348,17 @@
       <!-- FAMILY / PARENTAL CONTROLS -->
       <section id="family" hidden>
         <div class="page-head">
-          <div><h1>Family &amp; Parental Controls</h1><p>Manage child allowances, daily limits, category blocks, and approvals. Saved privately on this device for your account.</p></div>
+          <div><h1>Family &amp; Parental Controls</h1><p>Child allowances, daily limits, category blocks, and approvals — stored privately on this device.</p></div>
           <div class="page-acts">
-            <button type="button" class="btn-ghost btn-sm" id="btn-change-pin">Set / Change PIN</button>
+            <button type="button" class="btn-ghost btn-sm" id="btn-change-pin">Set Parent PIN</button>
             <button type="button" class="btn-soft btn-sm" id="btn-role-fam">Mode: Parent</button>
             <button type="button" class="btn-primary btn-sm" id="btn-add-child">+ Add child</button>
           </div>
         </div>
 
-        <div id="child-mode-banner" class="card" style="background:var(--warn-bg);border-color:var(--warn-border);margin-bottom:var(--gap)" hidden>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-            <div style="min-width:0"><strong>Child View Active</strong> <span class="card-sub">— Controls and approvals are locked behind your Parent PIN.</span></div>
+        <div id="child-mode-banner" class="card warn-banner" hidden>
+          <div class="row-between wrap-gap">
+            <div class="min-w-0"><strong>Child View Active</strong> <span class="card-sub">— Controls and approvals are locked behind your Parent PIN.</span></div>
             <button type="button" class="btn-primary btn-sm" id="btn-unlock-parent">Unlock Parent Mode</button>
           </div>
         </div>
@@ -349,21 +382,22 @@
                 <div><label for="ce-amt">Amount (₹)</label><input id="ce-amt" type="number" min="1" max="500000" step="1" required></div>
               </div>
               <p class="err" id="ce-err" role="alert"></p>
-              <button type="submit" class="btn-primary btn-sm" style="width:100%">Record expense</button>
+              <button type="submit" class="btn-primary btn-sm btn-block">Record expense</button>
             </form>
-            <div id="child-recent" style="margin-top:12px"></div>
+            <div id="child-recent" class="mt-md"></div>
           </section>
         </div>
       </section>
 
       <!-- SETTINGS -->
       <section id="settings" hidden>
-        <div class="page-head"><div><h1>Settings &amp; Appearance</h1><p>Themes, profile limits, quick presets, and optional Gemini key for Minto.</p></div><button type="button" class="btn-danger btn-sm" id="logout">Log out</button></div>
+        <div class="page-head"><div><h1>Settings &amp; Studio</h1><p>Color palettes, Monochrome mode, budgets, recurring bills, and optional Gemini key.</p></div><button type="button" class="btn-danger btn-sm" id="logout">Log out</button></div>
         <div class="settings-grid">
           <div class="col">
             <section class="card">
-              <div class="card-head"><h2>Themes &amp; Style</h2></div>
-              <div class="field"><label>Palette preset</label><div class="preset-cards" data-preset-host></div></div>
+              <div class="card-head"><h2>Color Palette &amp; Style</h2><button type="button" class="link link-xs" data-reset-palette>Reset preset</button></div>
+              <div class="field"><label>Active palette <span class="char-cnt">Tap swatch to copy hex</span></label><div class="palette-live" data-palette-live></div></div>
+              <div class="field"><label>Curated palettes</label><div class="preset-cards" data-preset-host></div></div>
               <div class="field-row two">
                 <div><label>Appearance</label><div class="seg"><button type="button" data-set-theme="light">Light</button><button type="button" data-set-theme="dark">Dark</button></div></div>
                 <div><label>Density</label><div class="seg"><button type="button" data-set-density="comfortable">Roomy</button><button type="button" data-set-density="compact">Compact</button></div></div>
@@ -372,15 +406,19 @@
                 <div><label>Typography</label><div class="seg"><button type="button" data-set-font="sans">Modern</button><button type="button" data-set-font="editorial">Serif</button><button type="button" data-set-font="rounded">Round</button></div></div>
                 <div><label>Corners</label><div class="seg"><button type="button" data-set-radius="sharp">Sharp</button><button type="button" data-set-radius="medium">Medium</button><button type="button" data-set-radius="round">Soft</button></div></div>
               </div>
-              <div class="field" style="margin-bottom:0"><label>Accent Colours</label><div class="swatches" data-swatch-host></div></div>
+              <div class="field mb-0"><label>Custom Accent Palette</label><div class="swatches" data-swatch-host></div></div>
             </section>
             <section class="card"><div class="card-head"><h2>Dashboard widgets</h2></div><div class="toggle-grid" data-widget-host></div></section>
+            <section class="card">
+              <div class="card-head"><h2>Category Budgets <span class="badge">Optional</span></h2><span class="card-sub">Monthly ₹ caps</span></div>
+              <div class="cat-budget-grid" id="s-cat-budgets"></div>
+            </section>
           </div>
           <div class="col">
             <section class="card">
               <div class="card-head"><h2>Profile &amp; Monthly Budget</h2></div>
               <form id="me-form" novalidate>
-                <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap"><div id="s-av-preview"></div><div class="emoji-picks" id="av-emoji-picks"></div></div>
+                <div class="av-pick-row"><div id="s-av-preview"></div><div class="emoji-picks" id="av-emoji-picks"></div></div>
                 <div class="field-row two">
                   <div>
                     <label for="s-name"><span>Full name</span><span class="char-cnt" data-cnt="s-name">0/50</span></label>
@@ -406,24 +444,28 @@
               </form>
             </section>
             <section class="card">
+              <div class="card-head"><h2>Recurring Bill Reminders</h2><button type="button" class="btn-soft btn-xs" id="settings-add-rem">+ Add bill</button></div>
+              <div id="s-rem-list"></div>
+            </section>
+            <section class="card">
               <div class="card-head"><h2>Quick presets</h2><button type="button" class="btn-soft btn-xs" data-add-preset>+ Add</button></div>
               <div id="s-preset-list" class="preset-grid"></div>
             </section>
             <section class="card">
               <div class="card-head"><h2>Minto Gemini Key <span class="badge">Optional</span></h2></div>
-              <p class="card-sub" style="margin-bottom:8px">Minto works naturally offline with zero setup. Optionally add your own Gemini API key (stored only on this device for your account) for open-ended LLM replies.</p>
+              <p class="card-sub mb-sm">Minto works offline with zero setup. Optionally add your own Gemini API key (stored locally on this device) for open-ended LLM replies.</p>
               <div class="inline-form">
                 <div class="pw-wrap"><input id="s-ai-key" type="password" maxlength="120" placeholder="AIza…"><button type="button" class="pw-eye" data-eye="s-ai-key" aria-label="Show or hide API key"></button></div>
-                <button type="button" class="btn-ghost btn-sm" id="btn-save-ai" style="height:36px">Save</button>
+                <button type="button" class="btn-ghost btn-sm btn-input-h" id="btn-save-ai">Save</button>
               </div>
-              <div style="margin-top:6px"><button type="button" class="hist-act del" id="btn-clear-ai-key" hidden>Remove saved key</button></div>
+              <div class="mt-xs"><button type="button" class="hist-act del" id="btn-clear-ai-key" hidden>Remove saved key</button></div>
             </section>
             <section class="card">
               <div class="card-head"><h2>Change password</h2></div>
               <form id="pw-form">
                 <div class="field-row two">
-                  <div><label for="p-old">Current</label><input id="p-old" type="password" maxlength="72" required></div>
-                  <div><label for="p-new">New (8–72 chars)</label><input id="p-new" type="password" minlength="8" maxlength="72" required></div>
+                  <div><label for="p-old">Current</label><input id="p-old" type="password" maxlength="72" autocomplete="current-password" required></div>
+                  <div><label for="p-new">New (8–72 chars)</label><input id="p-new" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></div>
                 </div>
                 <button type="submit" class="btn-ghost btn-sm">Update password</button>
                 <p class="err" id="p-err" role="status"></p>
@@ -434,35 +476,6 @@
       </section>
     </main>
   </div>
-
-  <!-- ================= RIGHT RAIL (Wide Screens) ================= -->
-  <aside class="right-rail" id="right-rail" aria-label="Minto assistant and reminders">
-    <div class="rail-vibe">
-      <div style="display:flex;justify-content:space-between;align-items:center"><span class="badge accent">Smart Insight</span><button type="button" class="link" id="rail-next-vibe" style="font-size:0.74rem">Next</button></div>
-      <p id="rail-quote">Checking your latest numbers…</p>
-    </div>
-
-    <div class="rail-card ai-panel">
-      <div class="card-head" style="margin-bottom:2px">
-        <div class="minto-head">
-          <span class="minto-bot sz-sm" data-minto-slot="rail"></span>
-          <div class="minto-head-text"><strong>Minto <span class="minto-status-dot"></span></strong><small>AI Money Assistant</small></div>
-        </div>
-        <button type="button" class="link" data-view="ai" style="font-size:0.74rem">Expand</button>
-      </div>
-      <div class="ai-log" id="ai-log-rail" role="log" aria-live="polite"></div>
-      <div class="ai-chips" id="ai-chips-rail"></div>
-      <form class="ai-input-row" data-ai-form="rail" autocomplete="off">
-        <input type="text" maxlength="500" placeholder="Ask Minto anything…" required aria-label="Message Minto">
-        <button type="submit" class="btn-primary btn-xs" style="height:36px;width:38px;padding:0" aria-label="Send message">→</button>
-      </form>
-    </div>
-
-    <div class="rail-card" id="rail-rem-card">
-      <div class="card-head" style="margin-bottom:6px"><h2>Bill Reminders</h2><button type="button" class="link" id="rail-add-rem" style="font-size:0.74rem">+ Add</button></div>
-      <div id="rail-rems"></div>
-    </div>
-  </aside>
 </div>
 
 <!-- Mobile Bottom Nav -->
@@ -470,44 +483,195 @@
   <button type="button" class="on" data-view="dash"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg><span>Home</span></button>
   <button type="button" data-view="manage"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Trackers</span></button>
   <button type="button" data-view="friends"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 19c0-3.2 2.7-5 6-5s6 1.8 6 5"/></svg><span>Friends</span></button>
-  <button type="button" data-view="ai"><span class="minto-bot sz-xs" data-minto-slot="bnav"></span><span>Minto</span></button>
+  <button type="button" data-open-ai><span class="minto-bot sz-xs" data-minto-slot="bnav"></span><span>Minto</span></button>
   <button type="button" data-view="family"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Family</span></button>
   <button type="button" data-view="settings"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg><span>More</span></button>
 </nav>
 
-<button type="button" id="fab-ai" data-view="ai" title="Chat with Minto" aria-label="Chat with Minto" hidden><span class="minto-bot sz-md" data-minto-slot="fab"></span></button>
+<!-- Interactive Circular Miniature Minto Orb (Tap to slide out AI Side Dock) -->
+<button type="button" id="fab-ai" class="minto-orb" title="Open Minto AI Assistant (M)" aria-label="Open Minto AI side assistant" aria-expanded="false" hidden>
+  <span class="orb-ring" aria-hidden="true"></span>
+  <span class="minto-bot sz-md" data-minto-slot="fab"></span>
+  <span class="orb-tip" aria-hidden="true">Ask Minto</span>
+</button>
 
-<!-- Appearance Drawer -->
+<!-- Slide-Over Minto AI Side Dock (Closed by default — zero wasted screen space!) -->
+<div class="drawer-bg" id="ai-dock-bg" hidden></div>
+<aside class="ai-dock" id="ai-dock" hidden aria-label="Minto AI side assistant">
+  <div class="ai-dock-head">
+    <div class="minto-head">
+      <span class="minto-bot sz-sm" data-minto-slot="rail"></span>
+      <div class="minto-head-text"><strong>Minto <span class="minto-status-dot"></span></strong><small>AI Money Assistant</small></div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn-ghost btn-xs" id="ai-dock-expand" title="Open full screen">Expand</button>
+      <button type="button" class="icon-btn" id="ai-dock-close" aria-label="Close Minto">✕</button>
+    </div>
+  </div>
+  <div class="ai-dock-insight">
+    <div class="row-between"><span class="badge accent">Smart Insight</span><button type="button" class="link link-xs" id="rail-next-vibe">Next</button></div>
+    <p id="rail-quote">Checking your latest numbers…</p>
+  </div>
+  <div class="ai-log dock-log" id="ai-log-rail" role="log" aria-live="polite"></div>
+  <div class="ai-chips" id="ai-chips-rail"></div>
+  <form class="ai-input-row" data-ai-form="rail" autocomplete="off">
+    <input type="text" id="ai-dock-input" maxlength="500" placeholder="Ask Minto anything…" required aria-label="Message Minto">
+    <button type="submit" class="btn-primary btn-xs btn-send-sm" aria-label="Send message">→</button>
+  </form>
+</aside>
+
+<!-- Appearance / Color Palette Studio Drawer -->
 <div class="drawer-bg" id="drawer-bg" hidden></div>
-<aside class="drawer" id="drawer" hidden aria-label="Appearance settings">
-  <div class="card-head" style="margin:0"><h2>Appearance Studio</h2><button type="button" class="icon-btn" id="drawer-close" aria-label="Close drawer">✕</button></div>
-  <div><label>Theme preset</label><div class="preset-cards" style="grid-template-columns:1fr 1fr" data-preset-host></div></div>
+<aside class="drawer" id="drawer" hidden aria-label="Color palette and appearance studio">
+  <div class="card-head mb-0"><h2>Color Palette Studio</h2><button type="button" class="icon-btn" id="drawer-close" aria-label="Close drawer">✕</button></div>
+  <div><label><span>Active palette</span><button type="button" class="link link-xs" data-reset-palette>Reset</button></label><div class="palette-live" data-palette-live></div></div>
+  <div><label>Curated palettes</label><div class="preset-cards preset-cards-2" data-preset-host></div></div>
   <div><label>Light / Dark</label><div class="seg"><button type="button" data-set-theme="light">Light</button><button type="button" data-set-theme="dark">Dark</button></div></div>
-  <div><label>Accent Colours</label><div class="swatches" data-swatch-host></div></div>
+  <div><label>Custom Accent Palette</label><div class="swatches" data-swatch-host></div></div>
   <div><label>Density</label><div class="seg"><button type="button" data-set-density="comfortable">Roomy</button><button type="button" data-set-density="compact">Compact</button></div></div>
   <div><label>Font</label><div class="seg"><button type="button" data-set-font="sans">Modern</button><button type="button" data-set-font="editorial">Serif</button><button type="button" data-set-font="rounded">Round</button></div></div>
   <div><label>Corners</label><div class="seg"><button type="button" data-set-radius="sharp">Sharp</button><button type="button" data-set-radius="medium">Medium</button><button type="button" data-set-radius="round">Soft</button></div></div>
-  <div id="drawer-widgets-wrap" hidden><label>Dashboard widgets</label><div class="toggle-grid" style="grid-template-columns:1fr" data-widget-host></div></div>
+  <div id="drawer-widgets-wrap" hidden><label>Dashboard widgets</label><div class="toggle-grid toggle-grid-1" data-widget-host></div></div>
 </aside>
 
+<!-- Command Palette (Ctrl+K / Cmd+K) -->
+<div class="modal-bg" id="cmd-modal" role="dialog" aria-modal="true" aria-label="Command palette" hidden>
+  <div class="modal cmd-modal">
+    <div class="cmd-head">
+      <svg class="ico ico-sm muted" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input type="text" id="cmd-input" maxlength="80" placeholder="Type a command, tracker, or action…" autocomplete="off" aria-label="Command palette search">
+      <span class="kbd">ESC</span>
+    </div>
+    <div class="cmd-list" id="cmd-list" role="listbox"></div>
+  </div>
+</div>
+
 <!-- Modals -->
-<div class="modal-bg" id="exp-modal" hidden><div class="modal"><div class="modal-head"><h2 id="exp-modal-title">Add expense</h2><button type="button" class="icon-btn" data-close="exp-modal" aria-label="Close">✕</button></div><form id="exp-form" autocomplete="off"></form></div></div>
+<div class="modal-bg" id="exp-modal" role="dialog" aria-modal="true" aria-labelledby="exp-modal-title" hidden>
+  <div class="modal">
+    <div class="modal-head"><h2 id="exp-modal-title">Add expense</h2><button type="button" class="icon-btn" data-close="exp-modal" aria-label="Close">✕</button></div>
+    <form id="exp-form" autocomplete="off"></form>
+  </div>
+</div>
 
-<div class="modal-bg" id="tracker-modal" hidden><div class="modal modal-sm"><div class="modal-head"><h2>New tracker</h2><button type="button" class="icon-btn" data-close="tracker-modal" aria-label="Close">✕</button></div><form id="g-form"><div class="radio-cards"><label class="radio-card"><input type="radio" name="g-type" value="team" checked><strong>Team</strong><small class="muted">Split shared bills</small></label><label class="radio-card"><input type="radio" name="g-type" value="individual"><strong>Solo</strong><small class="muted">Personal tracking</small></label></div><div class="field"><label for="g-name"><span>Tracker name</span><span class="char-cnt" data-cnt="g-name">0/60</span></label><input id="g-name" type="text" minlength="2" maxlength="60" placeholder="e.g. Goa Trip, Flat 302" required></div><div class="field"><label>Icon</label><div class="emoji-picks" id="g-new-emoji"></div></div><p class="err" id="g-modal-err" role="alert"></p><div class="modal-acts"><button type="button" class="btn-ghost" data-close="tracker-modal">Cancel</button><button type="submit" class="btn-primary">Create</button></div></form></div></div>
+<div class="modal-bg" id="tracker-modal" role="dialog" aria-modal="true" hidden>
+  <div class="modal modal-sm">
+    <div class="modal-head"><h2>New tracker</h2><button type="button" class="icon-btn" data-close="tracker-modal" aria-label="Close">✕</button></div>
+    <form id="g-form">
+      <div class="radio-cards">
+        <label class="radio-card"><input type="radio" name="g-type" value="team" checked><strong>Team</strong><small class="muted">Split shared bills</small></label>
+        <label class="radio-card"><input type="radio" name="g-type" value="individual"><strong>Solo</strong><small class="muted">Personal tracking</small></label>
+      </div>
+      <div class="field"><label for="g-name"><span>Tracker name</span><span class="char-cnt" data-cnt="g-name">0/60</span></label><input id="g-name" type="text" minlength="2" maxlength="60" placeholder="e.g. Goa Trip, Flat 302" required></div>
+      <div class="field"><label>Icon</label><div class="emoji-picks" id="g-new-emoji"></div></div>
+      <p class="err" id="g-modal-err" role="alert"></p>
+      <div class="modal-acts"><button type="button" class="btn-ghost" data-close="tracker-modal">Cancel</button><button type="submit" class="btn-primary">Create</button></div>
+    </form>
+  </div>
+</div>
 
-<div class="modal-bg" id="tset-modal" hidden><div class="modal modal-sm"><div class="modal-head"><h2>Tracker settings</h2><button type="button" class="icon-btn" data-close="tset-modal" aria-label="Close">✕</button></div><form id="rename-form"><div class="field"><label for="g-rename"><span>Name</span><span class="char-cnt" data-cnt="g-rename">0/60</span></label><input id="g-rename" type="text" minlength="2" maxlength="60" required></div><div class="field"><label>Icon</label><div class="emoji-picks" id="g-edit-emoji"></div></div><button type="submit" class="btn-primary" style="width:100%">Save changes</button><p class="err" id="rn-err" role="alert"></p></form><div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between"><small class="muted">Permanently delete for everyone</small><button type="button" class="btn-danger btn-xs" id="g-delete">Delete</button></div></div></div>
+<div class="modal-bg" id="tset-modal" role="dialog" aria-modal="true" hidden>
+  <div class="modal modal-sm">
+    <div class="modal-head"><h2>Tracker settings</h2><button type="button" class="icon-btn" data-close="tset-modal" aria-label="Close">✕</button></div>
+    <form id="rename-form">
+      <div class="field"><label for="g-rename"><span>Name</span><span class="char-cnt" data-cnt="g-rename">0/60</span></label><input id="g-rename" type="text" minlength="2" maxlength="60" required></div>
+      <div class="field"><label>Icon</label><div class="emoji-picks" id="g-edit-emoji"></div></div>
+      <button type="submit" class="btn-primary btn-block">Save changes</button>
+      <p class="err" id="rn-err" role="alert"></p>
+    </form>
+    <div class="modal-danger-row">
+      <small class="muted">Permanently delete for everyone</small>
+      <button type="button" class="btn-danger btn-xs" id="g-delete">Delete</button>
+    </div>
+  </div>
+</div>
 
-<div class="modal-bg" id="part-modal" hidden><div class="modal modal-sm"><div class="modal-head"><h2>Record payment</h2><button type="button" class="icon-btn" data-close="part-modal" aria-label="Close">✕</button></div><form id="part-form"><p class="card-sub" id="part-desc" style="margin-bottom:10px"></p><div class="field"><label for="part-amt">Amount (₹)</label><input id="part-amt" type="number" min="0.01" max="10000000" step="0.01" required><div style="display:flex;gap:6px;margin-top:6px"><button type="button" class="btn-ghost btn-xs" id="part-half">50%</button><button type="button" class="btn-ghost btn-xs" id="part-full">Full amount</button></div></div><p class="err" id="part-err" role="alert"></p><div class="modal-acts"><button type="button" class="btn-ghost" data-close="part-modal">Cancel</button><button type="submit" class="btn-primary">Save</button></div></form></div></div>
+<div class="modal-bg" id="part-modal" role="dialog" aria-modal="true" hidden>
+  <div class="modal modal-sm">
+    <div class="modal-head"><h2>Record payment</h2><button type="button" class="icon-btn" data-close="part-modal" aria-label="Close">✕</button></div>
+    <form id="part-form">
+      <p class="card-sub mb-sm" id="part-desc"></p>
+      <div class="field">
+        <label for="part-amt">Amount (₹)</label>
+        <input id="part-amt" type="number" min="0.01" max="10000000" step="0.01" required>
+        <div class="btn-row mt-xs"><button type="button" class="btn-ghost btn-xs" id="part-half">50%</button><button type="button" class="btn-ghost btn-xs" id="part-full">Full amount</button></div>
+      </div>
+      <p class="err" id="part-err" role="alert"></p>
+      <div class="modal-acts"><button type="button" class="btn-ghost" data-close="part-modal">Cancel</button><button type="submit" class="btn-primary">Save</button></div>
+    </form>
+  </div>
+</div>
 
-<div class="modal-bg" id="preset-modal" hidden><div class="modal modal-sm"><div class="modal-head"><h2>New quick preset</h2><button type="button" class="icon-btn" data-close="preset-modal" aria-label="Close">✕</button></div><form id="preset-form"><div class="field"><label for="pr-desc"><span>Label</span><span class="char-cnt" data-cnt="pr-desc">0/40</span></label><input id="pr-desc" type="text" minlength="2" maxlength="40" placeholder="e.g. Morning coffee" required></div><div class="field-row two"><div><label for="pr-amt">Amount (₹)</label><input id="pr-amt" type="number" min="1" max="10000000" step="1" required></div><div><label for="pr-cat">Category</label><select id="pr-cat"></select></div></div><p class="err" id="pr-err" role="alert"></p><div class="modal-acts"><button type="button" class="btn-ghost" data-close="preset-modal">Cancel</button><button type="submit" class="btn-primary">Save</button></div></form></div></div>
+<div class="modal-bg" id="preset-modal" role="dialog" aria-modal="true" hidden>
+  <div class="modal modal-sm">
+    <div class="modal-head"><h2>New quick preset</h2><button type="button" class="icon-btn" data-close="preset-modal" aria-label="Close">✕</button></div>
+    <form id="preset-form">
+      <div class="field"><label for="pr-desc"><span>Label</span><span class="char-cnt" data-cnt="pr-desc">0/40</span></label><input id="pr-desc" type="text" minlength="2" maxlength="40" placeholder="e.g. Morning coffee" required></div>
+      <div class="field-row two">
+        <div><label for="pr-amt">Amount (₹)</label><input id="pr-amt" type="number" min="1" max="10000000" step="1" required></div>
+        <div><label for="pr-cat">Category</label><select id="pr-cat"></select></div>
+      </div>
+      <p class="err" id="pr-err" role="alert"></p>
+      <div class="modal-acts"><button type="button" class="btn-ghost" data-close="preset-modal">Cancel</button><button type="submit" class="btn-primary">Save</button></div>
+    </form>
+  </div>
+</div>
 
-<div class="modal-bg" id="rem-modal" hidden><div class="modal modal-sm"><div class="modal-head"><h2>New bill reminder</h2><button type="button" class="icon-btn" data-close="rem-modal" aria-label="Close">✕</button></div><form id="rem-form"><div class="field"><label for="rm-desc"><span>Bill name</span><span class="char-cnt" data-cnt="rm-desc">0/40</span></label><input id="rm-desc" type="text" minlength="2" maxlength="40" placeholder="e.g. Monthly rent" required></div><div class="field-row three"><div><label for="rm-amt">₹ Amt</label><input id="rm-amt" type="number" min="1" max="10000000" step="1" required></div><div><label for="rm-day">Day</label><input id="rm-day" type="number" min="1" max="31" value="1" required></div><div><label for="rm-cat">Category</label><select id="rm-cat"></select></div></div><p class="err" id="rm-err" role="alert"></p><div class="modal-acts"><button type="button" class="btn-ghost" data-close="rem-modal">Cancel</button><button type="submit" class="btn-primary">Add reminder</button></div></form></div></div>
+<div class="modal-bg" id="rem-modal" role="dialog" aria-modal="true" hidden>
+  <div class="modal modal-sm">
+    <div class="modal-head"><h2>New bill reminder</h2><button type="button" class="icon-btn" data-close="rem-modal" aria-label="Close">✕</button></div>
+    <form id="rem-form">
+      <div class="field"><label for="rm-desc"><span>Bill name</span><span class="char-cnt" data-cnt="rm-desc">0/40</span></label><input id="rm-desc" type="text" minlength="2" maxlength="40" placeholder="e.g. Monthly rent" required></div>
+      <div class="field-row three">
+        <div><label for="rm-amt">₹ Amt</label><input id="rm-amt" type="number" min="1" max="10000000" step="1" required></div>
+        <div><label for="rm-day">Due day</label><input id="rm-day" type="number" min="1" max="31" value="1" required></div>
+        <div><label for="rm-cat">Category</label><select id="rm-cat"></select></div>
+      </div>
+      <p class="err" id="rm-err" role="alert"></p>
+      <div class="modal-acts"><button type="button" class="btn-ghost" data-close="rem-modal">Cancel</button><button type="submit" class="btn-primary">Add reminder</button></div>
+    </form>
+  </div>
+</div>
 
-<div class="modal-bg" id="child-modal" hidden><div class="modal modal-sm"><div class="modal-head"><h2>Add child profile</h2><button type="button" class="icon-btn" data-close="child-modal" aria-label="Close">✕</button></div><form id="child-form" novalidate><div class="field-row two"><div><label for="ch-name"><span>Child name</span><span class="char-cnt" data-cnt="ch-name">0/40</span></label><input id="ch-name" type="text" minlength="2" maxlength="40" placeholder="e.g. Rohan" required></div><div><label for="ch-age">Age (3–25)</label><input id="ch-age" type="number" min="3" max="25" value="14" required></div></div><div class="field-row three"><div><label for="ch-allow">Monthly ₹</label><input id="ch-allow" type="number" min="100" max="500000" value="2000" required></div><div><label for="ch-daily">Daily cap ₹</label><input id="ch-daily" type="number" min="10" max="500000" value="250" required></div><div><label for="ch-ap">Approve &gt; ₹</label><input id="ch-ap" type="number" min="10" max="500000" value="500" required></div></div><p class="err" id="ch-err" role="alert"></p><div class="modal-acts"><button type="button" class="btn-ghost" data-close="child-modal">Cancel</button><button type="submit" class="btn-primary">Add profile</button></div></form></div></div>
+<div class="modal-bg" id="child-modal" role="dialog" aria-modal="true" hidden>
+  <div class="modal modal-sm">
+    <div class="modal-head"><h2>Add child profile</h2><button type="button" class="icon-btn" data-close="child-modal" aria-label="Close">✕</button></div>
+    <form id="child-form" novalidate>
+      <div class="field-row two">
+        <div><label for="ch-name"><span>Child name</span><span class="char-cnt" data-cnt="ch-name">0/40</span></label><input id="ch-name" type="text" minlength="2" maxlength="40" placeholder="e.g. Rohan" required></div>
+        <div><label for="ch-age">Age (3–25)</label><input id="ch-age" type="number" min="3" max="25" value="14" required></div>
+      </div>
+      <div class="field-row three">
+        <div><label for="ch-allow">Monthly ₹</label><input id="ch-allow" type="number" min="100" max="500000" value="2000" required></div>
+        <div><label for="ch-daily">Daily cap ₹</label><input id="ch-daily" type="number" min="10" max="500000" value="250" required></div>
+        <div><label for="ch-ap">Approve &gt; ₹</label><input id="ch-ap" type="number" min="10" max="500000" value="500" required></div>
+      </div>
+      <p class="err" id="ch-err" role="alert"></p>
+      <div class="modal-acts"><button type="button" class="btn-ghost" data-close="child-modal">Cancel</button><button type="submit" class="btn-primary">Add profile</button></div>
+    </form>
+  </div>
+</div>
 
-<div class="modal-bg" id="pin-modal" hidden><div class="modal modal-sm"><div class="modal-head"><h2 id="pin-title">Parent PIN</h2><button type="button" class="icon-btn" data-close="pin-modal" aria-label="Close">✕</button></div><form id="pin-form"><p class="card-sub" id="pin-sub" style="margin-bottom:10px">Enter your 4–6 digit PIN.</p><div class="field"><label for="pin-input" id="pin-lbl">PIN (4–6 digits)</label><input id="pin-input" class="code-input" type="password" inputmode="numeric" minlength="4" maxlength="6" pattern="\d{4,6}" placeholder="••••" required></div><div class="field" id="pin-confirm-wrap" hidden><label for="pin-confirm">Confirm PIN</label><input id="pin-confirm" class="code-input" type="password" inputmode="numeric" minlength="4" maxlength="6" pattern="\d{4,6}" placeholder="••••"></div><p class="err" id="pin-err" role="alert"></p><div class="modal-acts"><button type="button" class="btn-ghost" data-close="pin-modal">Cancel</button><button type="submit" class="btn-primary" id="pin-submit">Confirm</button></div></form></div></div>
+<div class="modal-bg" id="pin-modal" role="dialog" aria-modal="true" hidden>
+  <div class="modal modal-sm">
+    <div class="modal-head"><h2 id="pin-title">Parent PIN</h2><button type="button" class="icon-btn" data-close="pin-modal" aria-label="Close">✕</button></div>
+    <form id="pin-form">
+      <p class="card-sub mb-sm" id="pin-sub">Enter your 4–6 digit PIN.</p>
+      <div class="field"><label for="pin-input" id="pin-lbl">PIN (4–6 digits)</label><input id="pin-input" class="code-input" type="password" inputmode="numeric" minlength="4" maxlength="6" pattern="\d{4,6}" placeholder="••••" required></div>
+      <div class="field" id="pin-confirm-wrap" hidden><label for="pin-confirm">Confirm PIN</label><input id="pin-confirm" class="code-input" type="password" inputmode="numeric" minlength="4" maxlength="6" pattern="\d{4,6}" placeholder="••••"></div>
+      <p class="err" id="pin-err" role="alert"></p>
+      <div class="modal-acts"><button type="button" class="btn-ghost" data-close="pin-modal">Cancel</button><button type="submit" class="btn-primary" id="pin-submit">Confirm</button></div>
+    </form>
+  </div>
+</div>
 
-<div class="modal-bg" id="confirm-modal" hidden><div class="modal modal-sm"><div class="modal-head"><h2 id="cf-title">Confirm</h2><button type="button" class="icon-btn" data-close="confirm-modal" aria-label="Close">✕</button></div><p id="cf-msg" class="card-sub"></p><div class="modal-acts"><button type="button" class="btn-ghost" id="cf-cancel">Cancel</button><button type="button" class="btn-danger" id="cf-ok">Delete</button></div></div></div>
+<div class="modal-bg" id="confirm-modal" role="dialog" aria-modal="true" hidden>
+  <div class="modal modal-sm">
+    <div class="modal-head"><h2 id="cf-title">Confirm</h2><button type="button" class="icon-btn" data-close="confirm-modal" aria-label="Close">✕</button></div>
+    <p id="cf-msg" class="card-sub"></p>
+    <div class="modal-acts"><button type="button" class="btn-ghost" id="cf-cancel">Cancel</button><button type="button" class="btn-danger" id="cf-ok">Delete</button></div>
+  </div>
+</div>
 
 <div id="toast" role="status" aria-live="polite"></div>
 

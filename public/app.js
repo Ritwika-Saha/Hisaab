@@ -1,11 +1,11 @@
 /* =========================================================
-   RiSplit v4 — Client App + Security + Minto AI Assistant
+   RiSplit v5 — Futuristic Executive Fintech App + Minto AI
    ========================================================= */
 'use strict';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const safeHex = (c, fb = '#4F46E5') => /^#[0-9a-fA-F]{6}$/.test(String(c || '')) ? c : fb;
+const safeHex = (c, fb = '#3B5BDB') => /^#[0-9a-fA-F]{6}$/.test(String(c || '')) ? c : fb;
 const fmt = p => '₹' + (Number(p) / 100).toLocaleString('en-IN', { minimumFractionDigits: Math.round(Number(p)) % 100 ? 2 : 0, maximumFractionDigits: 2 });
 const fmtNum = n => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 });
 const fmtCompact = p => {
@@ -77,26 +77,29 @@ function updateAllCounters() {
   document.querySelectorAll('[data-cnt]').forEach(el => updateCounter(el.dataset.cnt));
 }
 
-/* ---------- Icons & Theme Presets ---------- */
+/* ---------- Icons & UI-Harmonized Color Palettes ---------- */
 const SUN_ICO = '<svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2"/></svg>';
 const MOON_ICO = '<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>';
 const EYE_ICO = '<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const EYE_OFF_ICO = '<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 19c-6.4 0-10-7-10-7a18.5 18.5 0 0 1 5.1-5.9M1 1l22 22"/></svg>';
 
 const PRESETS = [
-  { id: 'aurora',   label: 'Indigo Mist', a1: '#4F46E5', a2: '#0EA5E9', a3: '#10B981', sw: ['#4F46E5', '#0EA5E9', '#10B981'] },
-  { id: 'obsidian', label: 'Slate Pro',   a1: '#1E293B', a2: '#475569', a3: '#0F766E', sw: ['#0F172A', '#475569', '#E2E8F0'] },
-  { id: 'emerald',  label: 'Sage Mint',   a1: '#059669', a2: '#0D9488', a3: '#3B82F6', sw: ['#059669', '#14B8A6', '#ECFDF5'] },
-  { id: 'ocean',    label: 'Nordic Sea',  a1: '#0284C7', a2: '#2563EB', a3: '#0D9488', sw: ['#0284C7', '#2563EB', '#E0F2FE'] },
-  { id: 'sunset',   label: 'Terracotta',  a1: '#C2410C', a2: '#E11D48', a3: '#D97706', sw: ['#C2410C', '#E11D48', '#FFEDD5'] },
-  { id: 'ledger',   label: 'Bahi-Khata',  a1: '#881337', a2: '#B45309', a3: '#D97706', sw: ['#881337', '#D97706', '#F6F2EA'] },
-  { id: 'minimal',  label: 'Clean Blue',  a1: '#2563EB', a2: '#4F46E5', a3: '#64748B', sw: ['#F5F7FA', '#FFFFFF', '#2563EB'] },
-  { id: 'plum',     label: 'Royal Plum',  a1: '#7C3AED', a2: '#C026D3', a3: '#0EA5E9', sw: ['#7C3AED', '#C026D3', '#F5F3FF'] }
+  { id: 'aurora',   label: 'Indigo Frost',  a1: '#3B5BDB', a2: '#0EA5E9', a3: '#10B981', sw: ['#3B5BDB', '#0EA5E9', '#F4F6FA'] },
+  { id: 'mono',     label: 'Monochrome',    a1: '#111111', a2: '#3F3F46', a3: '#71717A', darkA1: '#FAFAFA', darkA2: '#D4D4D8', darkA3: '#A1A1AA', sw: ['#09090B', '#52525B', '#F4F4F5'] },
+  { id: 'obsidian', label: 'Obsidian Pro',  a1: '#1E293B', a2: '#475569', a3: '#0F766E', darkA1: '#6366F1', darkA2: '#38BDF8', darkA3: '#10B981', sw: ['#0F172A', '#475569', '#E2E8F0'] },
+  { id: 'emerald',  label: 'Sage Mint',     a1: '#059669', a2: '#0D9488', a3: '#3B82F6', sw: ['#059669', '#14B8A6', '#ECFDF5'] },
+  { id: 'ocean',    label: 'Nordic Sea',    a1: '#0284C7', a2: '#2563EB', a3: '#0D9488', sw: ['#0284C7', '#2563EB', '#E0F2FE'] },
+  { id: 'amber',    label: 'Amber Gold',    a1: '#B45309', a2: '#D97706', a3: '#0D9488', sw: ['#B45309', '#F59E0B', '#FEF3C7'] },
+  { id: 'ledger',   label: 'Bahi-Khata',    a1: '#881337', a2: '#B45309', a3: '#D97706', sw: ['#881337', '#D97706', '#F6F2EA'] },
+  { id: 'sunset',   label: 'Terracotta',    a1: '#C2410C', a2: '#E11D48', a3: '#D97706', sw: ['#C2410C', '#E11D48', '#FFEDD5'] },
+  { id: 'rose',     label: 'Rose Quartz',   a1: '#E11D48', a2: '#F43F5E', a3: '#FB923C', sw: ['#E11D48', '#FB7185', '#FFF1F2'] },
+  { id: 'forest',   label: 'Deep Forest',   a1: '#15803D', a2: '#0F766E', a3: '#CA8A04', sw: ['#15803D', '#0F766E', '#DCFCE7'] },
+  { id: 'plum',     label: 'Royal Plum',    a1: '#7C3AED', a2: '#C026D3', a3: '#0EA5E9', sw: ['#7C3AED', '#C026D3', '#F5F3FF'] },
+  { id: 'minimal',  label: 'Clean Cobalt',  a1: '#2563EB', a2: '#4F46E5', a3: '#64748B', sw: ['#F6F8FB', '#FFFFFF', '#2563EB'] }
 ];
-const SWATCHES = ['#4F46E5', '#0EA5E9', '#059669', '#C2410C', '#881337', '#7C3AED', '#2563EB', '#1E293B'];
+const SWATCHES = ['#111111', '#3B5BDB', '#2563EB', '#0284C7', '#0D9488', '#059669', '#15803D', '#B45309', '#C2410C', '#E11D48', '#881337', '#7C3AED'];
 const TRACKER_EMOJIS = ['🏠', '✈️', '🍽️', '🛒', '🎉', '💼', '🚗', '🎓', '❤️', '🧾'];
 const AV_EMOJIS = ['', '🙂', '✨', '🦊', '🐱', '🚀', '☕', '🌿', '🎯', '💼'];
-const CODE_WORDS = ['SYNC', 'CREW', 'TRIP', 'HOME', 'TEAM', 'CLUB', 'FLAT', 'PLAN', 'FUND', 'POOL'];
 const WIDGET_DEFS = [
   ['quick', 'Quick-log bar'],
   ['vibe', 'Minto insight strip'],
@@ -106,6 +109,7 @@ const WIDGET_DEFS = [
   ['rank', 'By tracker'],
   ['months', '6-month comparison'],
   ['presets', 'Quick presets'],
+  ['bills', 'Upcoming bills'],
   ['moods', 'Spending moods'],
   ['familyPulse', 'Family pulse'],
   ['latest', 'Latest expenses']
@@ -123,13 +127,38 @@ const CAT_META = {
   Fun:       { bg: '#FDF2F8', fg: '#BE185D', e: '🎉' },
   Other:     { bg: '#F1F5F9', fg: '#475569', e: '🧾' }
 };
-const COLORS = ['#4F46E5', '#0EA5E9', '#10B981', '#F59E0B', '#8B5CF6', '#E11D48', '#0D9488', '#64748B', '#EC4899'];
-const AV_PALETTE = ['#4F46E5', '#0284C7', '#059669', '#C2410C', '#6D28D9', '#BE123C', '#0F766E', '#334155'];
-const avColor = n => { let h = 0; for (const c of String(n || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return AV_PALETTE[h % AV_PALETTE.length]; };
-const av = (n, cls = '', isMe = false) => `<span class="av ${cls}" style="background:${isMe ? 'var(--grad)' : avColor(n)}">${esc(isMe && prefs.avEmoji ? prefs.avEmoji : ([...String(n || '').trim()][0] || '?').toUpperCase())}</span>`;
+const AV_PALETTE = ['#3B5BDB', '#0284C7', '#059669', '#C2410C', '#6D28D9', '#BE123C', '#0F766E', '#334155'];
+const MONO_AV_PALETTE = ['#18181B', '#27272A', '#3F3F46', '#52525B', '#71717A'];
+function getChartColors() {
+  const r = document.documentElement;
+  const preset = r.dataset.preset || 'aurora';
+  const dark = r.dataset.theme === 'dark';
+  if (preset === 'mono') {
+    return dark
+      ? ['#FAFAFA', '#D4D4D8', '#A1A1AA', '#71717A', '#E4E4E7', '#52525B', '#F4F4F5', '#3F3F46']
+      : ['#111111', '#3F3F46', '#52525B', '#71717A', '#A1A1AA', '#27272A', '#D4D4D8', '#18181B'];
+  }
+  if (preset === 'emerald' || preset === 'forest') return ['#059669', '#0D9488', '#10B981', '#15803D', '#3B82F6', '#CA8A04', '#14B8A6', '#64748B'];
+  if (preset === 'ocean' || preset === 'minimal') return ['#2563EB', '#0284C7', '#0EA5E9', '#4F46E5', '#0D9488', '#6366F1', '#38BDF8', '#64748B'];
+  if (preset === 'amber' || preset === 'sunset' || preset === 'ledger') return ['#B45309', '#C2410C', '#D97706', '#881337', '#E11D48', '#0D9488', '#F59E0B', '#64748B'];
+  if (preset === 'rose' || preset === 'plum') return ['#E11D48', '#7C3AED', '#C026D3', '#F43F5E', '#0EA5E9', '#FB923C', '#8B5CF6', '#64748B'];
+  const cs = getComputedStyle(r);
+  const c1 = (cs.getPropertyValue('--accent') || '').trim() || '#3B5BDB';
+  const c2 = (cs.getPropertyValue('--accent2') || '').trim() || '#0EA5E9';
+  const c3 = (cs.getPropertyValue('--accent3') || '').trim() || '#10B981';
+  return [c1, c2, c3, '#F59E0B', '#8B5CF6', '#E11D48', '#0D9488', '#64748B', '#EC4899'];
+}
+const avColor = n => {
+  const pal = document.documentElement.dataset.preset === 'mono' ? MONO_AV_PALETTE : AV_PALETTE;
+  let h = 0; for (const c of String(n || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return pal[h % pal.length];
+};
+const av = (n, cls = '', isMe = false) => `<span class="av ${cls}" style="background:${isMe ? 'var(--grad)' : avColor(n)};color:${isMe ? 'var(--on-accent)' : '#fff'}">${esc(isMe && prefs.avEmoji ? prefs.avEmoji : ([...String(n || '').trim()][0] || '?').toUpperCase())}</span>`;
 const catBadge = cat => {
   const m = CAT_META[cat] || CAT_META.Other;
-  const dark = document.documentElement.dataset.theme === 'dark';
+  const r = document.documentElement;
+  if (r.dataset.preset === 'mono') return `<span class="cat-ico" style="background:var(--surface-3)" aria-hidden="true">${m.e}</span>`;
+  const dark = r.dataset.theme === 'dark';
   return `<span class="cat-ico" style="background:${dark ? `color-mix(in srgb,${m.fg} 20%,transparent)` : m.bg}" aria-hidden="true">${m.e}</span>`;
 };
 const payBadge = () => `<span class="cat-ico" style="background:var(--pos-bg);color:var(--pos);font-weight:800" aria-hidden="true">→</span>`;
@@ -140,16 +169,18 @@ function mintoSvg(mood = mintoMood, withArm = false) {
   const isHappy = mood === 'happy';
   const isThink = mood === 'thinking';
   const isAlert = mood === 'alert';
-  const dotColor = isAlert ? '#F59E0B' : isThink ? '#38BDF8' : '#10B981';
-  const eyeColor = isAlert ? '#FBBF24' : '#38BDF8';
+  const isMono = document.documentElement.dataset.preset === 'mono';
+  const dotColor = isAlert ? '#F59E0B' : isMono ? '#FAFAFA' : isThink ? '#38BDF8' : '#10B981';
+  const eyeColor = isAlert ? '#FBBF24' : isMono ? '#F4F4F5' : '#38BDF8';
+  const happyColor = isMono ? '#FAFAFA' : '#34D399';
   const uid = 'm' + Math.random().toString(36).slice(2, 7);
 
   const eyes = isHappy
-    ? `<path d="M36 44q5-6 10 0" stroke="#34D399" stroke-width="4.2" stroke-linecap="round" fill="none"/>
-       <path d="M54 44q5-6 10 0" stroke="#34D399" stroke-width="4.2" stroke-linecap="round" fill="none"/>`
+    ? `<path d="M36 44q5-6 10 0" stroke="${happyColor}" stroke-width="4.2" stroke-linecap="round" fill="none"/>
+       <path d="M54 44q5-6 10 0" stroke="${happyColor}" stroke-width="4.2" stroke-linecap="round" fill="none"/>`
     : isThink
       ? `<circle class="minto-eye" cx="38" cy="43" r="3.4" fill="${eyeColor}"/>
-         <circle class="minto-eye" cx="50" cy="43" r="3.4" fill="#A5B4FC" style="animation-delay:.18s"/>
+         <circle class="minto-eye" cx="50" cy="43" r="3.4" fill="${isMono ? '#A1A1AA' : '#A5B4FC'}" style="animation-delay:.18s"/>
          <circle class="minto-eye" cx="62" cy="43" r="3.4" fill="${eyeColor}" style="animation-delay:.36s"/>`
       : `<rect class="minto-eye" x="35.5" y="38.5" width="9" height="10.5" rx="4.5" fill="${eyeColor}"/>
          <rect class="minto-eye" x="55.5" y="38.5" width="9" height="10.5" rx="4.5" fill="${eyeColor}"/>
@@ -157,7 +188,7 @@ function mintoSvg(mood = mintoMood, withArm = false) {
          <circle cx="61.5" cy="41.5" r="1.7" fill="#FFFFFF" opacity="0.9"/>`;
 
   const smile = isHappy
-    ? `<path d="M44 52q6 5 12 0" stroke="#34D399" stroke-width="2.6" stroke-linecap="round" fill="none"/>`
+    ? `<path d="M44 52q6 5 12 0" stroke="${happyColor}" stroke-width="2.6" stroke-linecap="round" fill="none"/>`
     : isThink
       ? `<path d="M45 53h10" stroke="#94A3B8" stroke-width="2.4" stroke-linecap="round" fill="none"/>`
       : `<path d="M45.5 52.5q4.5 3.4 9 0" stroke="#94A3B8" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.85"/>`;
@@ -165,7 +196,7 @@ function mintoSvg(mood = mintoMood, withArm = false) {
   const bodyPart = withArm ? `
     <g class="minto-wave">
       <rect x="11" y="64" width="11" height="20" rx="5.5" fill="url(#${uid}b)" stroke="#CBD5E1" stroke-width="1.2"/>
-      <circle cx="16.5" cy="64" r="5" fill="#4F46E5"/>
+      <circle cx="16.5" cy="64" r="5" fill="var(--accent)"/>
     </g>
     <rect x="78" y="66" width="10" height="18" rx="5" fill="url(#${uid}b)" stroke="#CBD5E1" stroke-width="1.2"/>
     <rect x="30" y="68" width="40" height="22" rx="11" fill="url(#${uid}b)" stroke="#CBD5E1" stroke-width="1.5"/>
@@ -179,7 +210,7 @@ function mintoSvg(mood = mintoMood, withArm = false) {
         <stop offset="100%" stop-color="#E2E8F0"/>
       </linearGradient>
       <linearGradient id="${uid}v" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#0F172A"/>
+        <stop offset="0%" stop-color="#09090B"/>
         <stop offset="100%" stop-color="#1E293B"/>
       </linearGradient>
     </defs>
@@ -187,8 +218,8 @@ function mintoSvg(mood = mintoMood, withArm = false) {
       <line x1="50" y1="12" x2="50" y2="21" stroke="#64748B" stroke-width="3.2" stroke-linecap="round"/>
       <circle class="minto-antenna-dot" cx="50" cy="10" r="5" fill="${dotColor}"/>
       <circle cx="48.5" cy="8.5" r="1.5" fill="#FFFFFF" opacity="0.8"/>
-      <rect x="13" y="34" width="10" height="20" rx="5" fill="#4F46E5"/>
-      <rect x="77" y="34" width="10" height="20" rx="5" fill="#0EA5E9"/>
+      <rect x="13" y="34" width="10" height="20" rx="5" fill="var(--accent)"/>
+      <rect x="77" y="34" width="10" height="20" rx="5" fill="var(--accent2)"/>
       <rect x="20" y="20" width="60" height="46" rx="18" fill="url(#${uid}b)" stroke="#CBD5E1" stroke-width="2"/>
       <rect x="28" y="28" width="44" height="30" rx="11" fill="url(#${uid}v)"/>
       <path d="M33 32h18" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.16"/>
@@ -212,15 +243,15 @@ function renderMintoMascots(mood = mintoMood) {
 /* ---------- Per-User Scoped Defaults & State ---------- */
 const defaultPrefs = () => ({
   preset: 'aurora', density: 'comfortable', font: 'sans', radius: 'medium',
-  color: '#4F46E5', color2: '#0EA5E9', color3: '#10B981', vibe: 'chill',
+  color: '#3B5BDB', color2: '#0EA5E9', color3: '#10B981', vibe: 'chill',
   tagline: '', avEmoji: '', aiKey: '', widgets: { ...DEFAULT_WIDGETS },
-  gmeta: {}, codes: {}, moods: {},
+  gmeta: {}, moods: {}, catBudgets: {},
   presets: [
     { desc: 'Chai & snacks', amt: 40, cat: 'Food' },
     { desc: 'Auto / Metro', amt: 60, cat: 'Travel' },
     { desc: 'Lunch', amt: 200, cat: 'Food' }
   ],
-  reminders: [] // Strictly empty until user adds reminders!
+  reminders: [] // Strictly empty until user adds reminders
 });
 
 // Strictly empty by default — no pre-populated child profiles or pending approvals
@@ -235,7 +266,7 @@ const defaultFamily = () => ({
 const defaultAiHistory = () => [{
   role: 'bot',
   ts: new Date().toISOString(),
-  text: "Hi! I’m **Minto**, your RiSplit assistant. I can check who owes you, track spending patterns, split bills on the spot, log expenses in plain English or Hinglish (like `log chai 40`), or just talk through budget decisions.\n\nWhat’s on your mind today?"
+  text: "Hi! I’m **Minto**, your RiSplit assistant. I can check who owes you, track spending patterns, split bills on the spot, log expenses in plain English or Hinglish (like `log chai 40`), or talk through budget decisions.\n\nWhat’s on your mind today?"
 }];
 
 let token = store.get('risplit.token') || store.get('hisaab.token');
@@ -263,6 +294,25 @@ const saveFamily = () => { if (me) store.set(uKey('family'), JSON.stringify(fami
 const saveAi = () => { if (me) store.set(uKey('ai'), JSON.stringify(aiHistory.slice(-40))); };
 const getBudgetPaise = () => me ? Math.max(0, Math.round(Number(store.get(uKey('budget')) || 0) * 100)) : 0;
 
+function todayIsoDay() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function syncChildPeriods() {
+  const day = todayIsoDay(), month = day.slice(0, 7);
+  let dirty = false;
+  for (const c of family.children) {
+    if (c.lastDay && c.lastDay !== day) { c.spentToday = 0; dirty = true; }
+    if (c.lastMonth && c.lastMonth !== month) { c.spentMonth = 0; dirty = true; }
+    if (c.lastDay !== day || c.lastMonth !== month) {
+      c.lastDay = day;
+      c.lastMonth = month;
+      dirty = true;
+    }
+  }
+  if (dirty) saveFamily();
+}
+
 function loadUserLocalData() {
   if (!me) {
     prefs = Object.assign(defaultPrefs(), store.json('risplit.anon.prefs', {}));
@@ -278,9 +328,9 @@ function loadUserLocalData() {
   if (!Array.isArray(prefs.presets)) prefs.presets = [];
   if (!Array.isArray(prefs.reminders)) prefs.reminders = [];
   if (!prefs.gmeta || typeof prefs.gmeta !== 'object') prefs.gmeta = {};
-  if (!prefs.codes || typeof prefs.codes !== 'object') prefs.codes = {};
   if (!prefs.moods || typeof prefs.moods !== 'object') prefs.moods = {};
-  prefs.color = safeHex(prefs.color, '#4F46E5');
+  if (!prefs.catBudgets || typeof prefs.catBudgets !== 'object') prefs.catBudgets = {};
+  prefs.color = safeHex(prefs.color, '#3B5BDB');
   prefs.color2 = safeHex(prefs.color2, '#0EA5E9');
   prefs.color3 = safeHex(prefs.color3, '#10B981');
 
@@ -288,6 +338,7 @@ function loadUserLocalData() {
   family = savedF && Array.isArray(savedF.children) && Array.isArray(savedF.approvals)
     ? { pinHash: savedF.pinHash || null, pinSalt: savedF.pinSalt || null, role: savedF.role === 'child' ? 'child' : 'parent', children: savedF.children, approvals: savedF.approvals }
     : defaultFamily();
+  syncChildPeriods();
 
   const savedAi = store.json(uKey('ai'), null);
   aiHistory = Array.isArray(savedAi) && savedAi.length ? savedAi : defaultAiHistory();
@@ -308,16 +359,6 @@ function randomSalt() {
 
 const name = id => (state.members.find(x => x.id === id) || { name: 'Someone' }).name;
 const gEmoji = g => prefs.gmeta[g.id] || (g.type === 'individual' ? '🧾' : '👥');
-const squadCode = id => {
-  if (!prefs.codes[id]) {
-    const g = groups.find(x => String(x.id) === String(id));
-    const pref = ((g ? g.name : 'GRP').replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 4) || 'RSVP');
-    const w = CODE_WORDS[Math.floor(Math.random() * CODE_WORDS.length)];
-    prefs.codes[id] = `${pref}-${w}-${Math.floor(10 + Math.random() * 89)}`;
-    savePrefs();
-  }
-  return prefs.codes[id];
-};
 
 /* ---------- Utilities ---------- */
 function toast(msg) {
@@ -338,7 +379,35 @@ function closeModal(id) {
   if (id === 'confirm-modal' && confirmResolver) { const r = confirmResolver; confirmResolver = null; r(false); }
   if (!document.querySelector('.modal-bg:not([hidden])')) document.body.style.overflow = '';
 }
+function openNotif(s) {
+  const pop = $('notif-pop'), btn = $('btn-notif');
+  if (!pop || !btn) return;
+  pop.hidden = !s;
+  btn.setAttribute('aria-expanded', String(!!s));
+  if (s) renderNotifications();
+}
+function openAiDock(s) {
+  const dock = $('ai-dock'), bg = $('ai-dock-bg'), fab = $('fab-ai');
+  if (!dock || !bg) return;
+  if (s) {
+    openDrawer(false);
+    openNotif(false);
+  }
+  bg.hidden = !s;
+  dock.hidden = !s;
+  if (fab) fab.setAttribute('aria-expanded', String(!!s));
+  if (s) {
+    renderAi();
+    const inp = $('ai-dock-input');
+    if (inp) setTimeout(() => inp.focus(), 60);
+  }
+}
 function openDrawer(s) {
+  if (s) {
+    openNotif(false);
+    const dock = $('ai-dock'), bg = $('ai-dock-bg');
+    if (dock && !dock.hidden) { dock.hidden = true; if (bg) bg.hidden = true; $('fab-ai').setAttribute('aria-expanded', 'false'); }
+  }
   $('drawer-bg').hidden = !s;
   $('drawer').hidden = !s;
   $('drawer-widgets-wrap').hidden = !me;
@@ -475,26 +544,51 @@ const upiLink = (to, amount) => {
 };
 
 /* ---------- Theme Engine ---------- */
-function applyAppearance() {
+function renderLivePalette() {
+  const cs = getComputedStyle(document.documentElement);
+  const val = name => (cs.getPropertyValue(name) || '').trim().toUpperCase();
+  const chips = [
+    { lbl: 'Primary', hex: val('--accent') || safeHex(prefs.color) },
+    { lbl: 'Accent',  hex: val('--accent2') || safeHex(prefs.color2) },
+    { lbl: 'Pop',     hex: val('--accent3') || safeHex(prefs.color3) },
+    { lbl: 'Base',    hex: val('--bg') || '#F5F6FA' },
+    { lbl: 'Ink',     hex: val('--ink') || '#0F172A' }
+  ];
+  const html = chips.map(c => `<button type="button" class="palette-chip" data-copy-hex="${esc(c.hex)}" title="Copy ${esc(c.lbl)} (${esc(c.hex)})"><span class="pc-bar" style="background:${esc(c.hex)}"></span><span>${esc(c.lbl)}</span><small>${esc(c.hex)}</small></button>`).join('');
+  document.querySelectorAll('[data-palette-live]').forEach(el => el.innerHTML = html);
+}
+function applyAppearance(rerenderCharts = false) {
   const r = document.documentElement;
-  r.dataset.preset = PRESETS.some(p => p.id === prefs.preset) ? prefs.preset : 'aurora';
+  const presetObj = PRESETS.find(p => p.id === prefs.preset) || PRESETS[0];
+  const preset = presetObj.id;
+  r.dataset.preset = preset;
   r.dataset.density = prefs.density === 'compact' ? 'compact' : 'comfortable';
   r.dataset.font = ['sans', 'editorial', 'rounded'].includes(prefs.font) ? prefs.font : 'sans';
   r.dataset.radius = ['sharp', 'medium', 'round'].includes(prefs.radius) ? prefs.radius : 'medium';
-  r.style.setProperty('--accent', safeHex(prefs.color, '#4F46E5'));
-  r.style.setProperty('--accent2', safeHex(prefs.color2, '#0EA5E9'));
-  r.style.setProperty('--accent3', safeHex(prefs.color3, '#10B981'));
+
+  const useDarkAcc = r.dataset.theme === 'dark' && presetObj.darkA1 && safeHex(prefs.color).toLowerCase() === presetObj.a1.toLowerCase();
+  r.style.setProperty('--accent', useDarkAcc ? presetObj.darkA1 : safeHex(prefs.color, '#3B5BDB'));
+  r.style.setProperty('--accent2', useDarkAcc ? (presetObj.darkA2 || presetObj.darkA1) : safeHex(prefs.color2, '#0EA5E9'));
+  r.style.setProperty('--accent3', useDarkAcc ? (presetObj.darkA3 || safeHex(prefs.color3, '#10B981')) : safeHex(prefs.color3, '#10B981'));
+
   $('vibe-sel').value = ['chill', 'genz', 'finance', 'mom'].includes(prefs.vibe) ? prefs.vibe : 'chill';
   document.querySelectorAll('[data-set-density]').forEach(b => b.classList.toggle('on', b.dataset.setDensity === r.dataset.density));
   document.querySelectorAll('[data-set-font]').forEach(b => b.classList.toggle('on', b.dataset.setFont === r.dataset.font));
   document.querySelectorAll('[data-set-radius]').forEach(b => b.classList.toggle('on', b.dataset.setRadius === r.dataset.radius));
-  document.querySelectorAll('.p-card').forEach(b => b.classList.toggle('on', b.dataset.preset === r.dataset.preset));
+  document.querySelectorAll('.p-card, .landing-swatch-pill').forEach(b => b.classList.toggle('on', b.dataset.preset === r.dataset.preset));
   document.querySelectorAll('.swatch-dot-btn').forEach(b => b.classList.toggle('on', b.dataset.color.toLowerCase() === safeHex(prefs.color).toLowerCase()));
   document.querySelectorAll('input[data-c1]').forEach(i => i.value = safeHex(prefs.color));
   document.querySelectorAll('input[data-c2]').forEach(i => i.value = safeHex(prefs.color2));
+  document.querySelectorAll('input[data-c3]').forEach(i => i.value = safeHex(prefs.color3, '#10B981'));
+  renderLivePalette();
+  renderMintoMascots();
   if (me) {
     $('nav-av').innerHTML = av(me.name, '', true);
     $('s-av-preview').innerHTML = av(me.name, 'av-lg', true);
+    if (rerenderCharts) {
+      if (rows.length || lastOverview) { renderMine(); if (lastOverview) renderOverview(lastOverview); }
+      if (gid) { renderMembers(); renderResults(); }
+    }
   }
 }
 function setTheme(t) {
@@ -502,22 +596,27 @@ function setTheme(t) {
   document.documentElement.dataset.theme = clean;
   $('theme').innerHTML = clean === 'dark' ? SUN_ICO : MOON_ICO;
   document.querySelectorAll('[data-set-theme]').forEach(b => b.classList.toggle('on', b.dataset.setTheme === clean));
-  if (me) {
-    if (rows.length || lastOverview) { renderMine(); if (lastOverview) renderOverview(lastOverview); }
-    if (gid) renderHistory();
-  }
+  applyAppearance(true);
+}
+function renderTrackerEmojiPickers() {
+  $('g-new-emoji').innerHTML = TRACKER_EMOJIS.map(e => `<button type="button" class="emoji-btn${newTrEmoji === e ? ' on' : ''}" data-new-em="${esc(e)}">${esc(e)}</button>`).join('');
+  $('g-edit-emoji').innerHTML = TRACKER_EMOJIS.map(e => `<button type="button" class="emoji-btn${editTrEmoji === e ? ' on' : ''}" data-edit-em="${esc(e)}">${esc(e)}</button>`).join('');
 }
 function renderThemeControls() {
   const pHtml = PRESETS.map(p => `<button type="button" class="p-card${prefs.preset === p.id ? ' on' : ''}" data-preset="${esc(p.id)}"><div class="p-swatch">${p.sw.map(c => `<i style="background:${safeHex(c)}"></i>`).join('')}</div><strong>${esc(p.label)}</strong></button>`).join('');
   document.querySelectorAll('[data-preset-host]').forEach(h => h.innerHTML = pHtml);
-  const c1 = safeHex(prefs.color, '#4F46E5'), c2 = safeHex(prefs.color2, '#0EA5E9');
+  const lp = $('landing-presets');
+  if (lp) {
+    lp.innerHTML = PRESETS.slice(0, 6).map(p => `<button type="button" class="landing-swatch-pill${prefs.preset === p.id ? ' on' : ''}" data-preset="${esc(p.id)}"><i style="background:${safeHex(p.a1)}"></i><span>${esc(p.label)}</span></button>`).join('');
+  }
+  const c1 = safeHex(prefs.color, '#4F46E5'), c2 = safeHex(prefs.color2, '#0EA5E9'), c3 = safeHex(prefs.color3, '#10B981');
   const sHtml = SWATCHES.map(c => `<button type="button" class="swatch-dot-btn${c1.toLowerCase() === c.toLowerCase() ? ' on' : ''}" style="background:${c}" data-color="${c}" aria-label="Accent ${c}"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></button>`).join('') +
-    `<div class="color-pair"><label class="color-pill"><span>Primary</span><input type="color" data-c1 value="${c1}" aria-label="Primary accent"></label><label class="color-pill"><span>Secondary</span><input type="color" data-c2 value="${c2}" aria-label="Secondary accent"></label></div>`;
+    `<div class="color-trio"><label class="color-pill"><span>Primary</span><input type="color" data-c1 value="${c1}" aria-label="Primary accent"></label><label class="color-pill"><span>Accent</span><input type="color" data-c2 value="${c2}" aria-label="Secondary accent"></label><label class="color-pill"><span>Pop</span><input type="color" data-c3 value="${c3}" aria-label="Highlight accent"></label></div>`;
   document.querySelectorAll('[data-swatch-host]').forEach(h => h.innerHTML = sHtml);
   document.querySelectorAll('[data-widget-host]').forEach(h => h.innerHTML = WIDGET_DEFS.map(([k, l]) => `<label class="toggle-item"><input type="checkbox" data-widget="${k}"${prefs.widgets[k] ? ' checked' : ''}><span>${esc(l)}</span></label>`).join(''));
   $('av-emoji-picks').innerHTML = AV_EMOJIS.map(e => `<button type="button" class="emoji-btn${prefs.avEmoji === e ? ' on' : ''}" data-av-emoji="${esc(e)}" aria-label="${e || 'Initial letter'}">${esc(e || 'A')}</button>`).join('');
-  $('g-new-emoji').innerHTML = TRACKER_EMOJIS.map(e => `<button type="button" class="emoji-btn${newTrEmoji === e ? ' on' : ''}" data-new-em="${esc(e)}">${esc(e)}</button>`).join('');
-  $('g-edit-emoji').innerHTML = TRACKER_EMOJIS.map(e => `<button type="button" class="emoji-btn${editTrEmoji === e ? ' on' : ''}" data-edit-em="${esc(e)}">${esc(e)}</button>`).join('');
+  renderTrackerEmojiPickers();
+  renderLivePalette();
 }
 
 /* ---------- Smart Insights Strip ---------- */
@@ -584,19 +683,25 @@ function renderMintoMd(raw) {
     .replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
 
   const lines = escaped.split('\n');
-  let html = '', inList = false;
+  let html = '', listTag = null;
+  const closeList = () => { if (listTag) { html += `</${listTag}>`; listTag = null; } };
   for (const line of lines) {
     const bullet = line.match(/^\s*[•\-*]\s+(.*)$/);
+    const ordered = line.match(/^\s*\d+\.\s+(.*)$/);
+    const quote = line.match(/^\s*&gt;\s?(.*)$/);
     if (bullet) {
-      if (!inList) { html += '<ul>'; inList = true; }
+      if (listTag !== 'ul') { closeList(); html += '<ul>'; listTag = 'ul'; }
       html += `<li>${inline(bullet[1])}</li>`;
+    } else if (ordered) {
+      if (listTag !== 'ol') { closeList(); html += '<ol>'; listTag = 'ol'; }
+      html += `<li>${inline(ordered[1])}</li>`;
     } else {
-      if (inList) { html += '</ul>'; inList = false; }
-      if (line.trim() === '') html += '';
-      else html += `<p>${inline(line)}</p>`;
+      closeList();
+      if (quote) html += `<blockquote>${inline(quote[1])}</blockquote>`;
+      else if (line.trim() !== '') html += `<p>${inline(line)}</p>`;
     }
   }
-  if (inList) html += '</ul>';
+  closeList();
   return html || '<p></p>';
 }
 
@@ -747,6 +852,31 @@ async function logExpenseViaMinto(desc, rupees) {
   };
 }
 
+async function tryNaturalExpenseLog(raw) {
+  const logPatterns = [
+    /^(?:log|add|record|note|spent|paid)\s+(?:rs\.?|₹)?\s*(\d+(?:\.\d{1,2})?)\s+(?:for|on|at)\s+(.+)$/i,
+    /^(?:log|add|record|note|spent|paid|bought)\s+(.+?)\s+(?:for|of|at|—|-)?\s*(?:rs\.?|₹)?\s*(\d+(?:\.\d{1,2})?)\s*(?:rs|rupees|inr)?$/i,
+    /^i\s+(?:just\s+)?(?:spent|paid|bought)\s+(?:rs\.?|₹)?\s*(\d+(?:\.\d{1,2})?)\s+(?:for|on|at)\s+(.+)$/i,
+    /^i\s+(?:just\s+)?(?:spent|paid|bought)\s+(.+?)\s+(?:for|at)?\s*(?:rs\.?|₹)\s*(\d+(?:\.\d{1,2})?)$/i,
+    /^(.+?)\s+(?:rs\.?|₹)?\s*(\d+(?:\.\d{1,2})?)\s+(?:add|log)\s*(?:kar\s*do|krdo|please)?$/i
+  ];
+  for (let i = 0; i < logPatterns.length; i++) {
+    const m = raw.match(logPatterns[i]);
+    if (m) {
+      const isAmtFirst = (i === 0 || i === 2);
+      const amt = parseFloat(isAmtFirst ? m[1] : m[2]);
+      const desc = (isAmtFirst ? m[2] : m[1]).replace(/\b(yesterday|today|just now|please|pls|bhai|yaar)\b/gi, '').trim();
+      if (desc && Number.isFinite(amt) && amt > 0) return await logExpenseViaMinto(desc, amt);
+    }
+  }
+  const missingAmtLog = raw.match(/^(?:log|add|record)\s+([a-zA-Z\s]{2,40})$/i);
+  if (missingAmtLog && !/^(expense|tracker|child|friend|member)$/i.test(missingAmtLog[1].trim())) {
+    mintoCtx.pendingLog = missingAmtLog[1].trim();
+    return { mood: 'idle', text: `Got it — how much was **${mintoCtx.pendingLog}**? Just reply with the amount (e.g. \`180\`) and I’ll log it right away.` };
+  }
+  return null;
+}
+
 function buildReminderDraft(friend, style = 'polite') {
   const amt = fmt(friend.net);
   if (style === 'funny') {
@@ -788,27 +918,8 @@ async function localMintoReply(q) {
   }
 
   // 2. Natural-language expense logging (English + Hinglish)
-  const logPatterns = [
-    /^(?:log|add|record|note|spent|paid)\s+(?:rs\.?|₹)?\s*(\d+(?:\.\d{1,2})?)\s+(?:for|on|at)\s+(.+)$/i,
-    /^(?:log|add|record|note|spent|paid|bought)\s+(.+?)\s+(?:for|of|at|—|-)?\s*(?:rs\.?|₹)?\s*(\d+(?:\.\d{1,2})?)\s*(?:rs|rupees|inr)?$/i,
-    /^i\s+(?:just\s+)?(?:spent|paid|bought)\s+(?:rs\.?|₹)?\s*(\d+(?:\.\d{1,2})?)\s+(?:for|on|at)\s+(.+)$/i,
-    /^i\s+(?:just\s+)?(?:spent|paid|bought)\s+(.+?)\s+(?:for|at)?\s*(?:rs\.?|₹)\s*(\d+(?:\.\d{1,2})?)$/i,
-    /^(.+?)\s+(?:rs\.?|₹)?\s*(\d+(?:\.\d{1,2})?)\s+(?:add|log)\s*(?:kar\s*do|krdo|please)?$/i
-  ];
-  for (let i = 0; i < logPatterns.length; i++) {
-    const m = raw.match(logPatterns[i]);
-    if (m) {
-      const isAmtFirst = (i === 0 || i === 2);
-      const amt = parseFloat(isAmtFirst ? m[1] : m[2]);
-      const desc = (isAmtFirst ? m[2] : m[1]).replace(/\b(yesterday|today|just now|please|pls|bhai|yaar)\b/gi, '').trim();
-      if (desc && Number.isFinite(amt) && amt > 0) return await logExpenseViaMinto(desc, amt);
-    }
-  }
-  const missingAmtLog = raw.match(/^(?:log|add|record)\s+([a-zA-Z\s]{2,40})$/i);
-  if (missingAmtLog && !/^(expense|tracker|child|friend|member)$/i.test(missingAmtLog[1].trim())) {
-    mintoCtx.pendingLog = missingAmtLog[1].trim();
-    return { mood: 'idle', text: `Got it — how much was **${mintoCtx.pendingLog}**? Just reply with the amount (e.g. \`180\`) and I’ll log it right away.` };
-  }
+  const logged = await tryNaturalExpenseLog(raw);
+  if (logged) return logged;
 
   // 3. Built-in Bill Splitter & Percentage/Arithmetic Calculator
   const splitM = t.match(/(?:split|divide)\s+(?:rs\.?|₹)?\s*(\d+(?:\.\d{1,2})?)\s+(?:between|among|by|in)\s+(\d+)(?:.*?(?:tip|tax|gst)\s*(?:of)?\s*(\d+(?:\.\d+)?)\s*%?)?/i);
@@ -819,13 +930,13 @@ async function localMintoReply(q) {
     const each = total / people;
     return {
       mood: 'happy',
-      text: `Sure! Splitting **${fmtNum(base)}**${tipPct ? ` + ${tipPct}% (${fmtNum(total - base)}) = **${fmtNum(total)}**` : ''} among **${people} people** comes to:\n\n• **${fmt(Math.round(each * 100))} per person**` + (tipPct ? '' : `\n\nWant to log this in a tracker? Just say \`log dinner ${Math.round(base)}\`.`)
+      text: `Sure! Splitting **${fmt(Math.round(base * 100))}**${tipPct ? ` + ${tipPct}% (${fmt(Math.round((total - base) * 100))}) = **${fmt(Math.round(total * 100))}**` : ''} among **${people} people** comes to:\n\n• **${fmt(Math.round(each * 100))} per person**` + (tipPct ? '' : `\n\nWant to log this in a tracker? Just say \`log dinner ${Math.round(base)}\`.`)
     };
   }
   const pctM = t.match(/(\d+(?:\.\d+)?)\s*%\s*of\s*(?:rs\.?|₹)?\s*(\d+(?:\.\d+)?)/i);
   if (pctM) {
     const p = parseFloat(pctM[1]), base = parseFloat(pctM[2]);
-    return { mood: 'happy', text: `**${p}%** of **${fmtNum(base)}** is **${fmt(Math.round(base * p))}**.` };
+    return { mood: 'happy', text: `**${p}%** of **${fmt(Math.round(base * 100))}** is **${fmt(Math.round(base * p))}**.` };
   }
   if (/^(?:what(?:'s| is)|calculate|calc)?\s*[0-9+\-*/().\s]{3,50}[?]?$/i.test(t)) {
     const val = safeEvalArithmetic(t);
@@ -1074,7 +1185,11 @@ async function askAi(q) {
 
   let replyObj = { mood: 'idle', text: '' };
   try {
-    if (prefs.aiKey && prefs.aiKey.startsWith('AIza')) {
+    // Handle direct expense logging locally even when a Gemini key is configured
+    const directLog = mintoCtx.pendingLog ? null : await tryNaturalExpenseLog(text);
+    if (directLog) {
+      replyObj = directLog;
+    } else if (prefs.aiKey && prefs.aiKey.startsWith('AIza')) {
       const s = getMonthSlices();
       const sysCtx = `You are Minto, a warm, natural, sharp, ChatGPT-like personal finance and expense-splitting assistant inside RiSplit (an Indian Rupee ₹ app). Be concise, conversational, and genuinely helpful — never robotic. Use short paragraphs or crisp bullets.
 Tone preference: ${prefs.vibe}.
@@ -1082,10 +1197,8 @@ User: ${me ? me.name : 'User'}.
 Live snapshot: MTD share ${fmt(s.thisShare)} (${s.thisList.length} expenses), paid ${fmt(s.thisPaid)}, last month ${fmt(s.prevShare)}, budget ${s.maxB ? fmt(s.maxB) : 'not set'}.
 Top categories this month: ${s.thisCats.slice(0, 5).map(([k, v]) => `${k} ${fmt(v)}`).join(', ') || 'none yet'}.
 Friends net balances: ${cachedFriends.map(f => `${f.name}: ${f.net >= 0 ? 'owes user ' + fmt(f.net) : 'user owes ' + fmt(-f.net)}`).join('; ') || 'none'}.
-Family profiles (${family.children.length}): ${family.children.map(c => `${c.name} ₹${c.spentMonth}/₹${c.allowance}`).join(', ') || 'none set up'}. Pending approvals: ${family.approvals.length}.
-If the user explicitly asks to log an expense like "log chai 40", tell them to type it cleanly if you cannot execute it directly.`;
+Family profiles (${family.children.length}): ${family.children.map(c => `${c.name} ₹${c.spentMonth}/₹${c.allowance}`).join(', ') || 'none set up'}. Pending approvals: ${family.approvals.length}.`;
 
-      // Pass multi-turn conversation history so Minto remembers context!
       const turns = aiHistory.slice(-12).map(m => ({
         role: m.role === 'me' ? 'user' : 'model',
         parts: [{ text: m.text }]
@@ -1098,15 +1211,11 @@ If the user explicitly asks to log an expense like "log chai 40", tell them to t
           contents: turns
         })
       });
-      const d = await r.json();
+      const d = r.ok ? await r.json() : null;
       const gText = d?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (gText) {
-        replyObj = { mood: 'happy', text: gText.trim() };
-      } else {
-        replyObj = await localMintoReply(text);
-      }
+      replyObj = gText ? { mood: 'happy', text: gText.trim() } : await localMintoReply(text);
     } else {
-      await new Promise(res => setTimeout(res, 380 + Math.floor(Math.random() * 240)));
+      await new Promise(res => setTimeout(res, 320 + Math.floor(Math.random() * 180)));
       replyObj = await localMintoReply(text);
     }
   } catch {
@@ -1123,12 +1232,16 @@ If the user explicitly asks to log an expense like "log chai 40", tell them to t
 
 /* ---------- Family / Parental Controls ---------- */
 function renderFamily() {
+  syncChildPeriods();
   const isChild = family.role === 'child';
+  const showModeSwitch = family.children.length > 0 || isChild;
+  $('sb-mode-switch').hidden = !showModeSwitch;
   $('sb-role-lbl').textContent = isChild ? 'Child View (Locked)' : 'Standard / Parent';
   $('btn-role-fam').textContent = isChild ? 'Mode: Child' : 'Mode: Parent';
+  $('btn-role-fam').hidden = !showModeSwitch;
   $('child-mode-banner').hidden = !isChild;
   $('btn-add-child').hidden = isChild;
-  $('btn-change-pin').hidden = isChild;
+  $('btn-change-pin').hidden = isChild || !family.children.length && !family.pinHash;
   $('btn-change-pin').textContent = family.pinHash ? 'Change PIN' : 'Set Parent PIN';
 
   const apCount = family.approvals.length;
@@ -1137,11 +1250,11 @@ function renderFamily() {
   $('sb-fcount').hidden = !apCount;
 
   if (!family.children.length) {
-    $('child-cards').innerHTML = `<div class="card empty-state" style="margin-bottom:var(--gap)">
+    $('child-cards').innerHTML = `<div class="card empty-state">
       <span class="empty-ico">🛡️</span>
       <strong>No family profiles yet</strong>
-      <p>Your Family &amp; Kids hub starts completely empty. Add a child profile when you’re ready to track allowances, set daily limits, or block categories.</p>
-      ${!isChild ? '<button type="button" class="btn-primary btn-sm" id="btn-add-child-empty">+ Add first child</button>' : ''}
+      <p>Add a child profile whenever you want to track allowances, set daily caps, or block spending categories.</p>
+      ${!isChild ? '<button type="button" class="btn-primary btn-sm" id="btn-add-child-empty">+ Add child profile</button>' : ''}
     </div>`;
     $('family-panels').hidden = true;
     return;
@@ -1196,40 +1309,212 @@ function show(app) {
   $('auth-view').hidden = app;
   $('app-view').hidden = !app;
   $('sidebar').classList.toggle('active', app);
-  $('right-rail').classList.toggle('active', app);
   $('app-shell').classList.toggle('app-active', app);
   $('bnav').hidden = !app;
   $('top-add-btn').hidden = !app;
-  $('fab-ai').hidden = !app;
+  $('vibe-sel').hidden = !app;
+  $('notif-wrap').hidden = !app;
+  $('fab-ai').hidden = !app || curView === 'ai';
+  if (!app) { openAiDock(false); openNotif(false); renderMintoMascots(); updateAllCounters(); return; }
   renderMintoMascots();
-  if (!app) { updateAllCounters(); return; }
   const h = new Date().getHours(), first = me.name.trim().split(/\s+/)[0];
   $('who').textContent = me.name;
+  $('sb-sub').textContent = me.upi || me.email || 'Account';
   $('h-me').textContent = `Good ${h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'}, ${first}`;
-  $('h-tagline').textContent = prefs.tagline || 'Your workspace for shared expenses, family limits, and Minto AI.';
+  $('h-tagline').textContent = prefs.tagline || 'Your workspace for shared expenses, settlements, and Minto AI.';
   $('s-name').value = me.name;
   $('s-upi').value = me.upi || '';
   $('s-tagline').value = prefs.tagline || '';
   $('s-ai-key').value = prefs.aiKey || '';
   $('btn-clear-ai-key').hidden = !prefs.aiKey;
   $('s-budget').value = store.get(uKey('budget')) || '';
-  renderPresetManager(); applyAppearance(); renderAi(); renderFamily(); renderRailRems(); updateAllCounters(); showView(curView);
+  renderPresetManager(); renderReminders(); renderCatBudgets(); applyAppearance(); renderAi(); renderFamily(); renderNotifications(); updateAllCounters(); showView(curView);
 }
 function showView(v) {
   curView = v;
   for (const x of ['dash', 'manage', 'friends', 'activity', 'ai', 'family', 'settings']) $(x).hidden = x !== v;
   document.querySelectorAll('#sidebar .side-btn[data-view], #bnav button[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === v));
-  if (v === 'ai') renderAi();
+  document.querySelectorAll('#sb-trackers .side-btn[data-gid]').forEach(b => b.classList.toggle('on', v === 'manage' && b.dataset.gid === gid));
+  if (me) $('fab-ai').hidden = v === 'ai';
+  if (v === 'ai') { openAiDock(false); renderAi(); }
   if (v === 'family') renderFamily();
+  if (v === 'settings') { renderReminders(); renderCatBudgets(); }
   if (v === 'dash' && me) renderMine();
 }
 function renderPresetManager() {
   $('s-preset-list').innerHTML = prefs.presets.map((p, i) => `<span class="preset-chip"><span class="pc-label">${esc(p.desc)}</span><small class="muted">₹${Number(p.amt).toLocaleString('en-IN')}</small><button type="button" class="hist-act del" data-del-preset="${i}" aria-label="Remove preset">✕</button></span>`).join('') || '<span class="card-sub">No presets yet — add frequent purchases for one-tap logging.</span>';
 }
-function renderRailRems() {
-  $('rail-rems').innerHTML = prefs.reminders.length
-    ? prefs.reminders.map((r, i) => `<div class="rem-item"><div><strong>${esc(r.desc)}</strong><small>Day ${Number(r.day)} · ₹${Number(r.amt).toLocaleString('en-IN')}</small></div><div style="display:flex;gap:4px;flex:none"><button type="button" class="btn-primary btn-xs" data-log-rem="${i}">Log</button><button type="button" class="hist-act del" data-del-rem="${i}" title="Remove reminder" aria-label="Remove reminder">✕</button></div></div>`).join('')
-    : '<p class="card-sub">No reminders yet. Add recurring bills like rent or Wi-Fi.</p>';
+
+/* ---------- Recurring Bill Reminders, Category Budgets & Notifications ---------- */
+function dueInDays(day) {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const dClamped = Math.max(1, Math.min(31, Number(day) || 1));
+  const daysThis = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  let target = new Date(now.getFullYear(), now.getMonth(), Math.min(dClamped, daysThis));
+  if (target < today) {
+    const daysNext = new Date(now.getFullYear(), now.getMonth() + 2, 0).getDate();
+    target = new Date(now.getFullYear(), now.getMonth() + 1, Math.min(dClamped, daysNext));
+  }
+  return Math.round((target - today) / 864e5);
+}
+function renderReminders() {
+  const host = $('s-rem-list');
+  if (!host) return;
+  if (!prefs.reminders.length) {
+    host.innerHTML = '<p class="card-sub">No recurring bills yet. Add monthly rent, Wi-Fi, or subscriptions for due-date countdowns & alerts.</p>';
+    return;
+  }
+  const sorted = prefs.reminders.map((r, i) => ({ ...r, idx: i, inDays: dueInDays(r.day) })).sort((a, b) => a.inDays - b.inDays);
+  host.innerHTML = sorted.map(r => {
+    const dueTxt = r.inDays === 0 ? 'Due today' : r.inDays === 1 ? 'Tomorrow' : `In ${r.inDays}d`;
+    const cls = r.inDays <= 2 ? 'neg' : r.inDays <= 5 ? 'warn' : '';
+    return `<div class="rem-item">
+      <div><strong>${esc(r.desc)}</strong><small>Day ${Number(r.day)} · ${esc(r.cat || 'Bills')} · ₹${Number(r.amt).toLocaleString('en-IN')}</small></div>
+      <div class="btn-row">
+        <span class="badge ${cls}">${dueTxt}</span>
+        <button type="button" class="btn-primary btn-xs" data-log-rem="${r.idx}">Log</button>
+        <button type="button" class="hist-act del" data-del-rem="${r.idx}" title="Remove reminder" aria-label="Remove reminder">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function renderCatBudgets() {
+  const host = $('s-cat-budgets');
+  if (!host) return;
+  host.innerHTML = Object.entries(CAT_META).map(([cat, m]) => {
+    const v = Number(prefs.catBudgets[cat] || 0);
+    return `<label class="cat-b-row"><span>${m.e} ${esc(cat)}</span><input type="number" min="0" max="10000000" step="100" placeholder="No cap" data-cat-budget="${esc(cat)}" value="${v > 0 ? v : ''}" aria-label="${esc(cat)} monthly budget"></label>`;
+  }).join('');
+}
+function renderNotifications() {
+  const listEl = $('notif-list'), dot = $('notif-dot');
+  if (!listEl || !dot) return;
+  const items = [];
+  let urgent = false;
+
+  // 1. Recurring bills due within 5 days
+  prefs.reminders.forEach((r, i) => {
+    const d = dueInDays(r.day);
+    if (d <= 5) {
+      if (d <= 2) urgent = true;
+      items.push({
+        title: `${r.desc} (${fmtNum(r.amt)})`,
+        sub: d === 0 ? 'Due today — tap Log to record' : d === 1 ? 'Due tomorrow' : `Due in ${d} days (Day ${r.day})`,
+        act: `<button type="button" class="btn-primary btn-xs" data-log-rem="${i}">Log</button>`
+      });
+    }
+  });
+
+  // 2. Monthly overall budget & per-category budgets
+  const s = getMonthSlices();
+  if (s.maxB && s.thisShare >= s.maxB * 0.8) {
+    const pct = Math.round(s.thisShare / s.maxB * 100);
+    if (pct >= 90) urgent = true;
+    items.push({
+      title: pct >= 100 ? `Monthly budget exceeded (${pct}%)` : `Monthly budget at ${pct}%`,
+      sub: `${fmt(s.thisShare)} spent of ${fmt(s.maxB)} target`,
+      act: `<button type="button" class="btn-ghost btn-xs" data-view="settings">Adjust</button>`
+    });
+  }
+  Object.entries(prefs.catBudgets || {}).forEach(([cat, capRupees]) => {
+    const capP = Math.round(Number(capRupees) * 100);
+    if (capP <= 0) return;
+    const spentP = (s.thisCats.find(x => x[0] === cat) || [0, 0])[1];
+    if (spentP >= capP * 0.85) {
+      const pct = Math.round(spentP / capP * 100);
+      if (pct >= 100) urgent = true;
+      items.push({
+        title: `${cat} cap ${pct >= 100 ? 'exceeded' : 'near limit'} (${pct}%)`,
+        sub: `${fmt(spentP)} / ${fmt(capP)} this month`,
+        act: `<button type="button" class="btn-ghost btn-xs" data-view="dash">View</button>`
+      });
+    }
+  });
+
+  // 3. Pending family approvals
+  if (family.approvals.length) {
+    urgent = true;
+    items.push({
+      title: `${family.approvals.length} pending family request${family.approvals.length > 1 ? 's' : ''}`,
+      sub: 'Waiting for parent approval',
+      act: `<button type="button" class="btn-soft btn-xs" data-view="family">Review</button>`
+    });
+  }
+
+  // 4. Receivables reminder
+  const topOwed = cachedFriends.filter(f => f.net > 0).sort((a, b) => b.net - a.net)[0];
+  if (topOwed) {
+    items.push({
+      title: `${topOwed.name} owes you ${fmt(topOwed.net)}`,
+      sub: 'Send a one-tap reminder from Friends',
+      act: `<button type="button" class="btn-ghost btn-xs" data-view="friends">Nudge</button>`
+    });
+  }
+
+  dot.hidden = !urgent;
+  listEl.innerHTML = items.length
+    ? items.map(it => `<div class="notif-item"><div class="min-w-0"><strong>${esc(it.title)}</strong><small>${esc(it.sub)}</small></div><div style="flex:none">${it.act}</div></div>`).join('')
+    : '<div class="empty-state compact"><strong>All caught up</strong><p>Budget alerts, recurring bills, and receivables appear here.</p></div>';
+}
+
+/* ---------- Command Palette (Ctrl+K / Cmd+K) ---------- */
+let cmdFiltered = [], cmdIdx = 0;
+function buildCommands() {
+  const isMono = prefs.preset === 'mono';
+  const isDark = document.documentElement.dataset.theme === 'dark';
+  const cmds = [
+    { label: 'Add expense', sub: 'Log a new bill or split', kbd: 'N', run: () => openExpenseModal(null) },
+    { label: 'Ask Minto AI', sub: 'Slide open AI assistant dock', kbd: 'M', run: () => openAiDock(true) },
+    { label: 'New tracker', sub: 'Create a Team or Solo tracker', run: () => openModal('tracker-modal') },
+    { label: isMono ? 'Switch back to Indigo Frost' : 'Switch to Monochrome palette', sub: 'Crisp high-contrast ink palette', run: () => {
+      const target = PRESETS.find(p => p.id === (isMono ? 'aurora' : 'mono'));
+      if (target) { prefs.preset = target.id; prefs.color = target.a1; prefs.color2 = target.a2; prefs.color3 = target.a3; savePrefs(); applyAppearance(true); toast(`${target.label} palette active`); }
+    } },
+    { label: `Switch to ${isDark ? 'Light' : 'Dark'} mode`, sub: 'Toggle appearance', run: () => { const nxt = isDark ? 'light' : 'dark'; store.set('risplit.theme', nxt); setTheme(nxt); } },
+    { label: 'Open Color Palette Studio', sub: '12 palettes & custom swatches', run: () => openDrawer(true) },
+    { label: 'Add recurring bill reminder', sub: 'Rent, Wi-Fi, subscriptions', run: () => openModal('rem-modal') },
+    { label: 'Print / Save PDF report', sub: 'Executive print-ready summary', run: () => window.print() },
+    { label: 'Export CSV', sub: 'Download expenses spreadsheet', run: () => { downloadCsv('risplit.csv', ['Date', 'Tracker', 'Description', 'Category', 'Your Share', 'You Paid'], rows.map(r => [dstr(r.ts), r.grp, r.descr, r.cat, r.share / 100, r.paid / 100])); toast('CSV exported'); } },
+    { label: 'Go to Dashboard', sub: 'Overview & analytics', run: () => showView('dash') },
+    { label: 'Go to Trackers', sub: 'Group settlements & history', run: () => showView('manage') },
+    { label: 'Go to Friends', sub: 'Combined balances & nudges', run: () => showView('friends') },
+    { label: 'Go to Activity', sub: 'Unified timeline', run: () => showView('activity') },
+    { label: 'Go to Minto AI (Full screen)', sub: 'Expanded AI workspace', run: () => showView('ai') },
+    { label: 'Go to Family & Kids', sub: 'Allowances & parental PIN', run: () => showView('family') },
+    { label: 'Go to Settings & Studio', sub: 'Budgets, palettes & bills', run: () => showView('settings') }
+  ];
+  groups.forEach(g => {
+    cmds.push({
+      label: `Tracker: ${gEmoji(g)} ${g.name}`,
+      sub: g.type === 'individual' ? 'Solo tracker' : 'Team tracker',
+      run: async () => { editing = null; gid = String(g.id); if (me) store.set(uKey('gid'), gid); showView('manage'); renderGroups(); await loadGroup(); }
+    });
+  });
+  return cmds;
+}
+function renderCmdList(q = '') {
+  const s = String(q || '').trim().toLowerCase();
+  const all = buildCommands();
+  cmdFiltered = s ? all.filter(c => `${c.label} ${c.sub}`.toLowerCase().includes(s)) : all;
+  if (cmdIdx >= cmdFiltered.length) cmdIdx = 0;
+  $('cmd-list').innerHTML = cmdFiltered.length
+    ? cmdFiltered.map((c, i) => `<button type="button" class="cmd-item${i === cmdIdx ? ' on' : ''}" data-cmd-i="${i}" role="option" aria-selected="${i === cmdIdx}"><span>${esc(c.label)} <small>· ${esc(c.sub)}</small></span>${c.kbd ? `<span class="kbd">${esc(c.kbd)}</span>` : ''}</button>`).join('')
+    : '<div class="empty-state compact"><strong>No matching command</strong><p>Try "Monochrome", "Add expense", or a tracker name.</p></div>';
+}
+function openCmdPalette() {
+  if (!me) return;
+  openNotif(false);
+  cmdIdx = 0;
+  $('cmd-input').value = '';
+  renderCmdList('');
+  openModal('cmd-modal');
+  setTimeout(() => $('cmd-input').focus(), 40);
+}
+function execCmd(i) {
+  const c = cmdFiltered[i];
+  closeModal('cmd-modal');
+  if (c && c.run) c.run();
 }
 
 function renderGroups() {
@@ -1238,18 +1523,19 @@ function renderGroups() {
   $('tracker-empty').hidden = has;
   $('group-body').hidden = !has || !gid;
   $('btn-export-tracker').hidden = !has || !gid;
+  if (!has || !gid) $('btn-tracker-settings').hidden = true;
   $('sb-tcount').textContent = groups.length;
   $('g-pills').innerHTML = groups.map(g => `<button type="button" class="t-pill${String(g.id) === gid ? ' on' : ''}" data-gid="${esc(g.id)}"><span>${esc(gEmoji(g))}</span><span>${esc(g.name)}</span><span class="t-kind">${g.type === 'individual' ? 'Solo' : 'Team'}</span></button>`).join('');
   $('sb-trackers').innerHTML = groups.map(g => `<button type="button" class="side-btn sub${String(g.id) === gid && curView === 'manage' ? ' on' : ''}" data-gid="${esc(g.id)}" data-jump-manage><span>${esc(gEmoji(g))} ${esc(g.name)}</span></button>`).join('') || '<span class="card-sub" style="padding:2px 8px">No trackers yet</span>';
   $('q-grp').innerHTML = has ? groups.map(g => `<option value="${esc(g.id)}"${String(g.id) === gid ? ' selected' : ''}>${esc(gEmoji(g))} ${esc(g.name)}</option>`).join('') : '<option value="">None</option>';
   $('act-grp').innerHTML = '<option value="all">All trackers</option>' + groups.map(g => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('');
-  if (gid) $('squad-code').textContent = squadCode(gid);
 }
 function renderMembers() {
   $('member-count').textContent = state.members.length;
   $('members').innerHTML = state.members.map(m => `<li class="chip">${av(m.name, 'av-sm', String(m.id) === String(me.id))}<span class="chip-name">${esc(m.name)}</span></li>`).join('');
 }
 function renderHistory() {
+  const myId = me ? String(me.id) : '';
   const q = ($('hist-q').value || '').trim().toLowerCase(), cf = $('hist-cat').value || 'all';
   const list = [...state.entries].reverse().filter(e =>
     (histFilter === 'all' || e.type === histFilter) &&
@@ -1258,14 +1544,23 @@ function renderHistory() {
   );
   $('history').innerHTML = list.length ? list.map(e => {
     const mood = prefs.moods[e.id] ? `<span class="badge accent">${esc(prefs.moods[e.id])}</span>` : '';
-    return e.type === 'expense'
-      ? `<li class="hist-item"><div class="hist-left">${catBadge(e.cat)}<div class="hist-text"><div class="hist-title">${esc(e.desc)}</div><div class="hist-sub"><span>${esc(e.cat)} · ${state.solo ? '' : `${esc(name(e.paidBy))} · ÷${e.split.length} · `}${esc(e.date)}</span>${mood}</div></div></div><div class="hist-right"><div class="hist-amt">${fmt(e.amount)}</div><div class="hist-acts"><button type="button" class="hist-act" data-edit="${esc(e.id)}">Edit</button><button type="button" class="hist-act del" data-del="${esc(e.id)}">Del</button></div></div></li>`
-      : `<li class="hist-item"><div class="hist-left">${payBadge()}<div class="hist-text"><div class="hist-title">Payment</div><div class="hist-sub">${esc(name(e.from))} → ${esc(name(e.to))} · ${esc(e.date)}</div></div></div><div class="hist-right"><div class="hist-amt settle">${fmt(e.amount)}</div><div class="hist-acts"><button type="button" class="hist-act del" data-del="${esc(e.id)}">Undo</button></div></div></li>`;
+    if (e.type === 'expense') {
+      const canModify = e.paidBy === myId || state.createdBy === myId;
+      const acts = canModify ? `<div class="hist-acts"><button type="button" class="hist-act" data-edit="${esc(e.id)}">Edit</button><button type="button" class="hist-act del" data-del="${esc(e.id)}">Del</button></div>` : '';
+      const hasSplit = !state.solo && Array.isArray(e.split) && e.split.length > 0;
+      const splitHtml = hasSplit
+        ? `<div class="exp-split-detail" hidden>${e.split.map(id => `<span>${esc(name(id))}: <b>${fmt(Number((e.shares || {})[id] || 0))}</b></span>`).join('')}</div>`
+        : '';
+      return `<li class="hist-item${hasSplit ? ' expandable' : ''}"${hasSplit ? ` data-toggle-split="${esc(e.id)}"` : ''}><div class="hist-left">${catBadge(e.cat)}<div class="hist-text"><div class="hist-title">${esc(e.desc)}</div><div class="hist-sub"><span>${esc(e.cat)} · ${state.solo ? '' : `${esc(name(e.paidBy))} · ÷${e.split.length} · `}${esc(e.date)}</span>${mood}</div></div></div><div class="hist-right"><div class="hist-amt">${fmt(e.amount)}</div>${acts}</div>${splitHtml}</li>`;
+    }
+    const canUndo = e.from === myId || e.to === myId;
+    const undo = canUndo ? `<div class="hist-acts"><button type="button" class="hist-act del" data-del="${esc(e.id)}">Undo</button></div>` : '';
+    return `<li class="hist-item"><div class="hist-left">${payBadge()}<div class="hist-text"><div class="hist-title">Payment</div><div class="hist-sub">${esc(name(e.from))} → ${esc(name(e.to))} · ${esc(e.date)}</div></div></div><div class="hist-right"><div class="hist-amt settle">${fmt(e.amount)}</div>${undo}</div></li>`;
   }).join('') : '<li class="empty-state compact"><strong>No matching entries</strong></li>';
 }
 function renderResults() {
   const s = settlements();
-  $('settle-sub').textContent = s.length ? `${s.length} payment${s.length > 1 ? 's' : ''} clear all balances.` : 'Everyone is settled up.';
+  $('settle-sub').textContent = s.length ? `${s.length} payment${s.length === 1 ? ' clears' : 's clear'} all balances.` : 'Everyone is settled up.';
   $('settle').innerHTML = s.length ? s.map((p, i) => {
     const link = upiLink(p.to, p.amount);
     return `<div class="pay-item"><div class="pay-who">${av(name(p.from), 'av-sm')}<span>${esc(name(p.from))} → ${esc(name(p.to))}</span></div><div class="pay-amt">${fmt(p.amount)}</div><div class="pay-acts">${link ? `<a class="btn btn-gold btn-xs" href="${esc(link)}">Pay UPI</a>` : ''}<button type="button" class="btn-outline-light btn-xs" data-paid="${i}">Mark paid</button><button type="button" class="btn-outline-light btn-xs" data-part="${i}">Part pay</button></div></div>`;
@@ -1278,15 +1573,16 @@ function renderResults() {
   const maxAbs = Math.max(1, ...state.members.map(m => Math.abs(n[m.id] || 0)));
   $('balances').innerHTML = state.members.map(m => {
     const v = n[m.id] || 0;
-    return `<div class="bal-row">${av(m.name)}<div style="min-width:0"><div class="bal-name">${esc(m.name)}</div>${v ? `<div class="bal-bar"><i class="${v > 0 ? 'pos' : 'neg'}" style="width:${Math.round(Math.abs(v) / maxAbs * 100)}%"></i></div>` : ''}</div>${v > 0 ? `<span class="badge pos">+${fmt(v)}</span>` : v < 0 ? `<span class="badge neg">−${fmt(-v)}</span>` : '<span class="badge">Settled</span>'}</div>`;
+    return `<div class="bal-row">${av(m.name)}<div class="min-w-0"><div class="bal-name">${esc(m.name)}</div>${v ? `<div class="bal-bar"><i class="${v > 0 ? 'pos' : 'neg'}" style="width:${Math.round(Math.abs(v) / maxAbs * 100)}%"></i></div>` : ''}</div>${v > 0 ? `<span class="badge pos">+${fmt(v)}</span>` : v < 0 ? `<span class="badge neg">−${fmt(-v)}</span>` : '<span class="badge">Settled</span>'}</div>`;
   }).join('');
   const cmap = {}; exps.forEach(e => cmap[e.cat] = (cmap[e.cat] || 0) + e.amount);
   const cl = Object.entries(cmap).sort((a, b) => b[1] - a[1]);
-  $('t-cats').innerHTML = cl.length ? `<div class="rank-list">${cl.map(([c, v], i) => `<div><div class="rank-top"><strong>${esc(c)}</strong><span>${fmt(v)}</span></div><div class="track"><i style="width:${v / cl[0][1] * 100}%;background:${COLORS[i % COLORS.length]}"></i></div></div>`).join('')}</div>` : '<span class="card-sub">No expenses yet.</span>';
+  const pal = getChartColors();
+  $('t-cats').innerHTML = cl.length ? `<div class="rank-list">${cl.map(([c, v], i) => `<div><div class="rank-top"><strong>${esc(c)}</strong><span>${fmt(v)}</span></div><div class="track"><i style="width:${v / cl[0][1] * 100}%;background:${pal[i % pal.length]}"></i></div></div>`).join('')}</div>` : '<span class="card-sub">No expenses yet.</span>';
   renderHistory();
 }
 
-/* ---------- Expense Modal ---------- */
+/* ---------- Expense Modal (with GST/Tax & Tip Calculator) ---------- */
 function renderExpenseForm(ms, isSolo, prefill = null) {
   const f = $('exp-form');
   $('exp-modal-title').textContent = editing ? 'Edit expense' : 'Add expense';
@@ -1305,6 +1601,14 @@ function renderExpenseForm(ms, isSolo, prefill = null) {
       <div><label for="e-cat">Category</label><select id="e-cat">${cats}</select></div>
       <div><label for="e-mood">Mood</label><select id="e-mood"><option value="">None</option><option value="Worth it">Worth it</option><option value="Essential">Essential</option><option value="Impulse">Impulse</option><option value="Treat">Treat</option><option value="Regret">Regret</option></select></div>
     </div>
+    <div class="calc-box">
+      <button type="button" class="calc-toggle" id="btn-calc-toggle" aria-expanded="false"><span>Tax / GST &amp; Tip calculator</span><small class="muted">Optional ▾</small></button>
+      <div class="calc-fields" id="calc-fields" hidden>
+        <div><label for="calc-sub">Subtotal ₹</label><input id="calc-sub" type="number" min="0" max="10000000" step="0.01" placeholder="0"></div>
+        <div><label for="calc-tax">Tax / GST %</label><input id="calc-tax" type="number" min="0" max="100" step="0.5" placeholder="5"></div>
+        <div><label for="calc-tip">Tip ₹</label><input id="calc-tip" type="number" min="0" max="10000000" step="1" placeholder="0"></div>
+      </div>
+    </div>
     <div class="field"${isSolo ? ' hidden' : ''}><label for="e-paid">Paid by</label><select id="e-paid">${ms.map(m => `<option value="${esc(m.id)}"${String(m.id) === String(me.id) ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select></div>
     <div class="field"${isSolo ? ' hidden' : ''}><label>Split between</label><div class="checks">${ms.map(m => `<label><input type="checkbox" name="split" value="${esc(m.id)}" checked><span>${esc(m.name)}</span></label>`).join('')}</div></div>
     <div class="field"${isSolo ? ' hidden' : ''}><label for="e-mode">Split method</label><select id="e-mode"><option value="equal">Equally</option><option value="exact">Exact ₹</option><option value="percent">Percent %</option><option value="shares">Shares</option></select><div class="vals" id="e-vals"></div><div class="split-hint" id="e-hint" hidden></div></div>
@@ -1315,9 +1619,9 @@ function renderExpenseForm(ms, isSolo, prefill = null) {
     $('e-desc').value = editing.desc; $('e-cat').value = editing.cat; $('e-amt').value = editing.amount / 100; $('e-paid').value = editing.paidBy;
     $('e-mood').value = prefs.moods[editing.id] || '';
     f.querySelectorAll('input[name=split]').forEach(x => x.checked = editing.split.includes(x.value));
-    const v = editing.split.map(id => editing.shares[id]);
-    $('e-mode').value = Math.max(...v) - Math.min(...v) <= 1 ? 'equal' : 'exact';
-    renderValues(Object.fromEntries(editing.split.map(id => [id, editing.shares[id] / 100])));
+    const v = editing.split.map(id => Number(editing.shares[id] || 0));
+    $('e-mode').value = !v.length || Math.max(...v) - Math.min(...v) <= 1 ? 'equal' : 'exact';
+    renderValues(Object.fromEntries(editing.split.map(id => [id, Number(editing.shares[id] || 0) / 100])));
   } else if (prefill) {
     if (prefill.desc) $('e-desc').value = prefill.desc;
     if (prefill.amt) $('e-amt').value = prefill.amt;
@@ -1350,7 +1654,9 @@ function updateSplitHint() {
 async function openExpenseModal(editEntry = null, prefill = null) {
   if (!groups.length) { openModal('tracker-modal'); return; }
   editing = editEntry;
-  expModalGroup = gid || String(groups[0].id);
+  expModalGroup = (!editEntry && prefill && prefill.grp && groups.some(g => String(g.id) === String(prefill.grp)))
+    ? String(prefill.grp)
+    : (gid || String(groups[0].id));
   const d = state.members.length && expModalGroup === gid ? null : await api('/groups/' + expModalGroup);
   renderExpenseForm(d ? d.members.map(m => ({ id: String(m.id), name: m.name, upi: m.upi || '' })) : state.members, d ? d.group.type === 'individual' : state.solo, prefill);
   openModal('exp-modal');
@@ -1368,8 +1674,23 @@ const PERIODS = {
 };
 
 function renderMine() {
-  $('quick-form').hidden = !prefs.widgets.quick || !groups.length;
-  $('vibe-banner').hidden = !prefs.widgets.vibe;
+  const hasGroups = groups.length > 0;
+  $('quick-form').hidden = !prefs.widgets.quick || !hasGroups;
+  $('vibe-banner').hidden = !prefs.widgets.vibe || !hasGroups;
+  $('strip-row').hidden = !hasGroups;
+  $('top-bento').hidden = !hasGroups;
+
+  if (!hasGroups) {
+    $('mine').innerHTML = `<div class="card empty-state">
+      <span class="empty-ico">✨</span>
+      <strong>Welcome to RiSplit</strong>
+      <p>Create your first team or solo tracker to log expenses, calculate minimum settlements, and unlock Minto insights.</p>
+      <button type="button" class="btn-primary btn-sm" id="btn-new-tracker-dash">+ Create first tracker</button>
+    </div>`;
+    refreshVibes();
+    return;
+  }
+
   $('periods').innerHTML = Object.entries(PERIODS).map(([k, v]) => `<button type="button" class="pill${k === period ? ' on' : ''}" data-period="${k}">${v[0]}</button>`).join('');
   const from = PERIODS[period][1](), list = rows.filter(r => new Date(r.ts) >= from);
   const share = sum(list), paid = sum(list, 'paid'), days = Math.max(1, Math.ceil((Date.now() - from) / 864e5)), avg = Math.round(share / days);
@@ -1380,31 +1701,35 @@ function renderMine() {
   const now = new Date(), daysInM = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
   const mShare = sum(rows.filter(r => new Date(r.ts) >= PERIODS.month[1]()));
   const pace = Math.round(mShare / Math.max(1, now.getDate()) * daysInM);
-  $('pace-info').innerHTML = `Projected month-end: <strong>${fmt(pace)}</strong>`;
+  $('pace-info').innerHTML = mShare ? `Projected month-end: <strong>${fmt(pace)}</strong>` : '';
 
   $('hero-slot').innerHTML = `<div class="hero-card"><div class="hero-top"><span>Your share · ${PERIODS[period][0].toLowerCase()}</span>${ch === null ? '' : `<span class="hero-delta">${ch > 0 ? '↑' : '↓'} ${Math.abs(ch)}%</span>`}</div><div class="hero-amt">${fmt(share)}</div><div class="hero-sub"><span>Paid <b>${fmt(paid)}</b></span><span>Avg/day <b>${fmt(avg)}</b></span><span>${list.length} item${list.length === 1 ? '' : 's'}</span></div></div>`;
 
+  if (!lastOverview) {
+    $('owed-tile').innerHTML = `<div class="stat-tile is-pos" data-view="friends"><div class="stat-tile-top"><span>You are owed</span><span class="tile-ico">↙</span></div><div class="stat-tile-val">₹0</div><div class="card-sub">View friends →</div></div>`;
+    $('owe-tile').innerHTML = `<div class="stat-tile is-neg" data-view="friends"><div class="stat-tile-top"><span>You owe</span><span class="tile-ico">↗</span></div><div class="stat-tile-val">₹0</div><div class="card-sub">Settle up →</div></div>`;
+  }
+
   const maxB = getBudgetPaise();
   $('budget-slot').innerHTML = !maxB
-    ? `<div class="stat-tile is-warn" data-view="settings"><div class="stat-tile-top"><span>Monthly budget</span><span class="tile-ico">◎</span></div><div class="stat-tile-val" style="font-size:1.14rem">Set budget</div><div class="card-sub">Pace est: ${fmt(pace)}</div></div>`
-    : `<div class="stat-tile is-warn" data-view="settings"><div class="stat-tile-top"><span>Budget used</span><span class="badge ${mShare > maxB ? 'neg' : 'pos'}">${Math.round(mShare / maxB * 100)}%</span></div><div class="stat-tile-val">${mShare > maxB ? '−' + fmt(mShare - maxB) : fmt(maxB - mShare)}</div><div class="meter"><i class="${mShare > maxB ? 'over' : mShare / maxB > 0.8 ? 'warn' : ''}" style="width:${Math.min(100, Math.round(mShare / maxB * 100))}%"></i></div></div>`;
+    ? `<div class="stat-tile is-warn" data-view="settings"><div class="stat-tile-top"><span>Monthly budget</span><span class="tile-ico">◎</span></div><div class="stat-tile-val" style="font-size:1.12rem">Set target</div><div class="card-sub">${mShare ? 'Pace est: ' + fmt(pace) : 'Track monthly pace'}</div></div>`
+    : `<div class="stat-tile is-warn" data-view="settings"><div class="stat-tile-top"><span>Budget ${mShare > maxB ? 'over' : 'left'}</span><span class="badge ${mShare > maxB ? 'neg' : 'pos'}">${Math.round(mShare / maxB * 100)}%</span></div><div class="stat-tile-val">${mShare > maxB ? '−' + fmt(mShare - maxB) : fmt(maxB - mShare)}</div><div class="meter"><i class="${mShare > maxB ? 'over' : mShare / maxB > 0.8 ? 'warn' : ''}" style="width:${Math.min(100, Math.round(mShare / maxB * 100))}%"></i></div></div>`;
 
   let h = '';
-  if (prefs.widgets.kpis) {
+  if (prefs.widgets.kpis && list.length) {
     const byD = [0, 0, 0, 0, 0, 0, 0];
     list.forEach(r => byD[new Date(r.ts).getDay()] += Number(r.share));
     const topD = share ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][byD.indexOf(Math.max(...byD))] : '—';
     h += `<div class="kpi-strip">
-      <div class="kpi c1"><span>You paid</span><b>${fmt(paid)}</b></div>
-      <div class="kpi c2"><span>Daily avg</span><b>${fmt(avg)}</b></div>
-      <div class="kpi c3"><span>Avg item</span><b>${list.length ? fmt(Math.round(share / list.length)) : '₹0'}</b></div>
-      <div class="kpi c4"><span>Top category</span><b>${cats[0] ? esc(cats[0][0]) : '—'}</b></div>
-      <div class="kpi c5"><span>Biggest</span><b>${big ? fmt(Number(big.share)) : '—'}</b></div>
-      <div class="kpi c6"><span>Peak day</span><b>${topD}</b></div>
+      <div class="kpi c1"><span>Avg expense</span><b>${fmt(Math.round(share / list.length))}</b></div>
+      <div class="kpi c2"><span>Top category</span><b>${cats[0] ? esc(cats[0][0]) : '—'}</b></div>
+      <div class="kpi c3"><span>Largest spend</span><b>${big ? fmt(Number(big.share)) : '—'}</b></div>
+      <div class="kpi c4"><span>Peak day</span><b>${topD}</b></div>
     </div>`;
   }
 
-  let lCol = '', rCol = '';
+  const charts = [];
+  const pal = getChartColors();
   if (prefs.widgets.trend && share) {
     const b = [], d = new Date(from); d.setHours(0, 0, 0, 0); if (period === 'year') d.setDate(1);
     const end = period === 'day' ? new Date(from).setHours(23, 59, 59, 999) : Date.now();
@@ -1415,9 +1740,19 @@ function renderMine() {
       else d.setDate(d.getDate() + (period === 'q' ? 7 : 1));
       b.push({ st, v: sum(list.filter(r => new Date(r.ts) >= st && new Date(r.ts) < d)) });
     }
-    const max = Math.max(1, ...b.map(x => x.v));
+    const realMax = Math.max(0, ...b.map(x => x.v));
+    const max = Math.max(1, realMax);
     const lb = x => period === 'day' ? x.st.toLocaleTimeString('en-IN', { hour: 'numeric' }) : x.st.toLocaleDateString('en-IN', period === 'year' ? { month: 'short' } : { day: 'numeric', month: 'short' });
-    lCol += `<div class="card"><div class="card-head"><h2>Spending trend</h2><span class="badge accent">Peak ${fmt(max > 1 ? max : 0)}</span></div><div class="bar-chart">${b.map(x => `<div class="bar-col"><i style="height:${x.v / max * 100}%"></i><span class="bar-tip">${lb(x)} · ${fmt(x.v)}</span></div>`).join('')}</div><div class="chart-axis"><span>${lb(b[0])}</span><span>${lb(b[b.length - 1])}</span></div></div>`;
+    charts.push(`<div class="card"><div class="card-head"><h2>Spending trend</h2><span class="badge accent">Peak ${fmt(realMax)}</span></div><div><div class="bar-chart">${b.map(x => `<div class="bar-col"><i class="${x.v ? '' : 'zero'}" style="height:${x.v ? Math.max(4, x.v / max * 100) : 2}%"></i><span class="bar-tip">${lb(x)} · ${fmt(x.v)}</span></div>`).join('')}</div><div class="chart-axis"><span>${lb(b[0])}</span><span>${lb(b[b.length - 1])}</span></div></div></div>`);
+  }
+  if (prefs.widgets.donut && share) {
+    let at = 0; const st = cats.map((x, i) => { const f = at; at = Math.min(100, at + x[1] / share * 100); return `${pal[i % pal.length]} ${f}% ${at}%`; });
+    charts.push(`<div class="card"><div class="card-head"><h2>Where it went</h2></div><div class="donut-wrap"><div class="donut" style="background:conic-gradient(${st.join(',')})"><div class="donut-hole"><b>${fmtCompact(share)}</b><small>Share</small></div></div><div class="legend">${cats.slice(0, 6).map((x, i) => {
+      const capR = period === 'month' ? Number((prefs.catBudgets || {})[x[0]] || 0) : 0;
+      const capP = capR > 0 ? Math.round(capR * 100) : 0;
+      const capTag = capP && x[1] > capP ? ` <span class="badge neg" title="Over ₹${capR} monthly cap">Over</span>` : '';
+      return `<div class="leg-row"><span class="leg-dot" style="background:${pal[i % pal.length]}"></span><span>${esc(x[0])}${capTag}</span><span class="leg-val">${fmt(x[1])}<small>${Math.round(x[1] / share * 100)}%</small></span></div>`;
+    }).join('')}</div></div></div>`);
   }
   if (prefs.widgets.months && rows.length) {
     const ml = [5, 4, 3, 2, 1, 0].map(k => {
@@ -1425,43 +1760,46 @@ function renderMine() {
       return { l: f.toLocaleDateString('en-IN', { month: 'short' }), v: sum(rows.filter(r => new Date(r.ts) >= f && new Date(r.ts) < t)), now: k === 0 };
     });
     const mm = Math.max(1, ...ml.map(x => x.v));
-    lCol += `<div class="card"><div class="card-head"><h2>6-month trend</h2></div><div class="month-cols">${ml.map(x => `<div class="m-col${x.now ? ' now' : ''}"><span class="m-val">${x.v ? fmtCompact(x.v) : '—'}</span><div class="m-bar-wrap"><div class="m-bar" style="height:${x.v ? Math.max(6, x.v / mm * 100) : 2}%"></div></div><span class="m-lbl">${x.l}</span></div>`).join('')}</div></div>`;
-  }
-  if (prefs.widgets.donut && share) {
-    let at = 0; const st = cats.map((x, i) => { const f = at; at += x[1] / share * 100; return `${COLORS[i % COLORS.length]} ${f}% ${at}%`; });
-    rCol += `<div class="card"><div class="card-head"><h2>Where it went</h2></div><div class="donut-wrap"><div class="donut" style="background:conic-gradient(${st.join(',')})"><div class="donut-hole"><b>${fmtCompact(share)}</b><small>Share</small></div></div><div class="legend">${cats.slice(0, 6).map((x, i) => `<div class="leg-row"><span class="leg-dot" style="background:${COLORS[i % COLORS.length]}"></span><span>${esc(x[0])}</span><span class="leg-val">${fmt(x[1])}<small>${Math.round(x[1] / share * 100)}%</small></span></div>`).join('')}</div></div></div>`;
+    charts.push(`<div class="card"><div class="card-head"><h2>6-month trend</h2></div><div class="month-cols">${ml.map(x => `<div class="m-col${x.now ? ' now' : ''}"><span class="m-val">${x.v ? fmtCompact(x.v) : '—'}</span><div class="m-bar-wrap"><div class="m-bar${x.v ? '' : ' zero'}" style="height:${x.v ? Math.max(8, x.v / mm * 100) : 2}%"></div></div><span class="m-lbl">${x.l}</span></div>`).join('')}</div></div>`);
   }
   if (prefs.widgets.rank && grps.length) {
-    rCol += `<div class="card"><div class="card-head"><h2>By tracker</h2></div><div class="rank-list">${grps.map((x, i) => `<div><div class="rank-top"><strong>${esc(x[0])}</strong><span>${fmt(x[1])}</span></div><div class="track"><i style="width:${x[1] / grps[0][1] * 100}%;background:${COLORS[i % COLORS.length]}"></i></div></div>`).join('')}</div></div>`;
+    charts.push(`<div class="card"><div class="card-head"><h2>By tracker</h2></div><div class="rank-list">${grps.map((x, i) => `<div><div class="rank-top"><strong>${esc(x[0])}</strong><span>${fmt(x[1])}</span></div><div class="track"><i style="width:${x[1] / grps[0][1] * 100}%;background:${pal[i % pal.length]}"></i></div></div>`).join('')}</div></div>`);
   }
-  if (lCol || rCol) h += `<div class="dash-main" style="${!lCol || !rCol ? 'grid-template-columns:1fr' : ''}">${lCol ? `<div class="dash-col">${lCol}</div>` : ''}${rCol ? `<div class="dash-col">${rCol}</div>` : ''}</div>`;
+  if (charts.length) h += `<div class="dash-main${charts.length === 1 ? ' single' : ''}">${charts.join('')}</div>`;
 
   let ut = '';
   if (prefs.widgets.presets) {
     ut += `<div class="card"><div class="card-head"><h2>Quick presets</h2><button type="button" class="btn-soft btn-xs" data-add-preset>+ New</button></div><div class="preset-grid">${prefs.presets.map((p, i) => `<button type="button" class="preset-chip" data-use-preset="${i}"><span class="pc-label">${esc(p.desc)}</span><small class="muted">₹${Number(p.amt).toLocaleString('en-IN')}</small></button>`).join('') || '<span class="card-sub">Save frequent items for one-tap logging.</span>'}</div></div>`;
   }
+  if (prefs.widgets.bills && prefs.reminders.length) {
+    const upcoming = prefs.reminders.map((r, i) => ({ ...r, idx: i, inDays: dueInDays(r.day) })).sort((a, b) => a.inDays - b.inDays).slice(0, 3);
+    ut += `<div class="card"><div class="card-head"><h2>Upcoming bills</h2><button type="button" class="link" data-view="settings">Manage →</button></div><div>${upcoming.map(r => {
+      const dueTxt = r.inDays === 0 ? 'Today' : r.inDays === 1 ? 'Tomorrow' : `In ${r.inDays}d`;
+      const cls = r.inDays <= 2 ? 'neg' : r.inDays <= 5 ? 'warn' : '';
+      return `<div class="rem-item"><div><strong>${esc(r.desc)}</strong><small>₹${Number(r.amt).toLocaleString('en-IN')} · Day ${Number(r.day)}</small></div><div class="btn-row"><span class="badge ${cls}">${dueTxt}</span><button type="button" class="btn-primary btn-xs" data-log-rem="${r.idx}">Log</button></div></div>`;
+    }).join('')}</div></div>`;
+  }
   if (prefs.widgets.moods) {
     const mc = {}; Object.values(prefs.moods).forEach(m => mc[m] = (mc[m] || 0) + 1);
     const ml = Object.entries(mc).sort((a, b) => b[1] - a[1]);
-    ut += `<div class="card"><div class="card-head"><h2>Spending moods</h2><span class="badge violet">Optional</span></div><div class="preset-grid">${ml.length ? ml.map(([m, c]) => `<span class="badge accent">${esc(m)} · ${c}</span>`).join('') : '<span class="card-sub">Tag expenses with moods like Worth it or Impulse when logging.</span>'}</div></div>`;
+    if (ml.length) {
+      ut += `<div class="card"><div class="card-head"><h2>Spending moods</h2></div><div class="preset-grid">${ml.map(([m, c]) => `<span class="badge accent">${esc(m)} · ${c}</span>`).join('')}</div></div>`;
+    }
   }
-  if (prefs.widgets.familyPulse) {
-    ut += `<div class="card"><div class="card-head"><h2>Family pulse</h2><button type="button" class="link" data-view="family">${family.children.length ? 'Manage →' : 'Set up →'}</button></div>` +
-      (family.children.length
-        ? `<div style="display:grid;gap:6px">${family.children.map(c => `<div class="rem-item" style="margin:0"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.emoji)} <strong>${esc(c.name)}</strong></span><span class="badge ${c.spentMonth > c.allowance ? 'neg' : 'pos'}">₹${Number(c.spentMonth).toLocaleString('en-IN')} / ₹${Number(c.allowance).toLocaleString('en-IN')}</span></div>`).join('')}</div>`
-        : `<p class="card-sub">No family profiles added yet. Add a child profile in <strong>Family &amp; Kids</strong> to monitor allowances here.</p>`) +
-      `</div>`;
+  if (prefs.widgets.familyPulse && family.children.length) {
+    ut += `<div class="card"><div class="card-head"><h2>Family pulse</h2><button type="button" class="link" data-view="family">Manage →</button></div><div style="display:grid;gap:6px">${family.children.map(c => `<div class="rem-item" style="margin:0"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.emoji)} <strong>${esc(c.name)}</strong></span><span class="badge ${c.spentMonth > c.allowance ? 'neg' : 'pos'}">₹${Number(c.spentMonth).toLocaleString('en-IN')} / ₹${Number(c.allowance).toLocaleString('en-IN')}</span></div>`).join('')}</div></div>`;
   }
   if (ut) h += `<div class="util-grid">${ut}</div>`;
 
   const rec = [...list].sort((a, b) => new Date(b.ts) - new Date(a.ts)).slice(0, 6);
   if (prefs.widgets.latest && rec.length) {
-    h += `<div class="card"><div class="card-head"><h2>Latest expenses</h2><button type="button" class="link" data-view="activity">See all →</button></div><ul class="hist" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));column-gap:22px">${rec.map(r => `<li class="hist-item"><div class="hist-left">${catBadge(r.cat)}<div class="hist-text"><div class="hist-title">${esc(r.descr)}</div><div class="hist-sub">${esc(r.grp)} · ${dstr(r.ts)}</div></div></div><div class="hist-amt">${fmt(Number(r.share))}</div></li>`).join('')}</ul></div>`;
-  } else if (!groups.length) {
-    h += `<div class="card empty-state"><span class="empty-ico">✨</span><strong>Welcome to RiSplit</strong><p>Create your first team or solo tracker to start logging expenses, splitting bills, and unlocking Minto insights.</p><button type="button" class="btn-primary btn-sm" id="btn-new-tracker-dash">+ Create tracker</button></div>`;
+    h += `<div class="card"><div class="card-head"><h2>Latest expenses</h2><button type="button" class="link" data-view="activity">See all →</button></div><ul class="latest-grid">${rec.map(r => `<li class="hist-item"><div class="hist-left">${catBadge(r.cat)}<div class="hist-text"><div class="hist-title">${esc(r.descr)}</div><div class="hist-sub">${esc(r.grp)} · ${dstr(r.ts)}</div></div></div><div class="hist-amt">${fmt(Number(r.share))}</div></li>`).join('')}</ul></div>`;
+  } else if (!list.length) {
+    h += `<div class="card empty-state compact"><strong>No expenses for ${PERIODS[period][0].toLowerCase()}</strong><p>Use quick log above or add an expense to see charts and breakdowns here.</p><button type="button" class="btn-primary btn-sm" data-open-exp>+ Add expense</button></div>`;
   }
   $('mine').innerHTML = h;
   refreshVibes();
+  renderNotifications();
 }
 
 function renderActivity() {
@@ -1471,8 +1809,8 @@ function renderActivity() {
   const tr = id => (o.groups.find(g => g.id === id) || { name: 'Tracker' }).name;
   const q = ($('act-q').value || '').trim().toLowerCase(), gf = $('act-grp').value || 'all';
   const all = [
-    ...o.expenses.map(e => ({ ...e, kind: 'expense', title: e.descr, sub: who(e.gid, e.paidBy) + ' paid', tName: tr(e.gid), cat: e.cat || 'Other' })),
-    ...o.settlements.map(s => ({ ...s, kind: 'settle', title: 'Payment', sub: who(s.gid, s.from) + ' → ' + who(s.gid, s.to), tName: tr(s.gid) }))
+    ...o.expenses.map(e => ({ ...e, amount: Number(e.amount), kind: 'expense', title: e.descr, sub: who(e.gid, e.paidBy) + ' paid', tName: tr(e.gid), cat: e.cat || 'Other' })),
+    ...o.settlements.map(s => ({ ...s, amount: Number(s.amount), kind: 'settle', title: 'Payment', sub: who(s.gid, s.from) + ' → ' + who(s.gid, s.to), tName: tr(s.gid) }))
   ].sort((a, b) => new Date(b.ts) - new Date(a.ts)).slice(0, 120)
     .filter(x => (gf === 'all' || String(x.gid) === gf) && (actFilter === 'all' || x.kind === actFilter) && (!q || `${x.title} ${x.sub} ${x.tName}`.toLowerCase().includes(q)));
   let ld = '', out = '';
@@ -1492,9 +1830,9 @@ function renderOverview(o) {
     const n = {}, people = o.members.filter(m => m.gid === g.id);
     people.forEach(m => n[m.id] = 0);
     const ids = new Set();
-    o.expenses.filter(e => e.gid === g.id).forEach(e => { n[e.paidBy] = (n[e.paidBy] || 0) + e.amount; ids.add(e.id); });
-    o.splits.filter(s => ids.has(s.eid)).forEach(s => { n[s.uid] = (n[s.uid] || 0) - s.share; });
-    o.settlements.filter(s => s.gid === g.id).forEach(s => { n[s.from] = (n[s.from] || 0) + s.amount; n[s.to] = (n[s.to] || 0) - s.amount; });
+    o.expenses.filter(e => e.gid === g.id).forEach(e => { n[e.paidBy] = (n[e.paidBy] || 0) + Number(e.amount); ids.add(e.id); });
+    o.splits.filter(s => ids.has(s.eid)).forEach(s => { n[s.uid] = (n[s.uid] || 0) - Number(s.share); });
+    o.settlements.filter(s => s.gid === g.id).forEach(s => { n[s.from] = (n[s.from] || 0) + Number(s.amount); n[s.to] = (n[s.to] || 0) - Number(s.amount); });
     if ((n[my] || 0) > 0) owed += n[my]; else owe -= (n[my] || 0);
     people.filter(m => String(m.id) !== my).forEach(m => {
       const f = friends[m.id] = friends[m.id] || { name: m.name, groups: [], net: 0 };
@@ -1510,10 +1848,21 @@ function renderOverview(o) {
   cachedFriends = Object.values(friends).sort((a, b) => Math.abs(b.net) - Math.abs(a.net));
   $('friends-summary').textContent = `${cachedFriends.length} friend${cachedFriends.length === 1 ? '' : 's'}`;
   $('friend-list').innerHTML = cachedFriends.length
-    ? `<div class="friends-grid">${cachedFriends.map(f => `<div class="friend-card"><div class="friend-info">${av(f.name, 'av-lg')}<div><strong>${esc(f.name)}</strong><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:3px">${f.groups.map(gn => `<span class="badge">${esc(gn)}</span>`).join('')}</div></div></div>${f.net > 0 ? `<span class="badge pos">+${fmt(f.net)}</span>` : f.net < 0 ? `<span class="badge neg">−${fmt(-f.net)}</span>` : '<span class="badge">Settled</span>'}</div>`).join('')}</div>`
+    ? `<div class="friends-grid">${cachedFriends.map((f, i) => `<div class="friend-card">
+        <div class="friend-top">
+          <div class="friend-info">${av(f.name, 'av-lg')}<div><strong>${esc(f.name)}</strong><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:3px">${f.groups.map(gn => `<span class="badge">${esc(gn)}</span>`).join('')}</div></div></div>
+          ${f.net > 0 ? `<span class="badge pos">+${fmt(f.net)}</span>` : f.net < 0 ? `<span class="badge neg">−${fmt(-f.net)}</span>` : '<span class="badge">Settled</span>'}
+        </div>
+        ${f.net > 0
+          ? `<div class="friend-foot"><span class="card-sub">Owes you</span><div class="btn-row"><button type="button" class="btn-ghost btn-xs" data-nudge-copy="${i}">Copy nudge</button><button type="button" class="btn-soft btn-xs" data-nudge-wa="${i}">WhatsApp</button></div></div>`
+          : f.net < 0
+            ? `<div class="friend-foot"><span class="card-sub">Pending to pay</span><button type="button" class="btn-ghost btn-xs" data-view="manage">Settle up →</button></div>`
+            : ''}
+      </div>`).join('')}</div>`
     : '<div class="card empty-state"><span class="empty-ico">👥</span><strong>No friends yet</strong><p>Add friends by email inside a team tracker to see combined balances here.</p></div>';
   renderActivity();
   refreshVibes();
+  renderNotifications();
 }
 
 async function loadStats() {
@@ -1526,19 +1875,19 @@ async function loadGroup() {
   const d = await api('/groups/' + gid);
   state.members = d.members.map(m => ({ id: String(m.id), name: m.name, upi: m.upi || '' }));
   state.entries = [
-    ...d.expenses.map(e => ({ id: 'e' + e.id, rid: e.id, shares: e.shares, type: 'expense', desc: e.desc, cat: e.cat, amount: e.amount, paidBy: String(e.paidBy), split: e.split.map(String), ts: e.ts, date: dstr(e.ts) })),
-    ...d.settlements.map(s => ({ id: 's' + s.id, rid: s.id, type: 'settle', from: String(s.from), to: String(s.to), amount: s.amount, ts: s.ts, date: dstr(s.ts) }))
-  ].sort((a, b) => a.ts < b.ts ? -1 : 1);
+    ...d.expenses.map(e => ({ id: 'e' + e.id, rid: e.id, shares: e.shares, type: 'expense', desc: e.desc, cat: e.cat, amount: Number(e.amount), paidBy: String(e.paidBy), split: e.split.map(String), ts: e.ts, date: dstr(e.ts) })),
+    ...d.settlements.map(s => ({ id: 's' + s.id, rid: s.id, type: 'settle', from: String(s.from), to: String(s.to), amount: Number(s.amount), ts: s.ts, date: dstr(s.ts) }))
+  ].sort((a, b) => (new Date(a.ts) - new Date(b.ts)) || (a.rid - b.rid));
   state.solo = d.group.type === 'individual';
-  $('btn-tracker-settings').hidden = String(d.group.createdBy) !== String(me.id);
+  state.createdBy = String(d.group.createdBy);
+  $('btn-tracker-settings').hidden = state.createdBy !== String(me.id);
   $('g-rename').value = d.group.name;
   editTrEmoji = gEmoji(d.group);
-  renderThemeControls();
+  renderTrackerEmojiPickers();
   $('settle-card').hidden = state.solo;
   $('bal-card').hidden = state.solo;
   $('people-card').hidden = state.solo;
   $('group-body').hidden = false;
-  $('squad-code').textContent = squadCode(gid);
   renderMembers();
   renderResults();
   await loadStats();
@@ -1551,10 +1900,15 @@ async function loadGroups() {
   if (gid) await loadGroup(); else await loadStats();
 }
 async function boot() {
+  try {
+    const flash = sessionStorage.getItem('risplit.flash');
+    if (flash) { sessionStorage.removeItem('risplit.flash'); toast(flash); }
+  } catch {}
   if (location.hash.startsWith('#reset=')) {
     show(false);
-    $('auth-form').hidden = $('forgot').hidden = $('auth-tabs').hidden = true;
+    $('auth-form').hidden = $('auth-foot').hidden = $('auth-tabs').hidden = true;
     $('h-auth').textContent = 'Reset password';
+    $('auth-sub').textContent = 'Choose a new password for your RiSplit account.';
     $('reset-form').hidden = false;
     return;
   }
@@ -1571,8 +1925,14 @@ function setStep(n) {
   step = n;
   const code = n === 2;
   $('auth-err').textContent = '';
+  $('forgot-form').hidden = true;
   document.querySelectorAll('#auth-form > .field').forEach(x => x.hidden = code || (x.hasAttribute('data-reg') && mode === 'login'));
-  $('auth-tabs').hidden = $('forgot').hidden = code;
+  $('auth-tabs').hidden = $('auth-foot').hidden = code || mode === 'register';
+  if (!code) $('auth-tabs').hidden = false;
+  $('a-pw').autocomplete = mode === 'register' ? 'new-password' : 'current-password';
+  $('auth-sub').textContent = mode === 'login'
+    ? 'Sign in to manage shared bills, settlements, and chat with Minto.'
+    : code ? 'Check your inbox for the 6-digit verification code.' : 'Create a free account to split expenses with friends.';
   $('code-step').hidden = $('code-acts').hidden = !code;
   $('auth-btn').textContent = mode === 'login' ? 'Log in' : code ? 'Verify & create account' : 'Send verification code';
   if (code) {
@@ -1654,6 +2014,7 @@ $('reset-form').addEventListener('submit', ev => {
     if (pw.length < 8 || pw.length > 72) throw new Error('Password must be 8–72 characters.');
     await api('/reset', 'POST', { token: location.hash.slice(7), password: pw });
     setToken(null);
+    try { sessionStorage.setItem('risplit.flash', 'Password updated. Please log in with your new password.'); } catch {}
     location.hash = '';
     location.reload();
   });
@@ -1665,14 +2026,32 @@ $('brand-mob').addEventListener('click', () => me && showView('dash'));
 $('btn-drawer').addEventListener('click', () => openDrawer($('drawer').hidden));
 $('drawer-close').addEventListener('click', () => openDrawer(false));
 $('drawer-bg').addEventListener('click', () => openDrawer(false));
+$('fab-ai').addEventListener('click', () => openAiDock($('ai-dock').hidden));
+$('ai-dock-close').addEventListener('click', () => openAiDock(false));
+$('ai-dock-bg').addEventListener('click', () => openAiDock(false));
+$('ai-dock-expand').addEventListener('click', () => { openAiDock(false); showView('ai'); });
+$('btn-cmd').addEventListener('click', openCmdPalette);
+$('cmd-input').addEventListener('input', ev => { cmdIdx = 0; renderCmdList(ev.target.value); });
+$('cmd-input').addEventListener('keydown', ev => {
+  if (!cmdFiltered.length) return;
+  if (ev.key === 'ArrowDown') { ev.preventDefault(); cmdIdx = (cmdIdx + 1) % cmdFiltered.length; renderCmdList($('cmd-input').value); }
+  else if (ev.key === 'ArrowUp') { ev.preventDefault(); cmdIdx = (cmdIdx - 1 + cmdFiltered.length) % cmdFiltered.length; renderCmdList($('cmd-input').value); }
+  else if (ev.key === 'Enter') { ev.preventDefault(); execCmd(cmdIdx); }
+});
+$('btn-notif').addEventListener('click', () => openNotif($('notif-pop').hidden));
+$('notif-add-rem').addEventListener('click', () => { openNotif(false); openModal('rem-modal'); });
+$('settings-add-rem').addEventListener('click', () => openModal('rem-modal'));
+$('btn-print-report').addEventListener('click', () => window.print());
 $('logout').addEventListener('click', () => { resetSession(); show(false); toast('Logged out'); });
 $('vibe-sel').addEventListener('change', ev => { prefs.vibe = ev.target.value; savePrefs(); refreshVibes(); });
 $('btn-next-vibe').addEventListener('click', () => { vibeIdx++; refreshVibes(); });
 $('rail-next-vibe').addEventListener('click', () => { vibeIdx++; refreshVibes(); });
 $('sb-new-t').addEventListener('click', () => openModal('tracker-modal'));
-$('rail-add-rem').addEventListener('click', () => openModal('rem-modal'));
-$('btn-regen-code').addEventListener('click', () => { if (!gid) return; delete prefs.codes[gid]; $('squad-code').textContent = squadCode(gid); toast('New reference code generated'); });
-$('btn-copy-code').addEventListener('click', () => copyText(`Join my RiSplit tracker — Code: ${$('squad-code').textContent}`, 'Reference code copied'));
+$('btn-copy-invite').addEventListener('click', () => {
+  const g = groups.find(x => String(x.id) === gid);
+  const gName = g ? `"${g.name}"` : 'my RiSplit tracker';
+  copyText(`Join me on RiSplit so I can add you to ${gName}: ${location.origin}`, 'Invite link copied');
+});
 $('btn-save-ai').addEventListener('click', () => {
   const k = $('s-ai-key').value.trim();
   if (k && !k.startsWith('AIza')) { toast('Gemini API keys normally start with "AIza".'); return; }
@@ -1695,7 +2074,7 @@ $('minto-hero-bot').addEventListener('click', () => {
   setTimeout(() => { if (!mintoBusy) renderMintoMascots('idle'); }, 1800);
 });
 
-// Topbar search: toggle shortcut visibility cleanly + route to Activity or Minto
+// Topbar search: route questions smoothly to Minto Side Dock, or text to Activity
 $('global-q').addEventListener('input', ev => {
   $('topbar-search').classList.toggle('has-val', !!ev.target.value.trim());
 });
@@ -1704,7 +2083,8 @@ $('global-q').addEventListener('keydown', ev => {
   const val = ev.target.value.trim();
   if (!val) return;
   if (val.includes('?') || /^(who|roast|log|budget|save|kid|parent|check|split|how|can i|should|hi|hey|hello|minto)/i.test(val)) {
-    showView('ai'); askAi(val); ev.target.value = ''; $('topbar-search').classList.remove('has-val');
+    if (curView !== 'ai') openAiDock(true);
+    askAi(val); ev.target.value = ''; $('topbar-search').classList.remove('has-val');
   } else {
     showView('activity'); $('act-q').value = val; renderActivity();
   }
@@ -1791,11 +2171,12 @@ $('child-form').addEventListener('submit', ev => {
     const allow = checkAmount($('ch-allow').value, 100, 500000, 'Monthly allowance');
     const daily = checkAmount($('ch-daily').value, 10, allow, 'Daily cap');
     const ap = checkAmount($('ch-ap').value, 10, allow, 'Approval limit');
+    const day = todayIsoDay();
     family.children.push({
       id: 'c' + Date.now(), name: nm, age,
       emoji: ['🧒', '👧', '👦', '🎒'][family.children.length % 4],
       allowance: Math.round(allow), dailyLimit: Math.round(daily), approveOver: Math.round(ap),
-      blocked: [], spentMonth: 0, spentToday: 0, history: []
+      blocked: [], spentMonth: 0, spentToday: 0, lastDay: day, lastMonth: day.slice(0, 7), history: []
     });
     saveFamily(); ev.target.reset(); closeModal('child-modal');
     renderFamily(); if (me) renderMine();
@@ -1805,6 +2186,7 @@ $('child-form').addEventListener('submit', ev => {
 $('child-exp-form').addEventListener('submit', ev => {
   ev.preventDefault();
   run(ev.target, 'ce-err', async () => {
+    syncChildPeriods();
     const c = family.children.find(x => x.id === $('ce-child').value);
     if (!c) throw new Error('Add a child profile first.');
     const desc = checkLabel($('ce-desc').value, 1, 80, 'Description');
@@ -1814,15 +2196,16 @@ $('child-exp-form').addEventListener('submit', ev => {
     if ((c.blocked || []).includes(cat)) reasons.push(`Blocked category (${cat})`);
     if (amt > c.approveOver) reasons.push(`Over ₹${c.approveOver.toLocaleString('en-IN')} threshold`);
     if (c.spentToday + amt > c.dailyLimit) reasons.push(`Exceeds ₹${c.dailyLimit.toLocaleString('en-IN')} daily cap`);
+    if (c.spentMonth + amt > c.allowance) reasons.push(`Exceeds ₹${c.allowance.toLocaleString('en-IN')} monthly allowance`);
     if (reasons.length) {
       family.approvals.unshift({ id: 'ap' + Date.now(), childId: c.id, desc, cat, amt, reason: reasons.join(' · '), ts: new Date().toISOString() });
-      saveFamily(); ev.target.reset(); renderFamily();
+      saveFamily(); ev.target.reset(); updateCounter('ce-desc'); renderFamily(); renderNotifications();
       toast('Flagged — sent to Pending Approvals');
     } else {
       c.spentMonth += amt; c.spentToday += amt;
       c.history = c.history || [];
       c.history.unshift({ desc, cat, amt, ts: new Date().toISOString(), status: 'ok' });
-      saveFamily(); ev.target.reset(); renderFamily(); if (me) renderMine();
+      saveFamily(); ev.target.reset(); updateCounter('ce-desc'); renderFamily(); if (me) renderMine();
       toast(`Logged ₹${amt.toLocaleString('en-IN')} for ${c.name}`);
     }
   });
@@ -1846,7 +2229,9 @@ $('quick-form').addEventListener('submit', ev => {
     toast('Expense logged');
   });
 });
-$('q-more').addEventListener('click', () => openExpenseModal(null, { desc: $('q-desc').value, amt: $('q-amt').value, cat: $('q-cat').value, mood: $('q-mood').value }));
+$('q-more').addEventListener('click', () => openExpenseModal(null, {
+  grp: $('q-grp').value, desc: $('q-desc').value, amt: $('q-amt').value, cat: $('q-cat').value, mood: $('q-mood').value
+}));
 $('g-form').addEventListener('submit', ev => {
   ev.preventDefault();
   run(ev.target, 'g-modal-err', async () => {
@@ -1883,18 +2268,47 @@ $('member-form').addEventListener('submit', ev => {
     ev.target.reset(); await loadGroup(); toast('Member added');
   });
 });
+$('exp-form').addEventListener('click', ev => {
+  const tog = ev.target.closest('#btn-calc-toggle');
+  if (!tog) return;
+  const fields = $('calc-fields');
+  if (!fields) return;
+  const showF = fields.hidden;
+  fields.hidden = !showF;
+  tog.setAttribute('aria-expanded', String(showF));
+  if (showF && $('e-amt') && $('e-amt').value && !$('calc-sub').value) {
+    $('calc-sub').value = $('e-amt').value;
+  }
+});
 $('exp-form').addEventListener('change', async ev => {
   if (ev.target.id === 'e-grp') {
+    const kept = {
+      desc: $('e-desc') ? $('e-desc').value : '',
+      amt: $('e-amt') ? $('e-amt').value : '',
+      cat: $('e-cat') ? $('e-cat').value : '',
+      mood: $('e-mood') ? $('e-mood').value : ''
+    };
     expModalGroup = ev.target.value;
     try {
       const d = await api('/groups/' + expModalGroup);
-      renderExpenseForm(d.members.map(m => ({ id: String(m.id), name: m.name, upi: m.upi || '' })), d.group.type === 'individual');
+      renderExpenseForm(d.members.map(m => ({ id: String(m.id), name: m.name, upi: m.upi || '' })), d.group.type === 'individual', kept);
     } catch (e) { toast(e.message); }
     return;
   }
   if (ev.target.name === 'split' || ev.target.id === 'e-mode') renderValues();
 });
 $('exp-form').addEventListener('input', ev => {
+  if (['calc-sub', 'calc-tax', 'calc-tip'].includes(ev.target.id)) {
+    const sub = Math.max(0, parseFloat($('calc-sub').value) || 0);
+    const tax = Math.max(0, Math.min(100, parseFloat($('calc-tax').value) || 0));
+    const tip = Math.max(0, parseFloat($('calc-tip').value) || 0);
+    const total = sub * (1 + tax / 100) + tip;
+    if (total > 0 && $('e-amt')) {
+      $('e-amt').value = (Math.round(total * 100) / 100).toFixed(2);
+      updateSplitHint();
+    }
+    return;
+  }
   if (ev.target.id === 'e-amt' || ev.target.closest('#e-vals')) updateSplitHint();
 });
 $('exp-form').addEventListener('submit', ev => {
@@ -1956,8 +2370,8 @@ $('rem-form').addEventListener('submit', ev => {
     if (!Number.isInteger(day) || day < 1 || day > 31) throw new Error('Day must be 1–31.');
     if (prefs.reminders.length >= 20) throw new Error('You can save up to 20 reminders.');
     prefs.reminders.push({ desc, amt, day, cat: $('rm-cat').value });
-    savePrefs(); ev.target.reset(); closeModal('rem-modal'); renderRailRems();
-    toast('Reminder added');
+    savePrefs(); ev.target.reset(); closeModal('rem-modal'); renderReminders(); renderNotifications(); if (me) renderMine();
+    toast('Bill reminder added');
   });
 });
 $('me-form').addEventListener('submit', ev => {
@@ -2006,8 +2420,9 @@ function downloadCsv(filename, header, dataRows) {
 /* ---------- Delegated Listeners ---------- */
 document.addEventListener('input', ev => {
   if (ev.target.id) updateCounter(ev.target.id);
-  if (ev.target.matches('input[data-c1]')) { prefs.color = safeHex(ev.target.value); savePrefs(); applyAppearance(); }
-  if (ev.target.matches('input[data-c2]')) { prefs.color2 = safeHex(ev.target.value); savePrefs(); applyAppearance(); }
+  if (ev.target.matches('input[data-c1]')) { prefs.color = safeHex(ev.target.value); savePrefs(); applyAppearance(true); }
+  if (ev.target.matches('input[data-c2]')) { prefs.color2 = safeHex(ev.target.value); savePrefs(); applyAppearance(true); }
+  if (ev.target.matches('input[data-c3]')) { prefs.color3 = safeHex(ev.target.value); savePrefs(); applyAppearance(true); }
 });
 document.addEventListener('change', ev => {
   if (ev.target.matches('input[data-widget]')) {
@@ -2017,11 +2432,28 @@ document.addEventListener('change', ev => {
     document.querySelectorAll(`input[data-widget="${k}"]`).forEach(i => i.checked = ev.target.checked);
     if (me) renderMine();
   }
+  if (ev.target.matches('input[data-cat-budget]')) {
+    const cat = ev.target.dataset.catBudget;
+    const raw = ev.target.value.trim();
+    const num = Math.max(0, Math.min(MAX_RUPEES, Math.round(Number(raw) || 0)));
+    if (num > 0) prefs.catBudgets[cat] = num;
+    else delete prefs.catBudgets[cat];
+    savePrefs();
+    if (me) { renderMine(); renderNotifications(); }
+    toast(num > 0 ? `${cat} cap set to ₹${num.toLocaleString('en-IN')}` : `${cat} cap cleared`);
+  }
 });
 document.addEventListener('click', async ev => {
+  if ($('notif-pop') && !$('notif-pop').hidden && !ev.target.closest('#notif-wrap')) openNotif(false);
   if (ev.target.classList && ev.target.classList.contains('modal-bg')) { closeModal(ev.target.id); return; }
   const tile = ev.target.closest('.stat-tile[data-view]');
   if (tile) { showView(tile.dataset.view); return; }
+  const splitRow = ev.target.closest('.hist-item[data-toggle-split]');
+  if (splitRow && !ev.target.closest('button')) {
+    const det = splitRow.querySelector('.exp-split-detail');
+    if (det) det.hidden = !det.hidden;
+    return;
+  }
   const t = ev.target.closest('button');
   if (!t) return;
   try {
@@ -2029,18 +2461,27 @@ document.addEventListener('click', async ev => {
     else if (t.id === 'cf-cancel') { if (confirmResolver) { const r = confirmResolver; confirmResolver = null; r(false); } closeModal('confirm-modal'); }
     else if (t.id === 'cf-ok') { if (confirmResolver) { const r = confirmResolver; confirmResolver = null; r(true); } closeModal('confirm-modal'); }
     else if (t.dataset.eye) { const i = $(t.dataset.eye), s = i.type === 'password'; i.type = s ? 'text' : 'password'; t.innerHTML = s ? EYE_OFF_ICO : EYE_ICO; }
-    else if (t.dataset.view) showView(t.dataset.view);
+    else if ('openAi' in t.dataset) openAiDock(true);
+    else if (t.dataset.cmdI !== undefined) execCmd(+t.dataset.cmdI);
+    else if (t.dataset.view) { openNotif(false); showView(t.dataset.view); }
     else if (t.dataset.aiQ) askAi(t.dataset.aiQ);
     else if (t.dataset.copyMsg !== undefined) { const m = aiHistory[+t.dataset.copyMsg]; if (m) await copyText(m.text, 'Reply copied'); }
-    else if (t.dataset.preset) { const p = PRESETS.find(x => x.id === t.dataset.preset); if (p) { prefs.preset = p.id; prefs.color = p.a1; prefs.color2 = p.a2; prefs.color3 = p.a3; savePrefs(); applyAppearance(); } }
-    else if (t.dataset.color) { prefs.color = safeHex(t.dataset.color); savePrefs(); applyAppearance(); }
+    else if (t.dataset.copyHex) await copyText(t.dataset.copyHex, `Copied ${t.dataset.copyHex}`);
+    else if ('openDrawer' in t.dataset) openDrawer(true);
+    else if ('resetPalette' in t.dataset) {
+      const p = PRESETS.find(x => x.id === prefs.preset) || PRESETS[0];
+      prefs.preset = p.id; prefs.color = p.a1; prefs.color2 = p.a2; prefs.color3 = p.a3;
+      savePrefs(); applyAppearance(true); toast(`Reset to ${p.label}`);
+    }
+    else if (t.dataset.preset) { const p = PRESETS.find(x => x.id === t.dataset.preset); if (p) { prefs.preset = p.id; prefs.color = p.a1; prefs.color2 = p.a2; prefs.color3 = p.a3; savePrefs(); applyAppearance(true); } }
+    else if (t.dataset.color) { prefs.color = safeHex(t.dataset.color); savePrefs(); applyAppearance(true); }
     else if (t.dataset.setTheme) { store.set('risplit.theme', t.dataset.setTheme); setTheme(t.dataset.setTheme); }
     else if (t.dataset.setDensity) { prefs.density = t.dataset.setDensity; savePrefs(); applyAppearance(); }
     else if (t.dataset.setFont) { prefs.font = t.dataset.setFont; savePrefs(); applyAppearance(); }
     else if (t.dataset.setRadius) { prefs.radius = t.dataset.setRadius; savePrefs(); applyAppearance(); }
     else if (t.dataset.avEmoji !== undefined) { prefs.avEmoji = t.dataset.avEmoji; savePrefs(); renderThemeControls(); applyAppearance(); }
-    else if (t.dataset.newEm) { newTrEmoji = t.dataset.newEm; renderThemeControls(); }
-    else if (t.dataset.editEm) { editTrEmoji = t.dataset.editEm; renderThemeControls(); }
+    else if (t.dataset.newEm) { newTrEmoji = t.dataset.newEm; renderTrackerEmojiPickers(); }
+    else if (t.dataset.editEm) { editTrEmoji = t.dataset.editEm; renderTrackerEmojiPickers(); }
     else if (t.dataset.gid) { editing = null; gid = t.dataset.gid; if (me) store.set(uKey('gid'), gid); if ('jumpManage' in t.dataset) showView('manage'); renderGroups(); await loadGroup(); }
     else if (t.dataset.hf) { histFilter = t.dataset.hf; document.querySelectorAll('#hist-filter button').forEach(b => b.classList.toggle('on', b === t)); renderHistory(); }
     else if (t.dataset.af) { actFilter = t.dataset.af; document.querySelectorAll('#act-filter button').forEach(b => b.classList.toggle('on', b === t)); renderActivity(); }
@@ -2052,8 +2493,19 @@ document.addEventListener('click', async ev => {
     else if ('addPreset' in t.dataset) openModal('preset-modal');
     else if (t.dataset.usePreset !== undefined) { const p = prefs.presets[+t.dataset.usePreset]; if (p) await openExpenseModal(null, p); }
     else if (t.dataset.delPreset !== undefined) { prefs.presets.splice(+t.dataset.delPreset, 1); savePrefs(); renderPresetManager(); renderMine(); }
-    else if (t.dataset.logRem !== undefined) { const r = prefs.reminders[+t.dataset.logRem]; if (r) await openExpenseModal(null, r); }
-    else if (t.dataset.delRem !== undefined) { prefs.reminders.splice(+t.dataset.delRem, 1); savePrefs(); renderRailRems(); }
+    else if (t.dataset.logRem !== undefined) { openNotif(false); const r = prefs.reminders[+t.dataset.logRem]; if (r) await openExpenseModal(null, r); }
+    else if (t.dataset.delRem !== undefined) { prefs.reminders.splice(+t.dataset.delRem, 1); savePrefs(); renderReminders(); renderNotifications(); if (me) renderMine(); }
+    else if (t.dataset.nudgeCopy !== undefined) {
+      const f = cachedFriends[+t.dataset.nudgeCopy];
+      if (f && f.net > 0) await copyText(`Hi ${f.name}! Quick reminder from RiSplit — your pending share across our shared trackers is ${fmt(f.net)}.${me && me.upi ? ` You can UPI me at ${me.upi}.` : ''} Thanks!`, `Nudge copied for ${f.name}`);
+    }
+    else if (t.dataset.nudgeWa !== undefined) {
+      const f = cachedFriends[+t.dataset.nudgeWa];
+      if (f && f.net > 0) {
+        const msg = `Hi ${f.name}! Quick reminder from RiSplit — your pending share across our shared trackers is ${fmt(f.net)}.${me && me.upi ? ` You can UPI me at ${me.upi}.` : ''} Thanks!`;
+        window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
+      }
+    }
     else if (t.dataset.edit) { const e = state.entries.find(x => x.id === t.dataset.edit); if (e) await openExpenseModal(e); }
     else if (t.dataset.part !== undefined) {
       const p = settlements()[+t.dataset.part]; if (!p) return;
@@ -2092,7 +2544,7 @@ document.addEventListener('click', async ev => {
       if (await askConfirm('Remove child profile?', 'This removes the local profile and its approval alerts.')) {
         family.children = family.children.filter(x => x.id !== t.dataset.delChild);
         family.approvals = family.approvals.filter(a => a.childId !== t.dataset.delChild);
-        saveFamily(); renderFamily(); if (me) renderMine();
+        saveFamily(); renderFamily(); renderNotifications(); if (me) renderMine();
       }
     } else if (t.dataset.shareChild) {
       const c = family.children.find(x => x.id === t.dataset.shareChild);
@@ -2105,25 +2557,32 @@ document.addEventListener('click', async ev => {
       const a = family.approvals.find(x => x.id === t.dataset.apYes), c = a && family.children.find(x => x.id === a.childId);
       if (c) { c.spentMonth += a.amt; c.spentToday += a.amt; c.history = c.history || []; c.history.unshift({ desc: a.desc, cat: a.cat, amt: a.amt, ts: a.ts, status: 'ok' }); }
       family.approvals = family.approvals.filter(x => x.id !== t.dataset.apYes);
-      saveFamily(); renderFamily(); if (me) renderMine(); toast('Approved');
+      saveFamily(); renderFamily(); renderNotifications(); if (me) renderMine(); toast('Approved');
     } else if (t.dataset.apNo) {
       if (family.role === 'child') return requireParentPin(() => { family.role = 'parent'; saveFamily(); renderFamily(); });
       family.approvals = family.approvals.filter(x => x.id !== t.dataset.apNo);
-      saveFamily(); renderFamily(); toast('Declined');
+      saveFamily(); renderFamily(); renderNotifications(); toast('Declined');
     }
   } catch (e) { toast(e.message); }
 });
 
 document.addEventListener('keydown', ev => {
+  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'k') {
+    if (me) { ev.preventDefault(); openCmdPalette(); }
+    return;
+  }
   if (ev.key === 'Escape') {
     openDrawer(false);
+    openAiDock(false);
+    openNotif(false);
     const o = [...document.querySelectorAll('.modal-bg:not([hidden])')].pop();
     if (o) closeModal(o.id);
     return;
   }
   if (!me || ev.target.matches('input,select,textarea')) return;
   if (ev.key.toLowerCase() === 'n') { ev.preventDefault(); openExpenseModal(null); }
-  else if (ev.key === '/') { ev.preventDefault(); $('global-q').focus(); }
+  else if (ev.key.toLowerCase() === 'm' && curView !== 'ai') { ev.preventDefault(); openAiDock($('ai-dock').hidden); }
+  else if (ev.key === '/' && $('global-q').offsetParent !== null) { ev.preventDefault(); $('global-q').focus(); }
 });
 $('theme').addEventListener('click', () => {
   const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';

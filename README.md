@@ -51,19 +51,20 @@ RiSplit first splits people into as many groups that net to zero as it can, then
 
 ## Project structure
 ```
-server.js       Express API (auth, groups, expenses, settlements)
-schema.sql      MySQL tables
-public/         Frontend (index.html)
-render.yaml     Render deploy config
-docs/           Flow and architecture diagrams (FLOWCHART.md)
+server.js             Express API (auth, groups, expenses, settlements)
+schema.sql            MySQL tables
+public/               Frontend (index.html, style.css, app.js)
+email/mail-relay.gs   Optional Google Apps Script email relay
+render.yaml           Render deploy config
+docs/                 Flow and architecture diagrams (FLOWCHART.md)
 ```
 
 ## Run locally
 **Requirements:** Node 20+ and MySQL 8 (or a free hosted MySQL)
 
 ```bash
-git clone https://github.com/Ritwika-Saha/Hisaab.git
-cd Hisaab
+git clone https://github.com/Ritwika-Saha/RiSplit.git
+cd RiSplit
 cp .env.example .env     # then fill in the values below
 npm install
 npm run dev              # opens on http://localhost:3000
@@ -72,8 +73,11 @@ npm run dev              # opens on http://localhost:3000
 | Variable | Description |
 |----------|-------------|
 | `DATABASE_URL` | MySQL connection string |
-| `JWT_SECRET` | Long random string used to sign tokens |
+| `JWT_SECRET` | Long random string (32+ chars) used to sign tokens |
+| `APP_URL` | Public URL of your app for password reset emails (optional) |
 | `DB_SSL` | Set to `off` for local MySQL without SSL (optional) |
+| `MAIL_URL` / `MAIL_SECRET` | Google Apps Script relay for verification & reset emails (optional) |
+| `MAIL_LOG` | Set to `1` to log verification codes to the console during local development |
 
 ## Deploy
 1. Create a free MySQL database on [TiDB Cloud Serverless](https://tidbcloud.com) or Aiven and copy the connection string.

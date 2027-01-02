@@ -16,14 +16,16 @@ if (JWT_SECRET.length < 32) {
   console.warn('Warning: JWT_SECRET should be at least 32 random characters for strong security.');
 }
 
+const dbSsl = process.env.DB_SSL === 'off' ? undefined : { minVersion: 'TLSv1.2' };
 const pool = mysql.createPool({
   uri: DATABASE_URL,
-  multipleStatements: true,
+  multipleStatements: false,
   connectionLimit: 5,
-  ssl: process.env.DB_SSL === 'off' ? undefined : { minVersion: 'TLSv1.2' }
+  ssl: dbSsl
 });
 
-const { MAIL_URL, MAIL_SECRET, APP_URL = 'http://localhost:3000' } = process.env;
+const { MAIL_URL, MAIL_SECRET } = process.env;
+const APP_URL = (process.env.APP_URL || 'http://localhost:3000').replace(/\/+$/, '');
 const sha = s => crypto.createHash('sha256').update(String(s)).digest('hex');
 function safeEqualHex(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
@@ -158,7 +160,7 @@ app.use((req, res, next) => {
   res.setHeader(
     'Content-Security-Policy',
     "default-src 'self'; " +
-    "script-src 'self' 'unsafe-inline'; " +
+    "script-src 'self'; " +
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
     "font-src 'self' https://fonts.gstatic.com data:; " +
     "img-src 'self' data: https:; " +
@@ -179,6 +181,7 @@ app.use((err, req, res, next) => {
   next(err);
 });
 
+app.get('/api/health', (req, res) => res.json({ ok: true }));
 app.use('/api', apiLimit);
 app.use(express.static(path.join(__dirname, 'public'), { dotfiles: 'ignore', etag: true }));
 
@@ -380,13 +383,15 @@ app.post('/api/password', pwLimit, auth, wrap(async (req, res) => {
 // Personal spending over the last year, across all groups
 app.get('/api/stats', auth, wrap(async (req, res) => {
   const [r] = await pool.query(
-    `SELECT e.created_at AS ts, e.description AS descr, e.category AS cat, g.name AS grp,
+    `SELECT e.id, e.created_at AS ts, e.description AS descr, e.category AS cat, g.name AS grp,
             COALESCE(s.share_paise,0) AS share, IF(e.paid_by=?,e.amount_paise,0) AS paid
-     FROM expenses e JOIN expense_groups g ON g.id=e.group_id
+     FROM expenses e
+     JOIN expense_groups g ON g.id=e.group_id
+     JOIN group_members gm ON gm.group_id=e.group_id AND gm.user_id=?
      LEFT JOIN expense_splits s ON s.expense_id=e.id AND s.user_id=?
      WHERE (s.user_id IS NOT NULL OR e.paid_by=?) AND e.created_at > NOW() - INTERVAL 366 DAY
      ORDER BY e.created_at DESC`,
-    [req.uid, req.uid, req.uid]
+    [req.uid, req.uid, req.uid, req.uid]
   );
   res.json(r);
 }));
@@ -472,6 +477,7 @@ app.delete('/api/groups/:gid', auth, groupMember, wrap(async (req, res) => {
 app.get('/api/groups/:gid', auth, groupMember, wrap(async (req, res) => {
   const gid = req.params.gid;
   const [[group]] = await pool.query('SELECT id,name,type,created_by AS createdBy FROM expense_groups WHERE id=?', [gid]);
+  if (!group) return bad(res, 'Group not found.', 404);
   const [members] = await pool.query(
     'SELECT u.id,u.name,u.upi_id AS upi FROM group_members m JOIN users u ON u.id=m.user_id WHERE m.group_id=? ORDER BY u.id',
     [gid]
@@ -508,6 +514,7 @@ app.post('/api/groups/:gid/members', memberLimit, auth, groupMember, wrap(async 
   if (em.error) return bad(res, em.error);
   const email = em.value;
   const [[own]] = await pool.query('SELECT name,type FROM expense_groups WHERE id=?', [req.params.gid]);
+  if (!own) return bad(res, 'Group not found.', 404);
   if (own.type === 'individual') return bad(res, 'A personal tracker is only for you. Create a team group to split costs.');
   const [[cnt]] = await pool.query('SELECT COUNT(*) AS n FROM group_members WHERE group_id=?', [req.params.gid]);
   if (cnt.n >= MAX_GROUP_MEMBERS) return bad(res, `A group can have at most ${MAX_GROUP_MEMBERS} members.`);
@@ -642,10 +649,21 @@ app.delete('/api/settlements/:id', auth, wrap(async (req, res) => {
 app.use('/api', (req, res) => bad(res, 'Not found.', 404));
 
 (async () => {
-  await pool.query(fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8'));
-  await pool.query("ALTER TABLE expense_groups ADD COLUMN type VARCHAR(10) NOT NULL DEFAULT 'team'")
-    .catch(e => { if (e.code !== 'ER_DUP_FIELDNAME') throw e; });
-  await pool.query("ALTER TABLE expenses ADD COLUMN category VARCHAR(20) NOT NULL DEFAULT 'Other'")
-    .catch(e => { if (e.code !== 'ER_DUP_FIELDNAME') throw e; });
-  app.listen(PORT, () => console.log(`RiSplit running on port ${PORT}`));
+  const initConn = await mysql.createConnection({ uri: DATABASE_URL, multipleStatements: true, ssl: dbSsl });
+  try {
+    await initConn.query(fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8'));
+    await initConn.query("ALTER TABLE expense_groups ADD COLUMN type VARCHAR(10) NOT NULL DEFAULT 'team'")
+      .catch(e => { if (e.code !== 'ER_DUP_FIELDNAME') throw e; });
+    await initConn.query("ALTER TABLE expenses ADD COLUMN category VARCHAR(20) NOT NULL DEFAULT 'Other'")
+      .catch(e => { if (e.code !== 'ER_DUP_FIELDNAME') throw e; });
+  } finally {
+    await initConn.end();
+  }
+
+  const server = app.listen(PORT, () => console.log(`RiSplit running on port ${PORT}`));
+  const shutdown = () => {
+    server.close(() => pool.end().finally(() => process.exit(0)));
+  };
+  process.on('SIGTERM', shutdown);
+  process.on('SIGINT', shutdown);
 })().catch(e => { console.error('Startup failed:', e.message); process.exit(1); });
