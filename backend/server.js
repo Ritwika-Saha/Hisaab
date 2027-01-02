@@ -183,7 +183,7 @@ app.use((err, req, res, next) => {
 
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 app.use('/api', apiLimit);
-app.use(express.static(path.join(__dirname, 'public'), { dotfiles: 'ignore', etag: true }));
+app.use(express.static(path.join(__dirname, '..', 'frontend'), { dotfiles: 'ignore', etag: true }));
 
 const wrap = fn => (req, res) => Promise.resolve(fn(req, res)).catch(e => {
   console.error(e);

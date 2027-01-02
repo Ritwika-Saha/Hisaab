@@ -87,9 +87,9 @@ RiSplit partitions participants with non-zero balances into the maximum number o
 |-------|------------|
 | Frontend | Semantic HTML5, modern CSS (custom properties, `color-mix`, responsive Grid/Flex), vanilla ES2022+ JavaScript |
 | Backend | Node.js 20+, Express 4 |
-| Database | MySQL 8 / TiDB Serverless (`mysql2/promise`, automatic startup migration from `schema.sql`) |
+| Database | MySQL 8 / TiDB Serverless (`mysql2/promise`, automatic startup migration from `backend/schema.sql`) |
 | Authentication | `bcryptjs` password hashing, JWT bearer sessions, 6-digit email verification & password reset flow |
-| Email Relay | Optional Google Apps Script webhook ([`email/mail-relay.gs`](email/mail-relay.gs)) |
+| Email Relay | Optional Google Apps Script webhook ([`backend/email/mail-relay.gs`](backend/email/mail-relay.gs)) |
 | Hosting | Render web service ([`render.yaml`](render.yaml)) + hosted MySQL |
 
 ---
@@ -98,19 +98,23 @@ RiSplit partitions participants with non-zero balances into the maximum number o
 
 ```text
 RiSplit/
-├── server.js             # Express REST API, auth, rate limiting, security headers & graceful shutdown
-├── schema.sql            # MySQL schema (users, groups, group_members, expenses, expense_splits, settlements, codes)
-├── public/
-│   ├── index.html        # App shell, views, Minto orb/dock, Command Palette & modals
-│   ├── style.css         # Design system, 12 palettes (incl. Light/Dark Monochrome), print/PDF styles
-│   └── app.js            # Client state, settlement solver, Minto AI engine, charts & UI controllers
-├── email/
-│   └── mail-relay.gs     # Optional Google Apps Script email relay for verification & reset codes
+├── backend/
+│   ├── server.js             # Express REST API, auth, rate limiting, security headers & graceful shutdown
+│   ├── schema.sql            # MySQL schema (users, groups, group_members, expenses, expense_splits, settlements, codes)
+│   └── email/
+│       └── mail-relay.gs     # Optional Google Apps Script email relay for verification & reset codes
+├── frontend/
+│   ├── index.html            # App shell, views, Minto orb/dock, Command Palette & modals
+│   ├── style.css             # Design system, 12 palettes (incl. Light/Dark Monochrome), print/PDF styles
+│   └── app.js                # Client state, settlement solver, Minto AI engine, charts & UI controllers
 ├── docs/
-│   └── FLOWCHART.md      # System flow and architecture diagrams
-├── .env.example          # Environment variable template
-├── render.yaml           # Render deployment blueprint
-└── package.json          # Dependencies and npm scripts
+│   └── FLOWCHART.md          # System flow and architecture diagrams
+├── .env.example              # Environment variable template
+├── .gitignore                # Git ignore rules
+├── LICENSE                   # Project license
+├── package.json              # Dependencies and npm scripts
+├── render.yaml               # Render deployment blueprint
+└── README.md                 # Project documentation
 ```
 
 ---
@@ -130,7 +134,7 @@ npm install
 npm run dev               # Starts on http://localhost:3000
 ```
 
-`schema.sql` is applied automatically on startup using a dedicated migration connection, while the runtime query pool keeps `multipleStatements` disabled.
+`backend/schema.sql` is applied automatically on startup using a dedicated migration connection, while the runtime query pool keeps `multipleStatements` disabled.
 
 ### Environment Variables
 
@@ -141,7 +145,7 @@ npm run dev               # Starts on http://localhost:3000
 | `APP_URL` | Optional | Public origin used in password reset links (e.g., `https://your-app.onrender.com`) |
 | `DB_SSL` | Optional | Set to `off` for local MySQL instances without TLS |
 | `MAIL_URL` | Optional | Deployed Google Apps Script relay URL for verification/reset emails |
-| `MAIL_SECRET` | Optional | Shared secret matching `MAIL_SECRET` in `email/mail-relay.gs` |
+| `MAIL_SECRET` | Optional | Shared secret matching `MAIL_SECRET` in `backend/email/mail-relay.gs` |
 | `MAIL_LOG` | Optional | Set to `1` in local dev to print 6-digit verification codes to the server console |
 | `PORT` | Optional | HTTP port (defaults to `3000`) |
 
