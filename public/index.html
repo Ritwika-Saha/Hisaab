@@ -1,644 +1,15 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light" data-preset="aurora" data-density="compact" data-font="sans" data-radius="medium">
+<html lang="en" data-theme="light" data-preset="aurora" data-density="comfortable" data-font="sans" data-radius="medium">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>RiSplit – Split smart, spend with vibe, family &amp; AI</title>
-<meta name="description" content="Full-width shared expense splitter with multi-color themes, Gen-Z codes & suggestions, built-in AI helper, and parental controls.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23635BFF'/%3E%3Cstop offset='1' stop-color='%23EC4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='6' y='6' width='52' height='52' rx='14' fill='url(%23g)'/%3E%3Cpath d='M20 24h24M20 33h15M20 42h19' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>RiSplit — Shared expenses, family controls &amp; Minto AI</title>
+<meta name="description" content="Sophisticated shared expense splitter with smart minimum-payment settlements, family parental controls, and Minto — your conversational AI money assistant.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234F46E5'/%3E%3Cstop offset='1' stop-color='%230EA5E9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='6' y='6' width='52' height='52' rx='14' fill='url(%23g)'/%3E%3Cpath d='M20 24h24M20 33h15M20 42h19' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-/* =========================================================
-   RiSplit v3 — Full-Width, Multi-Color, AI + Family Studio
-   ========================================================= */
-:root {
-  --accent: #635BFF;
-  --accent2: #EC4899;
-  --accent3: #06B6D4;
-  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
-  --accent2-soft: color-mix(in srgb, var(--accent2) 12%, transparent);
-  --accent3-soft: color-mix(in srgb, var(--accent3) 13%, transparent);
-  --accent-border: color-mix(in srgb, var(--accent) 30%, transparent);
-  --grad: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
-  --grad-soft: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, transparent), color-mix(in srgb, var(--accent2) 12%, transparent));
-  --gold: #F5B400;
-  --gold-ink: #1B1E2E;
-
-  --bg: #F3F2FA;
-  --mesh:
-    radial-gradient(at 8% 12%, color-mix(in srgb, var(--accent) 13%, transparent) 0, transparent 42%),
-    radial-gradient(at 92% 10%, color-mix(in srgb, var(--accent2) 11%, transparent) 0, transparent 40%),
-    radial-gradient(at 78% 92%, color-mix(in srgb, var(--accent3) 10%, transparent) 0, transparent 42%);
-  --surface: #FFFFFF;
-  --surface-2: #F8F7FC;
-  --surface-3: #ECEBF5;
-  --ink: #111629;
-  --muted: #5A627A;
-  --line: #E1E0EE;
-  --rule-blue: #CBD9EC;
-
-  --pos: #059669; --pos-bg: #E5F8F1; --pos-border: #A7E5CE;
-  --neg: #E11D48; --neg-bg: #FDECEF; --neg-border: #F7BAC8;
-  --warn: #C27803; --warn-bg: #FFF5D8; --warn-border: #F5DC8E;
-  --info: #0284C7; --info-bg: #E6F4FD; --info-border: #B3DCF8;
-  --violet: #7C3AED; --violet-bg: #F2ECFE; --violet-border: #D5C1FB;
-
-  --r-sm: 9px; --r-md: 12px; --r-lg: 15px; --r-xl: 18px;
-  --gap: 10px; --pad: 12px 14px;
-  --sidebar-w: 224px;
-  --rail-w: 292px;
-  --topbar-h: 52px;
-  --bnav-h: 62px;
-
-  --font-body: "Plus Jakarta Sans", "Anek Latin", system-ui, sans-serif;
-  --font-display: "Plus Jakarta Sans", "Anek Latin", system-ui, sans-serif;
-  --hero-frame: none;
-  --shadow-xs: 0 1px 2px rgba(15, 20, 42, 0.05);
-  --shadow-sm: 0 4px 14px rgba(15, 20, 42, 0.07);
-  --shadow-lg: 0 24px 60px rgba(8, 12, 24, 0.3);
-}
-
-:root[data-density="comfortable"] { --gap: 15px; --pad: 16px 18px; --topbar-h: 58px; }
-:root[data-radius="sharp"] { --r-sm: 4px; --r-md: 6px; --r-lg: 8px; --r-xl: 10px; }
-:root[data-radius="round"] { --r-sm: 13px; --r-md: 17px; --r-lg: 22px; --r-xl: 26px; }
-:root[data-font="editorial"] { --font-body: "Anek Latin", system-ui, sans-serif; --font-display: "Fraunces", Georgia, serif; }
-:root[data-font="rounded"] { --font-body: "Nunito", "Anek Latin", system-ui, sans-serif; --font-display: "Nunito", system-ui, sans-serif; }
-
-/* Multi-color Theme Presets */
-:root[data-preset="aurora"]  { --bg: #F3F2FA; --surface-2: #F8F7FC; --surface-3: #ECEBF5; --line: #E0DFEE; }
-:root[data-preset="candy"]   { --bg: #FBF4FA; --surface-2: #FCF8FD; --surface-3: #F1E7F4; --line: #E8D9EC; --ink: #231932; }
-:root[data-preset="cyber"]   { --bg: #ECF7F8; --surface-2: #F4FBFB; --surface-3: #E0F1F2; --line: #C7E3E5; --ink: #0E1F24; }
-:root[data-preset="sunset"]  { --bg: #FCF3EE; --surface-2: #FFFAF7; --surface-3: #F6E4DA; --line: #ECD0C1; --ink: #2B1A15; }
-:root[data-preset="ocean"]   { --bg: #EFF7FB; --surface-2: #F6FBFE; --surface-3: #E0EFF7; --line: #C8E0EE; --ink: #0F2331; }
-:root[data-preset="ledger"]  { --bg: #F4EFE6; --surface-2: #FAF7F1; --surface-3: #ECE5D8; --line: #DED6C7; --ink: #192038; --hero-frame: inset 0 0 0 4px var(--accent), inset 0 0 0 5.5px rgba(245,180,0,0.8); }
-:root[data-preset="minimal"] { --bg: #F3F5F8; --surface-2: #F8FAFC; --surface-3: #EBEEF3; --line: #E0E5EC; --ink: #0F172A; --mesh: none; }
-
-/* Dark Mode Variants */
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #0B0E17;
-  --surface: #131826;
-  --surface-2: #1A2134;
-  --surface-3: #222B43;
-  --ink: #F1F3FA;
-  --muted: #9AA5BE;
-  --line: #273049;
-  --rule-blue: #23334D;
-  --mesh:
-    radial-gradient(at 8% 10%, color-mix(in srgb, var(--accent) 22%, transparent) 0, transparent 40%),
-    radial-gradient(at 92% 14%, color-mix(in srgb, var(--accent2) 18%, transparent) 0, transparent 40%),
-    radial-gradient(at 70% 92%, color-mix(in srgb, var(--accent3) 14%, transparent) 0, transparent 42%);
-  --pos: #34D399; --pos-bg: rgba(52,211,153,0.14); --pos-border: rgba(52,211,153,0.3);
-  --neg: #FB7185; --neg-bg: rgba(251,113,133,0.14); --neg-border: rgba(251,113,133,0.3);
-  --warn: #FBBF24; --warn-bg: rgba(251,191,36,0.14); --warn-border: rgba(251,191,36,0.3);
-  --info: #38BDF8; --info-bg: rgba(56,189,248,0.14); --info-border: rgba(56,189,248,0.3);
-  --violet: #A78BFA; --violet-bg: rgba(167,139,250,0.15); --violet-border: rgba(167,139,250,0.32);
-  --accent-soft: color-mix(in srgb, var(--accent) 24%, transparent);
-  --accent-border: color-mix(in srgb, var(--accent) 48%, transparent);
-  --shadow-xs: 0 1px 2px rgba(0,0,0,0.3); --shadow-sm: 0 6px 16px rgba(0,0,0,0.34);
-}
-:root[data-theme="dark"][data-preset="minimal"] { --mesh: none; }
-:root[data-theme="dark"][data-preset="cyber"]   { --bg: #070B10; --surface: #0E151E; --surface-2: #141E2B; --surface-3: #1B2838; --line: #213447; }
-
-*, *::before, *::after { box-sizing: border-box; }
-[hidden] { display: none !important; }
-html, body { margin: 0; min-height: 100dvh; }
-body {
-  background-color: var(--bg);
-  background-image: var(--mesh);
-  background-attachment: fixed;
-  color: var(--ink);
-  font-family: var(--font-body);
-  font-size: 13.8px; line-height: 1.42;
-  font-variant-numeric: tabular-nums;
-  -webkit-font-smoothing: antialiased;
-}
-:root[data-density="comfortable"] body { font-size: 14.8px; }
-h1, h2, h3 { margin: 0; letter-spacing: -0.02em; }
-h1 { font-family: var(--font-display); }
-h2 { font-size: 0.94rem; font-weight: 700; }
-p { margin: 0; }
-svg.ico { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-svg.ico-sm { width: 14px; height: 14px; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-/* =========================================================
-   Full-Width 3-Column App Shell (No Empty Sides!)
-   ========================================================= */
-.app-shell { display: flex; min-height: 100dvh; width: 100%; }
-
-/* Left Sidebar */
-.sidebar {
-  display: none;
-  flex-direction: column;
-  width: var(--sidebar-w);
-  flex: none;
-  position: sticky; top: 0; height: 100dvh;
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
-  backdrop-filter: blur(16px);
-  border-right: 1px solid var(--line);
-  padding: 12px 10px;
-  gap: 10px;
-  overflow-y: auto;
-  z-index: 35;
-}
-@media (min-width: 900px) { .sidebar.active { display: flex; } }
-
-.brand { display: flex; align-items: center; gap: 9px; background: none; border: 0; padding: 4px 6px; color: var(--ink); cursor: pointer; text-align: left; }
-.brand-mark {
-  width: 30px; height: 30px; border-radius: var(--r-sm);
-  background: var(--grad); color: #fff; display: grid; place-items: center;
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 32%, transparent);
-  flex: none;
-}
-.brand-word { font-family: var(--font-display); font-size: 1.18rem; font-weight: 800; line-height: 1; }
-.brand-sub { font-size: 0.67rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
-
-.side-sec-lbl { font-size: 0.67rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); padding: 4px 8px 2px; display: flex; justify-content: space-between; align-items: center; }
-.side-nav { display: grid; gap: 2px; }
-.side-btn {
-  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 7px 10px; border-radius: var(--r-sm); border: 0;
-  background: transparent; color: var(--muted); font-size: 0.84rem; font-weight: 600; cursor: pointer; text-align: left;
-  transition: background 0.13s, color 0.13s;
-}
-.side-btn > span { display: inline-flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.side-btn:hover { background: var(--surface-3); color: var(--ink); }
-.side-btn.on { background: var(--grad); color: #fff; box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 26%, transparent); }
-.side-btn.on .badge { background: rgba(255,255,255,0.22); color: #fff; }
-.side-btn.sub { padding: 5px 10px; font-size: 0.81rem; }
-.side-btn.sub.on { background: var(--accent-soft); color: var(--accent); box-shadow: none; }
-:root[data-theme="dark"] .side-btn.sub.on { color: color-mix(in srgb, var(--accent), #fff 48%); }
-
-.mode-switch {
-  background: var(--grad-soft); border: 1px solid var(--accent-border);
-  border-radius: var(--r-md); padding: 7px 9px;
-  display: flex; align-items: center; justify-content: space-between; gap: 6px;
-}
-.mode-switch small { display: block; font-size: 0.67rem; font-weight: 700; text-transform: uppercase; color: var(--muted); }
-.mode-switch strong { font-size: 0.79rem; }
-
-.side-profile {
-  margin-top: auto; padding: 8px; border-radius: var(--r-md);
-  background: var(--surface-2); border: 1px solid var(--line);
-  display: flex; align-items: center; gap: 8px; cursor: pointer;
-}
-.side-profile:hover { border-color: var(--accent-border); }
-.side-profile strong { display: block; font-size: 0.82rem; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.side-profile small { display: block; font-size: 0.7rem; color: var(--muted); }
-
-/* Center Column */
-.shell-center { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-
-/* Slim Top Bar */
-.topbar {
-  position: sticky; top: 0; z-index: 30;
-  height: var(--topbar-h);
-  background: color-mix(in srgb, var(--surface) 84%, transparent);
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--line);
-  padding: 0 14px;
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-}
-.topbar-brand-mob { display: flex; align-items: center; gap: 8px; }
-@media (min-width: 900px) { .app-active .topbar-brand-mob { display: none; } }
-.topbar-search { display: none; flex: 1; max-width: 400px; position: relative; }
-@media (min-width: 680px) { .app-active .topbar-search { display: block; } }
-.topbar-search input { padding: 6px 32px 6px 30px; font-size: 0.82rem; border-radius: 999px; background: var(--surface-2); }
-.topbar-search .s-ico { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
-.topbar-search .s-kbd { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); }
-.top-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
-
-.main-content {
-  width: 100%;
-  flex: 1;
-  padding: 12px 14px calc(var(--bnav-h) + 22px + env(safe-area-inset-bottom, 0px));
-}
-@media (min-width: 900px) { .main-content { padding: 12px 16px 24px; } }
-.auth-content { width: 100%; max-width: 1440px; margin: 0 auto; padding: 18px 18px 28px; }
-
-/* Sticky Right Rail (Zero Empty Right Side!) */
-.right-rail {
-  display: none;
-  width: var(--rail-w);
-  flex: none;
-  position: sticky; top: 0; height: 100dvh;
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  backdrop-filter: blur(16px);
-  border-left: 1px solid var(--line);
-  padding: 10px;
-  flex-direction: column;
-  gap: 10px;
-  overflow-y: auto;
-  z-index: 30;
-}
-@media (min-width: 1260px) { .right-rail.active { display: flex; } }
-
-/* Mobile Bottom Nav */
-.bnav {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
-  height: calc(var(--bnav-h) + env(safe-area-inset-bottom, 0px));
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-  background: color-mix(in srgb, var(--surface) 95%, transparent);
-  backdrop-filter: blur(16px); border-top: 1px solid var(--line);
-  display: grid; grid-template-columns: repeat(6, 1fr);
-}
-@media (min-width: 900px) { .bnav { display: none; } }
-.bnav button { border: 0; background: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 0.65rem; font-weight: 700; padding: 3px 1px; position: relative; }
-.bnav button.on { color: var(--accent); }
-:root[data-theme="dark"] .bnav button.on { color: color-mix(in srgb, var(--accent), #fff 42%); }
-.bnav button.on::before { content: ""; position: absolute; top: 0; width: 22px; height: 2.5px; border-radius: 0 0 4px 4px; background: var(--grad); }
-
-/* =========================================================
-   Buttons, Inputs, Cards, Badges
-   ========================================================= */
-button, .btn {
-  font: inherit; font-weight: 600; font-size: 0.83rem;
-  border: 0; border-radius: var(--r-sm); padding: 7px 12px;
-  cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-  text-decoration: none; white-space: nowrap; transition: transform 0.1s, filter 0.14s, background 0.14s, border-color 0.14s;
-}
-button:active:not(:disabled) { transform: scale(0.97); }
-button:disabled { opacity: 0.55; cursor: wait; }
-.btn-primary { background: var(--grad); color: #fff; box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 26%, transparent); }
-.btn-primary:hover:not(:disabled) { filter: brightness(1.06); }
-.btn-ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
-.btn-ghost:hover:not(:disabled) { background: var(--surface-3); }
-.btn-soft { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); }
-:root[data-theme="dark"] .btn-soft { color: color-mix(in srgb, var(--accent), #fff 48%); }
-.btn-danger { background: var(--neg-bg); color: var(--neg); border: 1px solid var(--neg-border); }
-.btn-danger:hover:not(:disabled) { background: var(--neg); color: #fff; }
-.btn-gold { background: var(--gold); color: var(--gold-ink); }
-.btn-sm { padding: 5px 10px; font-size: 0.79rem; }
-.btn-xs { padding: 3px 7px; font-size: 0.73rem; }
-.link { background: none; border: 0; color: var(--accent); padding: 0; font-size: 0.8rem; font-weight: 700; }
-:root[data-theme="dark"] .link { color: color-mix(in srgb, var(--accent), #fff 45%); }
-.link:hover { text-decoration: underline; }
-.icon-btn { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); display: inline-grid; place-items: center; padding: 0; cursor: pointer; }
-.icon-btn:hover { background: var(--surface-3); }
-.icon-btn.grad { background: var(--grad); color: #fff; border: 0; }
-
-label { display: block; font-size: 0.77rem; font-weight: 600; color: var(--muted); margin-bottom: 3px; }
-input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="search"], select, textarea {
-  width: 100%; font: inherit; font-size: 0.86rem; padding: 7px 10px;
-  border: 1px solid var(--line); border-radius: var(--r-sm);
-  background: var(--surface); color: var(--ink);
-}
-:root[data-theme="dark"] input, :root[data-theme="dark"] select, :root[data-theme="dark"] textarea { background: var(--surface-2); }
-input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-input[type="color"] { width: 30px; height: 28px; padding: 2px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); cursor: pointer; }
-.field { margin-bottom: 9px; }
-.field-row { display: grid; gap: 8px; margin-bottom: 9px; }
-@media (min-width: 480px) { .field-row.two { grid-template-columns: 1fr 1fr; } .field-row.three { grid-template-columns: 1fr 1fr 1fr; } }
-.inline-form { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: end; }
-.pw-wrap { position: relative; }
-.pw-wrap input { padding-right: 34px; }
-.pw-eye { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; padding: 0; background: none; color: var(--muted); border: 0; }
-.err { color: var(--neg); font-size: 0.8rem; font-weight: 600; min-height: 1.1em; margin-top: 5px; }
-.err.ok { color: var(--pos); }
-
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--pad); box-shadow: var(--shadow-xs); }
-.card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
-.card-sub { font-size: 0.77rem; color: var(--muted); }
-.pos { color: var(--pos); font-weight: 600; } .neg { color: var(--neg); font-weight: 600; } .muted { color: var(--muted); }
-
-.badge { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px; font-size: 0.71rem; font-weight: 700; background: var(--surface-3); color: var(--muted); white-space: nowrap; }
-.badge.pos { background: var(--pos-bg); color: var(--pos); }
-.badge.neg { background: var(--neg-bg); color: var(--neg); }
-.badge.warn { background: var(--warn-bg); color: var(--warn); }
-.badge.info { background: var(--info-bg); color: var(--info); }
-.badge.violet { background: var(--violet-bg); color: var(--violet); }
-.badge.accent { background: var(--accent-soft); color: var(--accent); }
-:root[data-theme="dark"] .badge.accent { color: color-mix(in srgb, var(--accent), #fff 48%); }
-
-.av { width: 28px; height: 28px; border-radius: 50%; display: inline-grid; place-items: center; font-weight: 700; font-size: 0.77rem; color: #fff; flex: none; }
-.av-sm { width: 22px; height: 22px; font-size: 0.68rem; }
-.av-lg { width: 38px; height: 38px; font-size: 1rem; }
-.cat-ico { width: 30px; height: 30px; border-radius: var(--r-sm); display: inline-grid; place-items: center; flex: none; }
-.kbd { font-size: 0.66rem; padding: 1px 4px; border-radius: 4px; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); font-family: ui-monospace, monospace; }
-
-.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 2px; background: var(--surface-3); border-radius: var(--r-sm); }
-.seg button { padding: 5px 6px; font-size: 0.78rem; font-weight: 600; border-radius: calc(var(--r-sm) - 2px); background: transparent; color: var(--muted); border: 0; }
-.seg button.on { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-xs); }
-.pills { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; }
-.pills::-webkit-scrollbar { display: none; }
-.pill { flex: none; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 0.78rem; font-weight: 600; cursor: pointer; }
-.pill.on { background: var(--grad); border-color: transparent; color: #fff; }
-
-/* =========================================================
-   Multi-Color Auth / Landing (Full-Width)
-   ========================================================= */
-.auth-shell { display: grid; gap: 18px; align-items: stretch; }
-@media (min-width: 920px) { .auth-shell { grid-template-columns: 380px 1fr; } }
-.auth-card { padding: 20px; border-radius: var(--r-xl); box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: center; }
-.auth-card h2 { font-family: var(--font-display); font-size: 1.45rem; }
-.code-input { text-align: center; font-size: 1.35rem !important; letter-spacing: 0.35em; font-weight: 700; }
-.auth-banner { background: var(--accent-soft); border: 1px solid var(--accent-border); border-radius: var(--r-sm); padding: 7px 9px; font-size: 0.8rem; margin-bottom: 8px; }
-.landing-side { display: grid; gap: 12px; align-content: center; }
-.landing-hero {
-  border-radius: var(--r-xl); padding: 22px; color: #fff; background: var(--grad);
-  box-shadow: 0 12px 32px color-mix(in srgb, var(--accent) 26%, transparent);
-}
-.landing-hero h1 { font-size: clamp(1.7rem, 3.2vw, 2.55rem); line-height: 1.08; margin-bottom: 6px; }
-.landing-grid { display: grid; gap: 12px; }
-@media (min-width: 660px) { .landing-grid { grid-template-columns: repeat(3, 1fr); } }
-.feat-tile { border-radius: var(--r-lg); padding: 14px; border: 1px solid var(--line); background: var(--surface); }
-.feat-tile.t1 { background: var(--violet-bg); border-color: var(--violet-border); }
-.feat-tile.t2 { background: var(--info-bg); border-color: var(--info-border); }
-.feat-tile.t3 { background: var(--pos-bg); border-color: var(--pos-border); }
-.feat-tile strong { display: block; font-size: 0.9rem; margin: 4px 0 2px; }
-.feat-tile p { font-size: 0.79rem; color: var(--muted); }
-
-/* =========================================================
-   Dashboard Dense Multi-Color Bento
-   ========================================================= */
-.page-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: var(--gap); }
-.page-head h1 { font-size: 1.38rem; line-height: 1.15; }
-.page-head p { font-size: 0.81rem; color: var(--muted); }
-.page-acts { display: flex; gap: 6px; flex-wrap: wrap; }
-
-.quick-log {
-  background: var(--surface); border: 1px solid var(--line);
-  border-radius: var(--r-md); padding: 7px 9px; margin-bottom: var(--gap);
-  display: grid; gap: 6px; grid-template-columns: 1fr;
-  box-shadow: var(--shadow-xs);
-}
-@media (min-width: 780px) { .quick-log { grid-template-columns: 1.8fr 96px 112px 128px 118px auto auto; align-items: center; } }
-.quick-log input, .quick-log select { padding: 6px 8px; font-size: 0.82rem; }
-
-.strip-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: var(--gap); }
-
-/* Multi-color Top Bento */
-.top-bento { display: grid; gap: var(--gap); margin-bottom: var(--gap); grid-template-columns: 1fr; }
-@media (min-width: 560px) { .top-bento { grid-template-columns: 1fr 1fr; } }
-@media (min-width: 1080px) { .top-bento { grid-template-columns: 1.45fr 1fr 1fr 1.1fr; } }
-
-.hero-card {
-  border-radius: var(--r-lg); padding: 14px 16px; color: #fff;
-  background: var(--grad);
-  box-shadow: var(--hero-frame), 0 8px 22px color-mix(in srgb, var(--accent) 26%, transparent);
-  display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
-}
-.hero-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: rgba(255,255,255,0.88); font-weight: 600; }
-.hero-delta { background: rgba(255,255,255,0.2); padding: 2px 7px; border-radius: 999px; font-size: 0.71rem; }
-.hero-amt { font-family: var(--font-display); font-size: clamp(1.75rem, 2.8vw, 2.2rem); font-weight: 800; line-height: 1.05; }
-.hero-sub { display: flex; gap: 12px; font-size: 0.76rem; color: rgba(255,255,255,0.88); flex-wrap: wrap; }
-
-.stat-tile { border-radius: var(--r-lg); padding: 12px 14px; border: 1px solid var(--line); background: var(--surface); display: flex; flex-direction: column; justify-content: space-between; gap: 5px; cursor: pointer; }
-.stat-tile.is-pos { background: var(--pos-bg); border-color: var(--pos-border); }
-.stat-tile.is-neg { background: var(--neg-bg); border-color: var(--neg-border); }
-.stat-tile.is-warn { background: var(--warn-bg); border-color: var(--warn-border); }
-.stat-tile-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem; font-weight: 700; color: var(--muted); }
-.stat-tile-val { font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; line-height: 1.1; }
-.stat-tile.is-pos .stat-tile-val { color: var(--pos); }
-.stat-tile.is-neg .stat-tile-val { color: var(--neg); }
-.stat-tile.is-warn .stat-tile-val { color: var(--warn); }
-.meter { height: 7px; border-radius: 999px; background: rgba(0,0,0,0.08); overflow: hidden; }
-:root[data-theme="dark"] .meter { background: rgba(255,255,255,0.12); }
-.meter i { display: block; height: 100%; border-radius: 999px; background: var(--pos); }
-.meter i.warn { background: var(--gold); }
-.meter i.over { background: var(--neg); }
-
-/* Multi-tinted KPI Strip */
-.kpi-strip { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--gap); margin-bottom: var(--gap); }
-@media (min-width: 680px) { .kpi-strip { grid-template-columns: repeat(3, 1fr); } }
-@media (min-width: 1120px) { .kpi-strip { grid-template-columns: repeat(6, 1fr); } }
-.kpi { border-radius: var(--r-md); padding: 9px 11px; border: 1px solid var(--line); background: var(--surface); }
-.kpi.c1 { background: var(--accent-soft); border-color: var(--accent-border); }
-.kpi.c2 { background: var(--info-bg); border-color: var(--info-border); }
-.kpi.c3 { background: var(--violet-bg); border-color: var(--violet-border); }
-.kpi.c4 { background: var(--pos-bg); border-color: var(--pos-border); }
-.kpi.c5 { background: var(--warn-bg); border-color: var(--warn-border); }
-.kpi.c6 { background: var(--accent2-soft); border-color: color-mix(in srgb, var(--accent2) 30%, transparent); }
-.kpi span { display: block; font-size: 0.71rem; font-weight: 700; color: var(--muted); }
-.kpi b { display: block; font-size: 1.04rem; font-weight: 800; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-/* Suggestions / Gen-Z Banner */
-.vibe-strip {
-  border-radius: var(--r-md); padding: 9px 12px; margin-bottom: var(--gap);
-  background: linear-gradient(90deg, var(--accent-soft), var(--accent2-soft), var(--accent3-soft));
-  border: 1px solid var(--accent-border);
-  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-}
-.vibe-strip p { font-size: 0.84rem; font-weight: 600; flex: 1; min-width: 200px; }
-
-/* Main Analytics */
-.dash-main { display: grid; gap: var(--gap); margin-bottom: var(--gap); }
-@media (min-width: 980px) { .dash-main { grid-template-columns: 1.25fr 1fr; } }
-.dash-col { display: grid; gap: var(--gap); align-content: start; }
-
-.bar-chart { display: flex; align-items: flex-end; gap: 3px; height: 145px; padding-top: 10px; border-bottom: 1px solid var(--line); background: repeating-linear-gradient(to top, var(--line) 0 1px, transparent 1px 36px); }
-.bar-col { flex: 1; height: 100%; display: flex; align-items: flex-end; position: relative; min-width: 3px; }
-.bar-col i { display: block; width: 100%; min-height: 2px; border-radius: 4px 4px 0 0; background: var(--grad); opacity: 0.9; }
-.bar-col:hover i { opacity: 1; filter: brightness(1.1); }
-.bar-tip { position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 2px 6px; border-radius: 5px; font-size: 0.69rem; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; z-index: 5; }
-:root[data-theme="dark"] .bar-tip { background: #fff; color: #111; }
-.bar-col:hover .bar-tip { opacity: 1; }
-.chart-axis { display: flex; justify-content: space-between; font-size: 0.71rem; color: var(--muted); margin-top: 4px; }
-
-.month-cols { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; align-items: end; height: 132px; padding-top: 14px; }
-.m-col { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; }
-.m-val { font-size: 0.68rem; font-weight: 600; color: var(--muted); }
-.m-bar-wrap { width: 100%; flex: 1; display: flex; align-items: flex-end; justify-content: center; border-bottom: 1px solid var(--line); }
-.m-bar { width: min(34px, 84%); min-height: 3px; border-radius: 6px 6px 0 0; background: var(--accent-soft); border: 1px solid var(--accent-border); border-bottom: 0; }
-.m-col.now .m-bar { background: var(--grad); border: 0; }
-.m-lbl { font-size: 0.71rem; font-weight: 600; color: var(--muted); }
-
-.donut-wrap { display: grid; gap: 12px; align-items: center; }
-@media (min-width: 440px) { .donut-wrap { grid-template-columns: 132px 1fr; } }
-.donut { width: 132px; height: 132px; border-radius: 50%; margin: 0 auto; display: grid; place-items: center; }
-.donut-hole { width: 86px; height: 86px; border-radius: 50%; background: var(--surface); display: grid; place-content: center; text-align: center; }
-.donut-hole b { font-size: 0.92rem; line-height: 1.1; }
-.donut-hole small { font-size: 0.66rem; color: var(--muted); }
-.legend { display: grid; gap: 5px; }
-.leg-row { display: grid; grid-template-columns: 9px 1fr auto; align-items: center; gap: 7px; font-size: 0.8rem; }
-.leg-dot { width: 9px; height: 9px; border-radius: 3px; }
-.leg-val small { color: var(--muted); margin-left: 3px; font-size: 0.71rem; }
-
-.rank-list { display: grid; gap: 8px; }
-.rank-top { display: flex; justify-content: space-between; font-size: 0.81rem; margin-bottom: 3px; }
-.track { height: 7px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
-.track i { display: block; height: 100%; border-radius: 999px; }
-
-.util-grid { display: grid; gap: var(--gap); margin-bottom: var(--gap); }
-@media (min-width: 680px) { .util-grid { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 1120px) { .util-grid { grid-template-columns: repeat(3, 1fr); } }
-
-.preset-grid { display: flex; flex-wrap: wrap; gap: 5px; }
-.preset-chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font-size: 0.77rem; font-weight: 600; cursor: pointer; }
-.preset-chip:hover { border-color: var(--accent); background: var(--accent-soft); }
-.rem-item { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 8px; border-radius: var(--r-sm); background: var(--surface-2); border: 1px solid var(--line); font-size: 0.8rem; margin-bottom: 5px; }
-.rem-item small { display: block; color: var(--muted); font-size: 0.71rem; }
-
-/* =========================================================
-   Right Rail AI Copilot & Vibe Widget
-   ========================================================= */
-.rail-card { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px; }
-.rail-vibe { background: var(--grad-soft); border: 1px solid var(--accent-border); border-radius: var(--r-md); padding: 10px; }
-.rail-vibe p { font-size: 0.81rem; font-weight: 600; margin: 5px 0 7px; line-height: 1.38; }
-
-.ai-panel { display: flex; flex-direction: column; gap: 7px; flex: 1; min-height: 280px; }
-.ai-log {
-  flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;
-  max-height: 360px; padding: 4px 2px;
-}
-.ai-log.full { max-height: calc(100dvh - 280px); min-height: 300px; padding: 10px; }
-.msg { padding: 7px 10px; border-radius: 11px; font-size: 0.8rem; line-height: 1.4; max-width: 92%; white-space: pre-wrap; }
-.msg.bot { background: var(--surface); border: 1px solid var(--line); align-self: flex-start; border-bottom-left-radius: 3px; }
-.msg.me { background: var(--grad); color: #fff; align-self: flex-end; border-bottom-right-radius: 3px; }
-.ai-chips { display: flex; flex-wrap: wrap; gap: 4px; }
-.ai-chip { padding: 3px 8px; border-radius: 999px; font-size: 0.71rem; font-weight: 600; border: 1px solid var(--accent-border); background: var(--accent-soft); color: var(--accent); cursor: pointer; }
-:root[data-theme="dark"] .ai-chip { color: color-mix(in srgb, var(--accent), #fff 48%); }
-.ai-input-row { display: grid; grid-template-columns: 1fr auto; gap: 5px; }
-
-/* =========================================================
-   Trackers, Join Codes, Friends, Activity
-   ========================================================= */
-.tracker-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: var(--gap); }
-.tracker-pills { display: flex; gap: 6px; overflow-x: auto; flex: 1; scrollbar-width: none; }
-.t-pill { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 0.82rem; font-weight: 600; cursor: pointer; }
-.t-pill.on { background: var(--grad); border-color: transparent; color: #fff; }
-.t-pill .t-kind { font-size: 0.67rem; padding: 1px 5px; border-radius: 999px; background: var(--surface-3); color: var(--muted); }
-.t-pill.on .t-kind { background: rgba(255,255,255,0.22); color: #fff; }
-
-.stats-strip { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--gap); margin-bottom: var(--gap); }
-@media (min-width: 700px) { .stats-strip { grid-template-columns: repeat(4, 1fr); } }
-.stat-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px 12px; }
-.stat-box span { display: block; font-size: 0.72rem; font-weight: 700; color: var(--muted); }
-.stat-box strong { display: block; font-family: var(--font-display); font-size: 1.32rem; margin-top: 1px; }
-
-.tracker-grid { display: grid; gap: var(--gap); align-items: start; }
-@media (min-width: 820px) { .tracker-grid { grid-template-columns: 1.55fr 1fr; } }
-.col { display: grid; gap: var(--gap); align-content: start; }
-
-.settle-card { background: var(--grad); color: #fff; border-radius: var(--r-lg); padding: 14px 16px; box-shadow: var(--hero-frame), 0 8px 20px color-mix(in srgb, var(--accent) 24%, transparent); }
-.settle-card h2 { color: #fff; font-family: var(--font-display); font-size: 1.12rem; }
-.pay-item { display: grid; grid-template-columns: 1fr auto; gap: 5px 10px; align-items: center; padding: 9px 0; border-top: 1px solid rgba(255,255,255,0.22); }
-.pay-item:first-of-type { margin-top: 6px; }
-.pay-who { display: flex; align-items: center; gap: 6px; font-size: 0.89rem; font-weight: 600; }
-.pay-amt { font-family: var(--font-display); font-size: 1.25rem; font-weight: 800; }
-.pay-acts { grid-column: 1 / -1; display: flex; gap: 5px; flex-wrap: wrap; }
-.btn-outline-light { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.42); }
-.settle-foot { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.2); }
-
-.join-code-box {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 8px 10px; border-radius: var(--r-sm);
-  background: var(--grad-soft); border: 1px dashed var(--accent-border); margin-top: 8px;
-}
-.join-code { font-family: ui-monospace, SFMono-Regular, monospace; font-weight: 800; font-size: 0.96rem; letter-spacing: 0.08em; color: var(--accent); }
-:root[data-theme="dark"] .join-code { color: color-mix(in srgb, var(--accent), #fff 48%); }
-
-.feed-tools { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
-.feed-tools input[type="search"] { flex: 1; min-width: 140px; padding: 6px 9px; font-size: 0.82rem; }
-.feed-tools select { width: auto; min-width: 110px; padding: 6px 8px; font-size: 0.81rem; }
-.filter-pills { display: inline-flex; gap: 2px; padding: 2px; border-radius: var(--r-sm); background: var(--surface-3); }
-.filter-pills button { padding: 4px 8px; font-size: 0.74rem; font-weight: 600; border-radius: calc(var(--r-sm) - 2px); background: transparent; color: var(--muted); }
-.filter-pills button.on { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-xs); }
-
-.hist { list-style: none; margin: 0; padding: 0; }
-.hist-item { display: flex; align-items: center; justify-content: space-between; gap: 9px; padding: 7px 0; border-top: 1px solid var(--line); }
-.hist-item:first-child { border-top: 0; padding-top: 2px; }
-.hist-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
-.hist-title { font-weight: 600; font-size: 0.86rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hist-sub { color: var(--muted); font-size: 0.73rem; }
-.hist-right { text-align: right; flex: none; }
-.hist-amt { font-weight: 700; font-size: 0.88rem; }
-.hist-amt.settle { color: var(--pos); }
-.hist-acts { display: flex; justify-content: flex-end; gap: 6px; }
-.hist-act { background: none; border: 0; padding: 0; font-size: 0.72rem; font-weight: 600; color: var(--muted); cursor: pointer; }
-.hist-act:hover { color: var(--accent); text-decoration: underline; }
-.hist-act.del:hover { color: var(--neg); }
-.day-label { font-size: 0.69rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); padding: 8px 0 2px; }
-
-.bal-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px solid var(--line); }
-.bal-row:first-child { border-top: 0; }
-.bal-bar { height: 4px; border-radius: 999px; background: var(--surface-3); margin-top: 3px; overflow: hidden; }
-.bal-bar i { display: block; height: 100%; border-radius: 999px; }
-.bal-bar i.pos { background: var(--pos); } .bal-bar i.neg { background: var(--neg); }
-.chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 8px; padding: 0; list-style: none; }
-.chip { display: inline-flex; align-items: center; gap: 5px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px 2px 3px; font-size: 0.79rem; font-weight: 600; }
-
-.friends-grid { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
-.friend-card { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 13px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--surface); }
-
-/* =========================================================
-   Family / Parental Controls Hub
-   ========================================================= */
-.family-grid { display: grid; gap: var(--gap); }
-@media (min-width: 960px) { .family-grid { grid-template-columns: 1.35fr 1fr; } }
-.child-cards { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); margin-bottom: var(--gap); }
-.child-card { border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--surface); padding: 13px 14px; display: grid; gap: 9px; }
-.child-card.alert { border-color: var(--neg-border); background: var(--neg-bg); }
-.cat-toggles { display: flex; flex-wrap: wrap; gap: 4px; }
-.cat-tog { padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; border: 1px solid var(--line); background: var(--pos-bg); color: var(--pos); cursor: pointer; }
-.cat-tog.blocked { background: var(--neg-bg); color: var(--neg); border-color: var(--neg-border); text-decoration: line-through; }
-.approval-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: var(--r-sm); background: var(--warn-bg); border: 1px solid var(--warn-border); margin-bottom: 6px; font-size: 0.81rem; }
-
-/* Settings */
-.settings-grid { display: grid; gap: var(--gap); align-items: start; }
-@media (min-width: 900px) { .settings-grid { grid-template-columns: 1.2fr 1fr; } }
-.preset-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 6px; }
-.p-card { border: 1.5px solid var(--line); border-radius: var(--r-md); padding: 7px; background: var(--surface-2); cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 4px; }
-.p-card.on { border-color: var(--accent); background: var(--accent-soft); }
-.p-swatch { height: 22px; border-radius: 5px; display: flex; overflow: hidden; }
-.p-swatch i { flex: 1; display: block; }
-.p-card strong { font-size: 0.74rem; color: var(--ink); }
-.swatches { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
-.swatch-dot-btn { width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent; padding: 0; color: #fff; display: inline-grid; place-items: center; cursor: pointer; }
-.swatch-dot-btn.on { border-color: var(--ink); transform: scale(1.08); }
-.swatch-dot-btn:not(.on) svg { opacity: 0; }
-.emoji-picks { display: flex; flex-wrap: wrap; gap: 4px; }
-.emoji-btn { width: 30px; height: 30px; padding: 0; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--surface-2); font-size: 0.96rem; }
-.emoji-btn.on { border-color: var(--accent); background: var(--accent-soft); }
-.toggle-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 5px; }
-.toggle-item { display: flex; align-items: center; gap: 6px; padding: 6px 8px; margin: 0; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface-2); color: var(--ink); font-size: 0.79rem; font-weight: 600; cursor: pointer; }
-.toggle-item input { accent-color: var(--accent); margin: 0; }
-
-/* Drawer & Modals */
-.drawer-bg { position: fixed; inset: 0; z-index: 75; background: rgba(8,12,22,0.42); backdrop-filter: blur(2px); }
-.drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 76; width: min(335px, 92vw); background: var(--surface); border-left: 1px solid var(--line); padding: 14px; overflow-y: auto; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; gap: 12px; }
-.modal-bg { position: fixed; inset: 0; z-index: 85; background: rgba(8,12,22,0.52); backdrop-filter: blur(3px); display: grid; place-items: center; padding: 14px; }
-.modal { width: 100%; max-width: 470px; max-height: calc(100dvh - 28px); overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-xl); padding: 16px 18px; box-shadow: var(--shadow-lg); }
-.modal-sm { max-width: 375px; }
-.modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-.modal-head h2 { font-family: var(--font-display); font-size: 1.15rem; }
-.modal-acts { display: flex; justify-content: flex-end; gap: 6px; margin-top: 11px; }
-.radio-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 9px; }
-.radio-card { border: 1.5px solid var(--line); border-radius: var(--r-md); padding: 9px; cursor: pointer; background: var(--surface-2); margin: 0; }
-.radio-card input { position: absolute; opacity: 0; }
-.radio-card:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
-.checks { display: flex; flex-wrap: wrap; gap: 5px; }
-.checks label { display: inline-flex; align-items: center; gap: 5px; margin: 0; padding: 4px 9px; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; font-size: 0.8rem; color: var(--ink); background: var(--surface-2); }
-.checks label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
-.vals { display: grid; gap: 5px; margin-top: 7px; }
-.vals label { display: grid; grid-template-columns: 1fr 110px; align-items: center; gap: 8px; margin: 0; color: var(--ink); font-size: 0.83rem; }
-.split-hint { margin-top: 6px; font-size: 0.77rem; font-weight: 600; padding: 5px 8px; border-radius: var(--r-sm); background: var(--surface-2); color: var(--muted); }
-.split-hint.ok { background: var(--pos-bg); color: var(--pos); } .split-hint.bad { background: var(--neg-bg); color: var(--neg); }
-.empty-state { text-align: center; padding: 18px 10px; color: var(--muted); }
-.empty-state strong { display: block; color: var(--ink); font-size: 0.92rem; margin-bottom: 2px; }
-
-#fab-ai {
-  position: fixed; right: 14px; bottom: calc(var(--bnav-h) + 12px + env(safe-area-inset-bottom, 0px)); z-index: 42;
-  width: 46px; height: 46px; border-radius: 50%; background: var(--grad); color: #fff;
-  box-shadow: 0 8px 22px color-mix(in srgb, var(--accent2) 38%, transparent); padding: 0;
-}
-@media (min-width: 1260px) { #fab-ai { display: none; } }
-@media (min-width: 900px) { #fab-ai { bottom: 18px; right: 18px; } }
-
-#toast {
-  position: fixed; left: 50%; bottom: calc(var(--bnav-h) + 14px + env(safe-area-inset-bottom, 0px));
-  transform: translateX(-50%) translateY(14px); z-index: 95;
-  background: var(--ink); color: #fff; padding: 7px 14px; border-radius: 999px;
-  font-size: 0.8rem; font-weight: 600; box-shadow: var(--shadow-sm);
-  opacity: 0; pointer-events: none; transition: opacity 0.16s, transform 0.18s;
-}
-:root[data-theme="dark"] #toast { background: #fff; color: #111; }
-#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-@media (min-width: 900px) { #toast { bottom: 18px; } }
-</style>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
@@ -647,7 +18,7 @@ input[type="color"] { width: 30px; height: 28px; padding: 2px; border: 1px solid
   <aside class="sidebar" id="sidebar" aria-label="Workspace navigation">
     <button type="button" class="brand" id="brand-home">
       <span class="brand-mark"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8 9h8M8 13h5M8 17h7"/></svg></span>
-      <span><span class="brand-word">RiSplit</span><br><span class="brand-sub">Split · AI · Family</span></span>
+      <span class="brand-text"><span class="brand-word">RiSplit</span><span class="brand-sub">Split · Family · Minto</span></span>
     </button>
 
     <div class="side-nav">
@@ -655,48 +26,48 @@ input[type="color"] { width: 30px; height: 28px; padding: 2px; border: 1px solid
       <button type="button" class="side-btn" data-view="manage"><span><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/></svg>Trackers</span><span class="badge" id="sb-tcount">0</span></button>
       <button type="button" class="side-btn" data-view="friends"><span><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 19c0-3.2 2.7-5 6-5s6 1.8 6 5"/></svg>Friends</span></button>
       <button type="button" class="side-btn" data-view="activity"><span><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Activity</span></button>
-      <button type="button" class="side-btn" data-view="ai"><span>✨ AI Copilot</span><span class="badge violet">Live</span></button>
-      <button type="button" class="side-btn" data-view="family"><span>👨‍👩‍👧 Family &amp; Kids</span><span class="badge warn" id="sb-fcount" hidden>0</span></button>
-      <button type="button" class="side-btn" data-view="settings"><span><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3"/></svg>Customise</span></button>
+      <button type="button" class="side-btn" data-view="ai"><span><span class="minto-bot sz-xs" data-minto-slot="nav"></span>Minto AI</span><span class="badge violet">Live</span></button>
+      <button type="button" class="side-btn" data-view="family"><span><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Family &amp; Kids</span><span class="badge warn" id="sb-fcount" hidden>0</span></button>
+      <button type="button" class="side-btn" data-view="settings"><span><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Settings</span></button>
     </div>
 
-    <div class="side-sec-lbl"><span>Your Trackers</span><button type="button" class="link" id="sb-new-t" style="font-size:0.78rem">+ New</button></div>
+    <div class="side-sec-lbl"><span>Your Trackers</span><button type="button" class="link" id="sb-new-t" style="font-size:0.74rem">+ New</button></div>
     <div class="side-nav" id="sb-trackers"></div>
 
     <div class="mode-switch">
-      <div><small>Family mode</small><strong id="sb-role-lbl">Parent / Standard</strong></div>
+      <div><small>Access mode</small><strong id="sb-role-lbl">Standard / Parent</strong></div>
       <button type="button" class="btn-soft btn-xs" id="btn-toggle-role">Switch</button>
     </div>
 
     <button type="button" class="side-profile" data-view="settings">
       <span id="nav-av"></span>
-      <span style="min-width:0;text-align:left"><strong id="who">User</strong><small id="sb-sub">Edit profile &amp; themes</small></span>
+      <span class="side-profile-text"><strong id="who">User</strong><small id="sb-sub">Profile &amp; preferences</small></span>
     </button>
   </aside>
 
   <!-- ================= CENTER COLUMN ================= -->
   <div class="shell-center">
     <header class="topbar">
-      <div class="topbar-brand-mob">
-        <span class="brand-mark" style="width:26px;height:26px"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8 9h8M8 13h5"/></svg></span>
+      <button type="button" class="topbar-brand-mob" id="brand-mob" aria-label="Go to Dashboard">
+        <span class="brand-mark" style="width:28px;height:28px"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8 9h8M8 13h5"/></svg></span>
         <span class="brand-word" style="font-size:1.08rem">RiSplit</span>
-      </div>
+      </button>
 
-      <div class="topbar-search">
-        <span class="s-ico"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
-        <input type="search" id="global-q" placeholder="Search or ask AI (e.g. 'who owes me?')…">
-        <span class="kbd s-kbd">/</span>
+      <div class="topbar-search" id="topbar-search">
+        <span class="s-ico" aria-hidden="true"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
+        <input type="search" id="global-q" maxlength="120" placeholder="Search activity or ask Minto…" aria-label="Search activity or ask Minto">
+        <span class="kbd s-kbd" aria-hidden="true">/</span>
       </div>
 
       <div class="top-actions">
-        <select id="vibe-sel" title="Suggestion Tone / Vibe" style="width:auto;padding:4px 7px;font-size:0.78rem;border-radius:999px">
-          <option value="genz">✨ Gen-Z Vibe</option>
-          <option value="chill">😌 Chill</option>
-          <option value="mom">🫡 Strict Mom</option>
-          <option value="finance">📈 Finance Bro</option>
+        <select id="vibe-sel" class="tone-select" title="Minto &amp; insights tone" aria-label="Minto tone">
+          <option value="chill">Calm &amp; Clear</option>
+          <option value="genz">Gen-Z Friendly</option>
+          <option value="finance">Finance Pro</option>
+          <option value="mom">Strict Mom</option>
         </select>
-        <button type="button" class="icon-btn" id="btn-drawer" title="Themes &amp; Colours"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-1.5-1.2-2.5-2.5-2.5H16a2 2 0 0 1-2-2V5.5C14 4.1 13.1 3 12 3z"/></svg></button>
-        <button type="button" class="icon-btn" id="theme" title="Light / Dark"></button>
+        <button type="button" class="icon-btn" id="btn-drawer" title="Appearance &amp; Themes" aria-label="Appearance and themes"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-1.5-1.2-2.5-2.5-2.5H16a2 2 0 0 1-2-2V5.5C14 4.1 13.1 3 12 3z"/><circle cx="7.5" cy="10.5" r="1" fill="currentColor" stroke="none"/><circle cx="10.5" cy="7.5" r="1" fill="currentColor" stroke="none"/><circle cx="14.5" cy="15.5" r="1" fill="currentColor" stroke="none"/><circle cx="8" cy="14.5" r="1" fill="currentColor" stroke="none"/></svg></button>
+        <button type="button" class="icon-btn" id="theme" title="Switch light or dark theme" aria-label="Toggle theme"></button>
         <button type="button" class="btn-primary btn-sm" data-open-exp id="top-add-btn" hidden>+ Expense</button>
       </div>
     </header>
@@ -705,39 +76,82 @@ input[type="color"] { width: 30px; height: 28px; padding: 2px; border: 1px solid
     <main id="auth-view" class="auth-content">
       <div class="auth-shell">
         <section class="card auth-card">
-          <h2 id="h-auth">Welcome back</h2>
-          <p class="card-sub" id="auth-sub" style="margin-bottom:10px">Sign in to your trackers, AI copilot &amp; family controls.</p>
-          <div class="seg" id="auth-tabs" style="margin-bottom:10px">
-            <button type="button" class="on" data-mode="login">Log in</button>
-            <button type="button" data-mode="register">Sign up</button>
+          <div class="auth-brand-row">
+            <span class="brand-mark"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8 9h8M8 13h5M8 17h7"/></svg></span>
+            <div><strong style="font-size:1.12rem;display:block;line-height:1.1">RiSplit</strong><small class="muted" style="font-size:0.72rem">Smart Expense Studio</small></div>
           </div>
-          <form id="auth-form">
-            <div class="field" data-reg hidden><label for="a-name">Full name</label><input id="a-name" type="text" maxlength="60" placeholder="Ritwika Saha"></div>
-            <div class="field"><label for="a-email">Email</label><input id="a-email" type="email" placeholder="you@example.com" required></div>
-            <div class="field"><label for="a-pw">Password</label><div class="pw-wrap"><input id="a-pw" type="password" minlength="8" placeholder="8+ characters" required><button type="button" class="pw-eye" data-eye="a-pw"></button></div></div>
-            <div class="field" data-reg hidden><label for="a-upi">UPI ID (optional)</label><input id="a-upi" type="text" placeholder="name@bank" pattern="[\w.\-]{2,}@\w{2,}"></div>
-            <div id="code-step" hidden><div class="auth-banner" id="code-to"></div><div class="field"><label for="a-code">6-digit code</label><input id="a-code" class="code-input" type="text" inputmode="numeric" maxlength="6"></div></div>
-            <button type="submit" class="btn-primary" id="auth-btn" style="width:100%">Log in</button>
-            <p class="err" id="auth-err"></p>
-            <div style="display:flex;justify-content:space-between;margin-top:6px" id="code-acts" hidden><button type="button" class="btn-ghost btn-sm" id="back">Back</button><button type="button" class="btn-soft btn-sm" id="resend">Resend</button></div>
+          <h2 id="h-auth">Welcome back</h2>
+          <p class="card-sub" id="auth-sub" style="margin-bottom:14px">Sign in to manage shared bills, family controls, and chat with Minto.</p>
+          <div class="seg" id="auth-tabs" style="margin-bottom:14px">
+            <button type="button" class="on" data-mode="login">Log in</button>
+            <button type="button" data-mode="register">Create account</button>
+          </div>
+          <form id="auth-form" novalidate>
+            <div class="field" data-reg hidden>
+              <label for="a-name"><span>Full name</span><span class="char-cnt" data-cnt="a-name">0/50</span></label>
+              <input id="a-name" type="text" minlength="2" maxlength="50" autocomplete="name" placeholder="e.g. Ritwika Saha">
+              <span class="field-hint">Letters, spaces, dots, hyphens or apostrophes only (2–50 chars).</span>
+            </div>
+            <div class="field">
+              <label for="a-email">Email</label>
+              <input id="a-email" type="email" maxlength="120" autocomplete="email" placeholder="you@example.com" required>
+            </div>
+            <div class="field">
+              <label for="a-pw">Password</label>
+              <div class="pw-wrap">
+                <input id="a-pw" type="password" minlength="8" maxlength="72" autocomplete="current-password" placeholder="8–72 characters" required>
+                <button type="button" class="pw-eye" data-eye="a-pw" aria-label="Show or hide password"></button>
+              </div>
+            </div>
+            <div class="field" data-reg hidden>
+              <label for="a-upi">UPI ID (optional)</label>
+              <input id="a-upi" type="text" maxlength="80" placeholder="name@bank" pattern="[\w.\-]{2,50}@[a-zA-Z0-9]{2,20}">
+            </div>
+            <div id="code-step" hidden>
+              <div class="auth-banner" id="code-to"></div>
+              <div class="field">
+                <label for="a-code">6-digit verification code</label>
+                <input id="a-code" class="code-input" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000">
+              </div>
+            </div>
+            <button type="submit" class="btn-primary" id="auth-btn" style="width:100%;height:40px">Log in</button>
+            <p class="err" id="auth-err" role="alert"></p>
+            <div style="display:flex;justify-content:space-between;margin-top:8px" id="code-acts" hidden>
+              <button type="button" class="btn-ghost btn-sm" id="back">Back</button>
+              <button type="button" class="btn-soft btn-sm" id="resend">Resend code</button>
+            </div>
           </form>
-          <div style="margin-top:4px"><button type="button" class="link" id="forgot">Forgot password?</button></div>
-          <form id="forgot-form" hidden style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line)"><div class="field"><label for="f-email">Email</label><input id="f-email" type="email" required></div><button type="submit" class="btn-ghost" style="width:100%">Send reset link</button><p class="err" id="f-err"></p></form>
-          <form id="reset-form" hidden><div class="field"><label for="r-pw">New password</label><div class="pw-wrap"><input id="r-pw" type="password" minlength="8" required><button type="button" class="pw-eye" data-eye="r-pw"></button></div></div><button type="submit" class="btn-primary" style="width:100%">Save password</button><p class="err" id="r-err"></p></form>
+          <div class="auth-foot-links">
+            <button type="button" class="link" id="forgot">Forgot password?</button>
+          </div>
+          <form id="forgot-form" hidden style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+            <div class="field"><label for="f-email">Account email</label><input id="f-email" type="email" maxlength="120" placeholder="you@example.com" required></div>
+            <button type="submit" class="btn-ghost" style="width:100%">Send reset link</button>
+            <p class="err" id="f-err" role="status"></p>
+          </form>
+          <form id="reset-form" hidden>
+            <div class="field"><label for="r-pw">New password</label><div class="pw-wrap"><input id="r-pw" type="password" minlength="8" maxlength="72" placeholder="8–72 characters" required><button type="button" class="pw-eye" data-eye="r-pw" aria-label="Show or hide password"></button></div></div>
+            <button type="submit" class="btn-primary" style="width:100%">Save new password</button>
+            <p class="err" id="r-err" role="alert"></p>
+          </form>
         </section>
 
         <div class="landing-side">
           <div class="landing-hero">
-            <h1>Split bills, track kids’ spend &amp; vibe with AI — in full colour.</h1>
-            <p style="opacity:0.92;font-size:0.95rem">No more boring spreadsheets. Pick vibrant multi-tone themes, generate Gen-Z squad codes, roast your impulse buys, and keep family budgets safe.</p>
+            <h1>Clarity for every shared rupee.</h1>
+            <p>Split group trips, household bills, and personal budgets with minimum-payment settlements, real-time parental guardrails, and Minto — an AI assistant that speaks human.</p>
+            <div class="landing-minto-peek">
+              <span class="minto-bot sz-sm" data-minto-slot="landing"></span>
+              <span>Meet <strong>Minto</strong> — log expenses &amp; get answers naturally</span>
+            </div>
           </div>
           <div class="landing-grid">
-            <div class="feat-tile t1"><strong>✨ Gen-Z Codes &amp; AI</strong><p>Squad invite codes, mood tags, spicy money suggestions &amp; a live AI helper.</p></div>
-            <div class="feat-tile t2"><strong>👨‍👩‍👧 Parental Controls</strong><p>Track children’s allowances, block categories, approve big spends &amp; lock with PIN.</p></div>
-            <div class="feat-tile t3"><strong>🎨 Multi-Color Themes</strong><p>Aurora Pop, Candy Pastel, Cyber Neon, Sunset Fiesta, Oceanic &amp; Bahi-Khata.</p></div>
+            <div class="feat-tile"><div class="feat-ico">⇄</div><strong>Fewest Payments</strong><p>Automatic minimum-transfer settlement math with one-tap UPI links and WhatsApp summaries.</p></div>
+            <div class="feat-tile"><div class="feat-ico">◈</div><strong>Family Guardrails</strong><p>Optional PIN-locked child allowances, daily caps, category blocks, and purchase approvals — blank until you set it up.</p></div>
+            <div class="feat-tile"><div class="feat-ico">✦</div><strong>Minto AI Assistant</strong><p>Multi-turn conversations grounded in your real expenses, balances, budgets, and quick math.</p></div>
           </div>
           <div class="card">
-            <div class="card-head"><h2>Pick a multi-color vibe right now</h2></div>
+            <div class="card-head" style="margin-bottom:8px"><h2>Preview theme palette</h2><span class="card-sub">Switch anytime</span></div>
             <div class="preset-cards" data-preset-host></div>
           </div>
         </div>
@@ -749,34 +163,40 @@ input[type="color"] { width: 30px; height: 28px; padding: 2px; border: 1px solid
       <!-- DASHBOARD -->
       <section id="dash">
         <div class="page-head">
-          <div><h1 id="h-me">Dashboard</h1><p id="h-tagline">Full overview across trackers, moods &amp; family.</p></div>
+          <div><h1 id="h-me">Dashboard</h1><p id="h-tagline">Your overview across trackers, budgets, and family.</p></div>
           <div class="page-acts">
-            <button type="button" class="btn-soft btn-sm" data-view="family">👨‍👩‍👧 Family</button>
-            <button type="button" class="btn-ghost btn-sm" data-csv>CSV</button>
+            <button type="button" class="btn-soft btn-sm" data-view="family">Family</button>
+            <button type="button" class="btn-ghost btn-sm" data-csv>Export CSV</button>
             <button type="button" class="btn-primary btn-sm" data-open-exp>+ Add expense</button>
           </div>
         </div>
 
         <form id="quick-form" class="quick-log" autocomplete="off">
-          <input id="q-desc" type="text" maxlength="40" placeholder="Quick log: Coffee, Metro, Snacks…" required>
-          <input id="q-amt" type="number" min="0.01" step="0.01" placeholder="₹ Amt" required>
-          <select id="q-cat"></select>
-          <select id="q-grp"></select>
-          <select id="q-mood" title="Spending mood">
-            <option value="">Mood…</option>
-            <option value="✨ Worth it">✨ Worth it</option>
-            <option value="🫶 Essential">🫶 Essential</option>
-            <option value="💀 Impulse">💀 Impulse</option>
-            <option value="💅 Treat">💅 Treat</option>
-            <option value="😭 Regret">😭 Regret</option>
+          <input id="q-desc" class="ql-desc" type="text" maxlength="80" placeholder="Quick log: Coffee, Metro, Groceries…" required>
+          <input id="q-amt" class="ql-amt" type="number" min="0.01" max="10000000" step="0.01" placeholder="₹ Amount" required>
+          <select id="q-cat" class="ql-sel" aria-label="Category"></select>
+          <select id="q-grp" class="ql-sel" aria-label="Tracker"></select>
+          <select id="q-mood" class="ql-sel" title="Spending mood" aria-label="Mood">
+            <option value="">Mood (opt.)</option>
+            <option value="Worth it">✨ Worth it</option>
+            <option value="Essential">🫶 Essential</option>
+            <option value="Impulse">Impulse</option>
+            <option value="Treat">Treat</option>
+            <option value="Regret">Regret</option>
           </select>
-          <button type="submit" class="btn-primary btn-sm">Log</button>
-          <button type="button" class="btn-soft btn-sm" id="q-more">Split…</button>
+          <div class="ql-acts">
+            <button type="submit" class="btn-primary btn-sm">Log</button>
+            <button type="button" class="btn-soft btn-sm" id="q-more">Split…</button>
+          </div>
         </form>
 
         <div class="vibe-strip" id="vibe-banner">
-          <p id="vibe-quote">Loading smart money suggestions…</p>
-          <div style="display:flex;gap:5px"><button type="button" class="btn-ghost btn-xs" id="btn-next-vibe">Next tip ↻</button><button type="button" class="btn-primary btn-xs" data-view="ai">Ask AI ✨</button></div>
+          <span class="minto-bot sz-sm" data-minto-slot="banner"></span>
+          <p id="vibe-quote">Checking your latest activity…</p>
+          <div class="vibe-strip-acts">
+            <button type="button" class="btn-ghost btn-xs" id="btn-next-vibe">Next insight</button>
+            <button type="button" class="btn-soft btn-xs" data-view="ai">Chat with Minto</button>
+          </div>
         </div>
 
         <div class="strip-row">
@@ -797,29 +217,34 @@ input[type="color"] { width: 30px; height: 28px; padding: 2px; border: 1px solid
       <!-- TRACKERS -->
       <section id="manage" hidden>
         <div class="page-head">
-          <div><h1>Trackers</h1><p>Minimum UPI settlements, Gen-Z join codes &amp; category analytics.</p></div>
+          <div><h1>Trackers</h1><p>Minimum UPI settlements, group invites, and category breakdown.</p></div>
           <div class="page-acts">
-            <button type="button" class="btn-ghost btn-sm" id="btn-export-tracker" hidden>CSV</button>
+            <button type="button" class="btn-ghost btn-sm" id="btn-export-tracker" hidden>Export CSV</button>
             <button type="button" class="btn-ghost btn-sm" id="btn-tracker-settings" hidden>Settings</button>
             <button type="button" class="btn-primary btn-sm" id="btn-new-tracker">+ New tracker</button>
           </div>
         </div>
         <div class="tracker-bar" id="tracker-bar" hidden><div class="tracker-pills" id="g-pills"></div></div>
-        <div id="tracker-empty" class="card empty-state" hidden><strong>No trackers yet</strong><p>Create your first team or solo tracker.</p><button type="button" class="btn-primary btn-sm" id="btn-new-tracker-empty">Create</button></div>
+        <div id="tracker-empty" class="card empty-state" hidden>
+          <span class="empty-ico">📒</span>
+          <strong>No trackers yet</strong>
+          <p>Create a shared group to split bills or a solo tracker for personal spending.</p>
+          <button type="button" class="btn-primary btn-sm" id="btn-new-tracker-empty">Create first tracker</button>
+        </div>
         <div id="group-body" hidden>
           <div class="stats-strip" id="stats"></div>
           <div class="tracker-grid" id="tracker-grid">
             <div class="col">
               <section class="settle-card" id="settle-card">
-                <div class="card-head" style="margin-bottom:2px"><div><h2>Settle up</h2><p style="font-size:0.78rem;color:rgba(255,255,255,0.85)" id="settle-sub"></p></div></div>
+                <div class="card-head" style="margin-bottom:4px"><div><h2>Settle up</h2><p style="font-size:0.78rem;color:rgba(255,255,255,0.88)" id="settle-sub"></p></div></div>
                 <div id="settle"></div>
                 <div class="settle-foot" id="tools"></div>
               </section>
               <section class="card">
                 <div class="card-head"><h2>History</h2><button type="button" class="btn-soft btn-xs" data-open-exp>+ Add expense</button></div>
                 <div class="feed-tools">
-                  <input type="search" id="hist-q" placeholder="Search description, person…">
-                  <select id="hist-cat"><option value="all">All categories</option></select>
+                  <input type="search" id="hist-q" maxlength="120" placeholder="Search description or person…">
+                  <select id="hist-cat" aria-label="Filter category"><option value="all">All categories</option></select>
                   <div class="filter-pills" id="hist-filter"><button type="button" class="on" data-hf="all">All</button><button type="button" data-hf="expense">Expenses</button><button type="button" data-hf="settle">Payments</button></div>
                 </div>
                 <ul class="hist" id="history"></ul>
@@ -828,13 +253,16 @@ input[type="color"] { width: 30px; height: 28px; padding: 2px; border: 1px solid
             <div class="col">
               <section class="card" id="bal-card"><div class="card-head"><h2>Balances</h2></div><div id="balances"></div></section>
               <section class="card" id="people-card">
-                <div class="card-head"><h2>People &amp; Squad Code</h2><span class="badge" id="member-count"></span></div>
+                <div class="card-head"><h2>Members &amp; Share Code</h2><span class="badge" id="member-count"></span></div>
                 <ul class="chips" id="members"></ul>
-                <form id="member-form" class="inline-form" autocomplete="off"><div><label for="m-email">Add by email</label><input id="m-email" type="email" placeholder="friend@example.com" required></div><button type="submit" class="btn-primary btn-sm">Add</button></form>
-                <p class="err" id="m-err"></p>
+                <form id="member-form" class="inline-form" autocomplete="off">
+                  <div><label for="m-email">Add by email</label><input id="m-email" type="email" maxlength="120" placeholder="friend@example.com" required></div>
+                  <button type="submit" class="btn-primary btn-sm" style="height:36px">Add</button>
+                </form>
+                <p class="err" id="m-err" role="alert"></p>
                 <div class="join-code-box">
-                  <div><small class="muted" style="display:block;font-size:0.69rem;font-weight:700">GEN-Z SQUAD CODE (shareable)</small><span class="join-code" id="squad-code">FLAT-VIBE-302</span></div>
-                  <div style="display:flex;gap:4px"><button type="button" class="btn-ghost btn-xs" id="btn-regen-code">↻</button><button type="button" class="btn-primary btn-xs" id="btn-copy-code">Copy</button></div>
+                  <div><small class="muted" style="display:block;font-size:0.66rem;font-weight:700;letter-spacing:0.04em">GROUP REFERENCE CODE</small><span class="join-code" id="squad-code">—</span></div>
+                  <div style="display:flex;gap:5px"><button type="button" class="btn-ghost btn-xs" id="btn-regen-code" title="Regenerate code">↻</button><button type="button" class="btn-primary btn-xs" id="btn-copy-code">Copy</button></div>
                 </div>
               </section>
               <section class="card"><div class="card-head"><h2>Spend by category</h2><span class="card-sub">This tracker</span></div><div id="t-cats"></div></section>
@@ -845,45 +273,51 @@ input[type="color"] { width: 30px; height: 28px; padding: 2px; border: 1px solid
 
       <!-- FRIENDS -->
       <section id="friends" hidden>
-        <div class="page-head"><div><h1>Friends</h1><p>Combined balances across every shared tracker.</p></div><span class="badge accent" id="friends-summary"></span></div>
+        <div class="page-head"><div><h1>Friends</h1><p>Combined net balances across every shared tracker.</p></div><span class="badge accent" id="friends-summary">0 friends</span></div>
         <div id="friend-list"></div>
       </section>
 
       <!-- ACTIVITY -->
       <section id="activity" hidden>
-        <div class="page-head"><div><h1>Activity</h1><p>Timeline across all trackers.</p></div><button type="button" class="btn-ghost btn-sm" data-csv>CSV</button></div>
+        <div class="page-head"><div><h1>Activity</h1><p>Unified timeline across all your trackers.</p></div><button type="button" class="btn-ghost btn-sm" data-csv>Export CSV</button></div>
         <section class="card">
           <div class="feed-tools">
-            <input type="search" id="act-q" placeholder="Filter description, person, tracker…">
-            <select id="act-grp"><option value="all">All trackers</option></select>
+            <input type="search" id="act-q" maxlength="120" placeholder="Filter description, person, tracker…">
+            <select id="act-grp" aria-label="Filter tracker"><option value="all">All trackers</option></select>
             <div class="filter-pills" id="act-filter"><button type="button" class="on" data-af="all">All</button><button type="button" data-af="expense">Expenses</button><button type="button" data-af="settle">Payments</button></div>
           </div>
           <div id="timeline"></div>
         </section>
       </section>
 
-      <!-- FULL AI COPILOT VIEW -->
+      <!-- FULL MINTO AI VIEW -->
       <section id="ai" hidden>
-        <div class="page-head">
-          <div><h1>✨ RiSplit AI Copilot</h1><p>Smart offline assistant grounded in your live expenses, balances &amp; family limits. Optional custom API key in Settings.</p></div>
-          <button type="button" class="btn-ghost btn-sm" id="ai-clear-btn">Clear chat</button>
+        <div class="minto-hero-bar">
+          <div class="minto-hero-left">
+            <span class="minto-bot sz-lg" id="minto-hero-bot" data-minto-slot="hero" title="Say hi to Minto!"></span>
+            <div>
+              <h1>Minto <span class="badge pos"><span class="minto-status-dot"></span> Online</span></h1>
+              <p>Your natural conversational money assistant — ask follow-ups, log expenses in plain English or Hinglish, split bills, check budgets, or get savings advice.</p>
+            </div>
+          </div>
+          <button type="button" class="btn-ghost btn-sm" id="ai-clear-btn">New chat</button>
         </div>
-        <div class="card" style="display:flex;flex-direction:column;gap:8px">
-          <div class="ai-log full" id="ai-log-main"></div>
+        <div class="card" style="display:flex;flex-direction:column;gap:12px">
+          <div class="ai-log full" id="ai-log-main" role="log" aria-live="polite"></div>
           <div class="ai-chips" id="ai-chips-main"></div>
-          <form class="ai-input-row" data-ai-form="main">
-            <input type="text" placeholder="Ask anything: 'who owes me?', 'roast my spend', 'log chai 40', 'check kid alerts'…" required>
+          <form class="ai-input-row" data-ai-form="main" autocomplete="off">
+            <input type="text" maxlength="500" placeholder="Message Minto… (e.g. 'How much did I spend on food?', 'log chai 40', 'split 1450 by 4')" required aria-label="Message Minto">
             <button type="submit" class="btn-primary">Send</button>
           </form>
         </div>
       </section>
 
-      <!-- FAMILY / PARENTAL CONTROLS HUB -->
+      <!-- FAMILY / PARENTAL CONTROLS -->
       <section id="family" hidden>
         <div class="page-head">
-          <div><h1>👨‍👩‍👧 Family &amp; Parental Controls</h1><p>Track children’s spending, set allowances, block categories &amp; approve big purchases. <span class="badge info">Local preview</span></p></div>
+          <div><h1>Family &amp; Parental Controls</h1><p>Manage child allowances, daily limits, category blocks, and approvals. Saved privately on this device for your account.</p></div>
           <div class="page-acts">
-            <button type="button" class="btn-ghost btn-sm" id="btn-change-pin">🔒 Parent PIN</button>
+            <button type="button" class="btn-ghost btn-sm" id="btn-change-pin">Set / Change PIN</button>
             <button type="button" class="btn-soft btn-sm" id="btn-role-fam">Mode: Parent</button>
             <button type="button" class="btn-primary btn-sm" id="btn-add-child">+ Add child</button>
           </div>
@@ -891,64 +325,84 @@ input[type="color"] { width: 30px; height: 28px; padding: 2px; border: 1px solid
 
         <div id="child-mode-banner" class="card" style="background:var(--warn-bg);border-color:var(--warn-border);margin-bottom:var(--gap)" hidden>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-            <div><strong>👧 Child View Active</strong> <span class="card-sub">— Controls are locked behind the Parent PIN (default demo PIN: <b>1234</b>). Over-limit or blocked-category spends trigger approval alerts!</span></div>
+            <div style="min-width:0"><strong>Child View Active</strong> <span class="card-sub">— Controls and approvals are locked behind your Parent PIN.</span></div>
             <button type="button" class="btn-primary btn-sm" id="btn-unlock-parent">Unlock Parent Mode</button>
           </div>
         </div>
 
-        <div class="child-cards" id="child-cards"></div>
+        <div id="child-cards"></div>
 
-        <div class="family-grid">
+        <div class="family-grid" id="family-panels" hidden>
           <section class="card">
             <div class="card-head"><h2>Pending approvals &amp; alerts</h2><span class="badge warn" id="approval-count">0</span></div>
             <div id="approval-list"></div>
           </section>
           <section class="card">
-            <div class="card-head"><h2>Log / Test child expense</h2><span class="card-sub">Tests limits live</span></div>
+            <div class="card-head"><h2>Record child expense</h2><span class="card-sub">Checks limits automatically</span></div>
             <form id="child-exp-form">
               <div class="field-row two">
                 <div><label for="ce-child">Child</label><select id="ce-child"></select></div>
                 <div><label for="ce-cat">Category</label><select id="ce-cat"></select></div>
               </div>
               <div class="field-row two">
-                <div><label for="ce-desc">Description</label><input id="ce-desc" type="text" placeholder="Game skins, books, snacks" required></div>
-                <div><label for="ce-amt">Amount (₹)</label><input id="ce-amt" type="number" min="1" required></div>
+                <div><label for="ce-desc"><span>Description</span><span class="char-cnt" data-cnt="ce-desc">0/80</span></label><input id="ce-desc" type="text" maxlength="80" placeholder="Books, snacks, bus pass…" required></div>
+                <div><label for="ce-amt">Amount (₹)</label><input id="ce-amt" type="number" min="1" max="500000" step="1" required></div>
               </div>
-              <button type="submit" class="btn-primary btn-sm" style="width:100%">Record child expense</button>
+              <p class="err" id="ce-err" role="alert"></p>
+              <button type="submit" class="btn-primary btn-sm" style="width:100%">Record expense</button>
             </form>
-            <div id="child-recent" style="margin-top:10px"></div>
+            <div id="child-recent" style="margin-top:12px"></div>
           </section>
         </div>
       </section>
 
-      <!-- SETTINGS & PERSONALISE -->
+      <!-- SETTINGS -->
       <section id="settings" hidden>
-        <div class="page-head"><div><h1>Customise &amp; Settings</h1><p>Themes, dual-tone gradients, profile, presets &amp; AI options.</p></div><button type="button" class="btn-danger btn-sm" id="logout">Log out</button></div>
+        <div class="page-head"><div><h1>Settings &amp; Appearance</h1><p>Themes, profile limits, quick presets, and optional Gemini key for Minto.</p></div><button type="button" class="btn-danger btn-sm" id="logout">Log out</button></div>
         <div class="settings-grid">
           <div class="col">
             <section class="card">
-              <div class="card-head"><h2>Multi-Color Themes &amp; Style</h2></div>
-              <div class="field"><label>Theme preset</label><div class="preset-cards" data-preset-host></div></div>
+              <div class="card-head"><h2>Themes &amp; Style</h2></div>
+              <div class="field"><label>Palette preset</label><div class="preset-cards" data-preset-host></div></div>
               <div class="field-row two">
-                <div><label>Mode</label><div class="seg"><button type="button" data-set-theme="light">Light</button><button type="button" data-set-theme="dark">Dark</button></div></div>
-                <div><label>Density</label><div class="seg"><button type="button" data-set-density="compact">Compact</button><button type="button" data-set-density="comfortable">Roomy</button></div></div>
+                <div><label>Appearance</label><div class="seg"><button type="button" data-set-theme="light">Light</button><button type="button" data-set-theme="dark">Dark</button></div></div>
+                <div><label>Density</label><div class="seg"><button type="button" data-set-density="comfortable">Roomy</button><button type="button" data-set-density="compact">Compact</button></div></div>
               </div>
               <div class="field-row two">
                 <div><label>Typography</label><div class="seg"><button type="button" data-set-font="sans">Modern</button><button type="button" data-set-font="editorial">Serif</button><button type="button" data-set-font="rounded">Round</button></div></div>
                 <div><label>Corners</label><div class="seg"><button type="button" data-set-radius="sharp">Sharp</button><button type="button" data-set-radius="medium">Medium</button><button type="button" data-set-radius="round">Soft</button></div></div>
               </div>
-              <div class="field"><label>Dual Gradient Colours (Primary + Secondary)</label><div class="swatches" data-swatch-host></div></div>
+              <div class="field" style="margin-bottom:0"><label>Accent Colours</label><div class="swatches" data-swatch-host></div></div>
             </section>
             <section class="card"><div class="card-head"><h2>Dashboard widgets</h2></div><div class="toggle-grid" data-widget-host></div></section>
           </div>
           <div class="col">
             <section class="card">
-              <div class="card-head"><h2>Profile &amp; Budget</h2></div>
-              <form id="me-form">
-                <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><div id="s-av-preview"></div><div class="emoji-picks" id="av-emoji-picks"></div></div>
-                <div class="field-row two"><div><label for="s-name">Name</label><input id="s-name" type="text" required></div><div><label for="s-upi">UPI ID</label><input id="s-upi" type="text" placeholder="name@bank"></div></div>
-                <div class="field-row two"><div><label for="s-tagline">Tagline</label><input id="s-tagline" type="text" placeholder="Main character energy ✨"></div><div><label for="s-budget">Monthly budget (₹)</label><input id="s-budget" type="number" min="0" step="100"></div></div>
-                <button type="submit" class="btn-primary btn-sm">Save profile</button><p class="err" id="s-err"></p>
+              <div class="card-head"><h2>Profile &amp; Monthly Budget</h2></div>
+              <form id="me-form" novalidate>
+                <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap"><div id="s-av-preview"></div><div class="emoji-picks" id="av-emoji-picks"></div></div>
+                <div class="field-row two">
+                  <div>
+                    <label for="s-name"><span>Full name</span><span class="char-cnt" data-cnt="s-name">0/50</span></label>
+                    <input id="s-name" type="text" minlength="2" maxlength="50" required>
+                  </div>
+                  <div>
+                    <label for="s-upi">UPI ID (optional)</label>
+                    <input id="s-upi" type="text" maxlength="80" placeholder="name@bank" pattern="[\w.\-]{2,50}@[a-zA-Z0-9]{2,20}">
+                  </div>
+                </div>
+                <div class="field-row two">
+                  <div>
+                    <label for="s-tagline"><span>Dashboard note</span><span class="char-cnt" data-cnt="s-tagline">0/80</span></label>
+                    <input id="s-tagline" type="text" maxlength="80" placeholder="Tracking smarter every week">
+                  </div>
+                  <div>
+                    <label for="s-budget">Monthly budget (₹)</label>
+                    <input id="s-budget" type="number" min="0" max="10000000" step="100" placeholder="e.g. 15000">
+                  </div>
+                </div>
+                <button type="submit" class="btn-primary btn-sm">Save profile</button>
+                <p class="err" id="s-err" role="status"></p>
               </form>
             </section>
             <section class="card">
@@ -956,13 +410,24 @@ input[type="color"] { width: 30px; height: 28px; padding: 2px; border: 1px solid
               <div id="s-preset-list" class="preset-grid"></div>
             </section>
             <section class="card">
-              <div class="card-head"><h2>AI Copilot Endpoint <span class="badge">Optional</span></h2></div>
-              <p class="card-sub" style="margin-bottom:6px">Built-in AI works offline! Optionally add your own Gemini API key (stored only on this device) for open-ended replies.</p>
-              <div class="inline-form"><div><input id="s-ai-key" type="password" placeholder="Optional Gemini API key (AIza…)"></div><button type="button" class="btn-ghost btn-sm" id="btn-save-ai">Save</button></div>
+              <div class="card-head"><h2>Minto Gemini Key <span class="badge">Optional</span></h2></div>
+              <p class="card-sub" style="margin-bottom:8px">Minto works naturally offline with zero setup. Optionally add your own Gemini API key (stored only on this device for your account) for open-ended LLM replies.</p>
+              <div class="inline-form">
+                <div class="pw-wrap"><input id="s-ai-key" type="password" maxlength="120" placeholder="AIza…"><button type="button" class="pw-eye" data-eye="s-ai-key" aria-label="Show or hide API key"></button></div>
+                <button type="button" class="btn-ghost btn-sm" id="btn-save-ai" style="height:36px">Save</button>
+              </div>
+              <div style="margin-top:6px"><button type="button" class="hist-act del" id="btn-clear-ai-key" hidden>Remove saved key</button></div>
             </section>
             <section class="card">
               <div class="card-head"><h2>Change password</h2></div>
-              <form id="pw-form"><div class="field-row two"><div><label for="p-old">Current</label><input id="p-old" type="password" required></div><div><label for="p-new">New (8+)</label><input id="p-new" type="password" minlength="8" required></div></div><button type="submit" class="btn-ghost btn-sm">Update</button><p class="err" id="p-err"></p></form>
+              <form id="pw-form">
+                <div class="field-row two">
+                  <div><label for="p-old">Current</label><input id="p-old" type="password" maxlength="72" required></div>
+                  <div><label for="p-new">New (8–72 chars)</label><input id="p-new" type="password" minlength="8" maxlength="72" required></div>
+                </div>
+                <button type="submit" class="btn-ghost btn-sm">Update password</button>
+                <p class="err" id="p-err" role="status"></p>
+              </form>
             </section>
           </div>
         </div>
@@ -971,946 +436,81 @@ input[type="color"] { width: 30px; height: 28px; padding: 2px; border: 1px solid
   </div>
 
   <!-- ================= RIGHT RAIL (Wide Screens) ================= -->
-  <aside class="right-rail" id="right-rail" aria-label="AI and vibe rail">
+  <aside class="right-rail" id="right-rail" aria-label="Minto assistant and reminders">
     <div class="rail-vibe">
-      <div style="display:flex;justify-content:space-between;align-items:center"><span class="badge accent">⚡ Live Vibe</span><button type="button" class="link" id="rail-next-vibe" style="font-size:0.74rem">Shuffle</button></div>
-      <p id="rail-quote">Checking your money energy…</p>
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="badge accent">Smart Insight</span><button type="button" class="link" id="rail-next-vibe" style="font-size:0.74rem">Next</button></div>
+      <p id="rail-quote">Checking your latest numbers…</p>
     </div>
 
     <div class="rail-card ai-panel">
-      <div class="card-head" style="margin-bottom:2px"><h2>✨ RiSplit AI</h2><button type="button" class="link" data-view="ai" style="font-size:0.74rem">Expand</button></div>
-      <div class="ai-log" id="ai-log-rail"></div>
+      <div class="card-head" style="margin-bottom:2px">
+        <div class="minto-head">
+          <span class="minto-bot sz-sm" data-minto-slot="rail"></span>
+          <div class="minto-head-text"><strong>Minto <span class="minto-status-dot"></span></strong><small>AI Money Assistant</small></div>
+        </div>
+        <button type="button" class="link" data-view="ai" style="font-size:0.74rem">Expand</button>
+      </div>
+      <div class="ai-log" id="ai-log-rail" role="log" aria-live="polite"></div>
       <div class="ai-chips" id="ai-chips-rail"></div>
-      <form class="ai-input-row" data-ai-form="rail">
-        <input type="text" placeholder="Ask AI or 'log chai 40'…" required>
-        <button type="submit" class="btn-primary btn-xs">→</button>
+      <form class="ai-input-row" data-ai-form="rail" autocomplete="off">
+        <input type="text" maxlength="500" placeholder="Ask Minto anything…" required aria-label="Message Minto">
+        <button type="submit" class="btn-primary btn-xs" style="height:36px;width:38px;padding:0" aria-label="Send message">→</button>
       </form>
     </div>
 
     <div class="rail-card" id="rail-rem-card">
-      <div class="card-head" style="margin-bottom:4px"><h2>Bill Reminders</h2><button type="button" class="link" id="rail-add-rem" style="font-size:0.74rem">+ Add</button></div>
+      <div class="card-head" style="margin-bottom:6px"><h2>Bill Reminders</h2><button type="button" class="link" id="rail-add-rem" style="font-size:0.74rem">+ Add</button></div>
       <div id="rail-rems"></div>
     </div>
   </aside>
 </div>
 
 <!-- Mobile Bottom Nav -->
-<nav class="bnav" id="bnav" hidden>
+<nav class="bnav" id="bnav" hidden aria-label="Mobile navigation">
   <button type="button" class="on" data-view="dash"><svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg><span>Home</span></button>
   <button type="button" data-view="manage"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Trackers</span></button>
   <button type="button" data-view="friends"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 19c0-3.2 2.7-5 6-5s6 1.8 6 5"/></svg><span>Friends</span></button>
-  <button type="button" data-view="ai"><span>✨</span><span>AI</span></button>
-  <button type="button" data-view="family"><span>👨‍👩‍👧</span><span>Family</span></button>
-  <button type="button" data-view="settings"><span>⚙️</span><span>More</span></button>
+  <button type="button" data-view="ai"><span class="minto-bot sz-xs" data-minto-slot="bnav"></span><span>Minto</span></button>
+  <button type="button" data-view="family"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Family</span></button>
+  <button type="button" data-view="settings"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg><span>More</span></button>
 </nav>
 
-<button type="button" id="fab-ai" data-view="ai" title="Ask RiSplit AI" hidden>✨</button>
+<button type="button" id="fab-ai" data-view="ai" title="Chat with Minto" aria-label="Chat with Minto" hidden><span class="minto-bot sz-md" data-minto-slot="fab"></span></button>
 
-<!-- Customise Drawer -->
+<!-- Appearance Drawer -->
 <div class="drawer-bg" id="drawer-bg" hidden></div>
-<aside class="drawer" id="drawer" hidden>
-  <div class="card-head" style="margin:0"><h2>🎨 Multi-Color Studio</h2><button type="button" class="icon-btn" id="drawer-close">✕</button></div>
+<aside class="drawer" id="drawer" hidden aria-label="Appearance settings">
+  <div class="card-head" style="margin:0"><h2>Appearance Studio</h2><button type="button" class="icon-btn" id="drawer-close" aria-label="Close drawer">✕</button></div>
   <div><label>Theme preset</label><div class="preset-cards" style="grid-template-columns:1fr 1fr" data-preset-host></div></div>
   <div><label>Light / Dark</label><div class="seg"><button type="button" data-set-theme="light">Light</button><button type="button" data-set-theme="dark">Dark</button></div></div>
-  <div><label>Gradient Colours (Primary + Secondary)</label><div class="swatches" data-swatch-host></div></div>
-  <div><label>Density</label><div class="seg"><button type="button" data-set-density="compact">Compact</button><button type="button" data-set-density="comfortable">Roomy</button></div></div>
+  <div><label>Accent Colours</label><div class="swatches" data-swatch-host></div></div>
+  <div><label>Density</label><div class="seg"><button type="button" data-set-density="comfortable">Roomy</button><button type="button" data-set-density="compact">Compact</button></div></div>
   <div><label>Font</label><div class="seg"><button type="button" data-set-font="sans">Modern</button><button type="button" data-set-font="editorial">Serif</button><button type="button" data-set-font="rounded">Round</button></div></div>
   <div><label>Corners</label><div class="seg"><button type="button" data-set-radius="sharp">Sharp</button><button type="button" data-set-radius="medium">Medium</button><button type="button" data-set-radius="round">Soft</button></div></div>
   <div id="drawer-widgets-wrap" hidden><label>Dashboard widgets</label><div class="toggle-grid" style="grid-template-columns:1fr" data-widget-host></div></div>
 </aside>
 
 <!-- Modals -->
-<div class="modal-bg" id="exp-modal" hidden><div class="modal"><div class="modal-head"><h2 id="exp-modal-title">Add expense</h2><button type="button" class="icon-btn" data-close="exp-modal">✕</button></div><form id="exp-form" autocomplete="off"></form></div></div>
-<div class="modal-bg" id="tracker-modal" hidden><div class="modal modal-sm"><div class="modal-head"><h2>New tracker</h2><button type="button" class="icon-btn" data-close="tracker-modal">✕</button></div><form id="g-form"><div class="radio-cards"><label class="radio-card"><input type="radio" name="g-type" value="team" checked><strong>Team</strong><small>Split bills</small></label><label class="radio-card"><input type="radio" name="g-type" value="individual"><strong>Solo</strong><small>Personal</small></label></div><div class="field"><label for="g-name">Name</label><input id="g-name" type="text" maxlength="80" required></div><div class="field"><label>Icon</label><div class="emoji-picks" id="g-new-emoji"></div></div><p class="err" id="g-modal-err"></p><div class="modal-acts"><button type="button" class="btn-ghost" data-close="tracker-modal">Cancel</button><button type="submit" class="btn-primary">Create</button></div></form></div></div>
-<div class="modal-bg" id="tset-modal" hidden><div class="modal modal-sm"><div class="modal-head"><h2>Tracker settings</h2><button type="button" class="icon-btn" data-close="tset-modal">✕</button></div><form id="rename-form"><div class="field"><label for="g-rename">Name</label><input id="g-rename" type="text" required></div><div class="field"><label>Icon</label><div class="emoji-picks" id="g-edit-emoji"></div></div><button type="submit" class="btn-primary" style="width:100%">Save</button><p class="err" id="rn-err"></p></form><div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:flex;justify-content:space-between"><small class="muted">Delete for everyone</small><button type="button" class="btn-danger btn-xs" id="g-delete">Delete</button></div></div></div>
-<div class="modal-bg" id="part-modal" hidden><div class="modal modal-sm"><div class="modal-head"><h2>Record payment</h2><button type="button" class="icon-btn" data-close="part-modal">✕</button></div><form id="part-form"><p class="card-sub" id="part-desc" style="margin-bottom:8px"></p><div class="field"><label for="part-amt">Amount (₹)</label><input id="part-amt" type="number" min="0.01" step="0.01" required><div style="display:flex;gap:5px;margin-top:5px"><button type="button" class="btn-ghost btn-xs" id="part-half">50%</button><button type="button" class="btn-ghost btn-xs" id="part-full">Full</button></div></div><p class="err" id="part-err"></p><div class="modal-acts"><button type="button" class="btn-ghost" data-close="part-modal">Cancel</button><button type="submit" class="btn-primary">Save</button></div></form></div></div>
-<div class="modal-bg" id="preset-modal" hidden><div class="modal modal-sm"><div class="modal-head"><h2>New preset</h2><button type="button" class="icon-btn" data-close="preset-modal">✕</button></div><form id="preset-form"><div class="field"><label for="pr-desc">Label</label><input id="pr-desc" type="text" required></div><div class="field-row two"><div><label for="pr-amt">₹</label><input id="pr-amt" type="number" min="1" required></div><div><label for="pr-cat">Category</label><select id="pr-cat"></select></div></div><div class="modal-acts"><button type="button" class="btn-ghost" data-close="preset-modal">Cancel</button><button type="submit" class="btn-primary">Save</button></div></form></div></div>
-<div class="modal-bg" id="rem-modal" hidden><div class="modal modal-sm"><div class="modal-head"><h2>New bill reminder</h2><button type="button" class="icon-btn" data-close="rem-modal">✕</button></div><form id="rem-form"><div class="field"><label for="rm-desc">Bill</label><input id="rm-desc" type="text" required></div><div class="field-row three"><div><label for="rm-amt">₹</label><input id="rm-amt" type="number" min="1" required></div><div><label for="rm-day">Day</label><input id="rm-day" type="number" min="1" max="31" value="1" required></div><div><label for="rm-cat">Cat</label><select id="rm-cat"></select></div></div><div class="modal-acts"><button type="button" class="btn-ghost" data-close="rem-modal">Cancel</button><button type="submit" class="btn-primary">Add</button></div></form></div></div>
-<div class="modal-bg" id="child-modal" hidden><div class="modal modal-sm"><div class="modal-head"><h2>Add child account</h2><button type="button" class="icon-btn" data-close="child-modal">✕</button></div><form id="child-form"><div class="field-row two"><div><label for="ch-name">Child name</label><input id="ch-name" type="text" placeholder="Rohan" required></div><div><label for="ch-age">Age</label><input id="ch-age" type="number" min="5" max="25" value="15" required></div></div><div class="field-row three"><div><label for="ch-allow">Monthly ₹</label><input id="ch-allow" type="number" min="100" value="3000" required></div><div><label for="ch-daily">Daily cap ₹</label><input id="ch-daily" type="number" min="50" value="300" required></div><div><label for="ch-ap">Approve &gt; ₹</label><input id="ch-ap" type="number" min="50" value="500" required></div></div><div class="modal-acts"><button type="button" class="btn-ghost" data-close="child-modal">Cancel</button><button type="submit" class="btn-primary">Add child</button></div></form></div></div>
-<div class="modal-bg" id="pin-modal" hidden><div class="modal modal-sm"><div class="modal-head"><h2 id="pin-title">Enter Parent PIN</h2><button type="button" class="icon-btn" data-close="pin-modal">✕</button></div><form id="pin-form"><p class="card-sub" id="pin-sub" style="margin-bottom:8px">Default demo PIN is <b>1234</b>.</p><div class="field"><input id="pin-input" class="code-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••" required></div><p class="err" id="pin-err"></p><div class="modal-acts"><button type="button" class="btn-ghost" data-close="pin-modal">Cancel</button><button type="submit" class="btn-primary">Confirm</button></div></form></div></div>
-<div class="modal-bg" id="confirm-modal" hidden><div class="modal modal-sm"><div class="modal-head"><h2 id="cf-title">Confirm</h2><button type="button" class="icon-btn" data-close="confirm-modal">✕</button></div><p id="cf-msg" class="card-sub"></p><div class="modal-acts"><button type="button" class="btn-ghost" id="cf-cancel">Cancel</button><button type="button" class="btn-danger" id="cf-ok">Delete</button></div></div></div>
+<div class="modal-bg" id="exp-modal" hidden><div class="modal"><div class="modal-head"><h2 id="exp-modal-title">Add expense</h2><button type="button" class="icon-btn" data-close="exp-modal" aria-label="Close">✕</button></div><form id="exp-form" autocomplete="off"></form></div></div>
+
+<div class="modal-bg" id="tracker-modal" hidden><div class="modal modal-sm"><div class="modal-head"><h2>New tracker</h2><button type="button" class="icon-btn" data-close="tracker-modal" aria-label="Close">✕</button></div><form id="g-form"><div class="radio-cards"><label class="radio-card"><input type="radio" name="g-type" value="team" checked><strong>Team</strong><small class="muted">Split shared bills</small></label><label class="radio-card"><input type="radio" name="g-type" value="individual"><strong>Solo</strong><small class="muted">Personal tracking</small></label></div><div class="field"><label for="g-name"><span>Tracker name</span><span class="char-cnt" data-cnt="g-name">0/60</span></label><input id="g-name" type="text" minlength="2" maxlength="60" placeholder="e.g. Goa Trip, Flat 302" required></div><div class="field"><label>Icon</label><div class="emoji-picks" id="g-new-emoji"></div></div><p class="err" id="g-modal-err" role="alert"></p><div class="modal-acts"><button type="button" class="btn-ghost" data-close="tracker-modal">Cancel</button><button type="submit" class="btn-primary">Create</button></div></form></div></div>
+
+<div class="modal-bg" id="tset-modal" hidden><div class="modal modal-sm"><div class="modal-head"><h2>Tracker settings</h2><button type="button" class="icon-btn" data-close="tset-modal" aria-label="Close">✕</button></div><form id="rename-form"><div class="field"><label for="g-rename"><span>Name</span><span class="char-cnt" data-cnt="g-rename">0/60</span></label><input id="g-rename" type="text" minlength="2" maxlength="60" required></div><div class="field"><label>Icon</label><div class="emoji-picks" id="g-edit-emoji"></div></div><button type="submit" class="btn-primary" style="width:100%">Save changes</button><p class="err" id="rn-err" role="alert"></p></form><div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between"><small class="muted">Permanently delete for everyone</small><button type="button" class="btn-danger btn-xs" id="g-delete">Delete</button></div></div></div>
+
+<div class="modal-bg" id="part-modal" hidden><div class="modal modal-sm"><div class="modal-head"><h2>Record payment</h2><button type="button" class="icon-btn" data-close="part-modal" aria-label="Close">✕</button></div><form id="part-form"><p class="card-sub" id="part-desc" style="margin-bottom:10px"></p><div class="field"><label for="part-amt">Amount (₹)</label><input id="part-amt" type="number" min="0.01" max="10000000" step="0.01" required><div style="display:flex;gap:6px;margin-top:6px"><button type="button" class="btn-ghost btn-xs" id="part-half">50%</button><button type="button" class="btn-ghost btn-xs" id="part-full">Full amount</button></div></div><p class="err" id="part-err" role="alert"></p><div class="modal-acts"><button type="button" class="btn-ghost" data-close="part-modal">Cancel</button><button type="submit" class="btn-primary">Save</button></div></form></div></div>
+
+<div class="modal-bg" id="preset-modal" hidden><div class="modal modal-sm"><div class="modal-head"><h2>New quick preset</h2><button type="button" class="icon-btn" data-close="preset-modal" aria-label="Close">✕</button></div><form id="preset-form"><div class="field"><label for="pr-desc"><span>Label</span><span class="char-cnt" data-cnt="pr-desc">0/40</span></label><input id="pr-desc" type="text" minlength="2" maxlength="40" placeholder="e.g. Morning coffee" required></div><div class="field-row two"><div><label for="pr-amt">Amount (₹)</label><input id="pr-amt" type="number" min="1" max="10000000" step="1" required></div><div><label for="pr-cat">Category</label><select id="pr-cat"></select></div></div><p class="err" id="pr-err" role="alert"></p><div class="modal-acts"><button type="button" class="btn-ghost" data-close="preset-modal">Cancel</button><button type="submit" class="btn-primary">Save</button></div></form></div></div>
+
+<div class="modal-bg" id="rem-modal" hidden><div class="modal modal-sm"><div class="modal-head"><h2>New bill reminder</h2><button type="button" class="icon-btn" data-close="rem-modal" aria-label="Close">✕</button></div><form id="rem-form"><div class="field"><label for="rm-desc"><span>Bill name</span><span class="char-cnt" data-cnt="rm-desc">0/40</span></label><input id="rm-desc" type="text" minlength="2" maxlength="40" placeholder="e.g. Monthly rent" required></div><div class="field-row three"><div><label for="rm-amt">₹ Amt</label><input id="rm-amt" type="number" min="1" max="10000000" step="1" required></div><div><label for="rm-day">Day</label><input id="rm-day" type="number" min="1" max="31" value="1" required></div><div><label for="rm-cat">Category</label><select id="rm-cat"></select></div></div><p class="err" id="rm-err" role="alert"></p><div class="modal-acts"><button type="button" class="btn-ghost" data-close="rem-modal">Cancel</button><button type="submit" class="btn-primary">Add reminder</button></div></form></div></div>
+
+<div class="modal-bg" id="child-modal" hidden><div class="modal modal-sm"><div class="modal-head"><h2>Add child profile</h2><button type="button" class="icon-btn" data-close="child-modal" aria-label="Close">✕</button></div><form id="child-form" novalidate><div class="field-row two"><div><label for="ch-name"><span>Child name</span><span class="char-cnt" data-cnt="ch-name">0/40</span></label><input id="ch-name" type="text" minlength="2" maxlength="40" placeholder="e.g. Rohan" required></div><div><label for="ch-age">Age (3–25)</label><input id="ch-age" type="number" min="3" max="25" value="14" required></div></div><div class="field-row three"><div><label for="ch-allow">Monthly ₹</label><input id="ch-allow" type="number" min="100" max="500000" value="2000" required></div><div><label for="ch-daily">Daily cap ₹</label><input id="ch-daily" type="number" min="10" max="500000" value="250" required></div><div><label for="ch-ap">Approve &gt; ₹</label><input id="ch-ap" type="number" min="10" max="500000" value="500" required></div></div><p class="err" id="ch-err" role="alert"></p><div class="modal-acts"><button type="button" class="btn-ghost" data-close="child-modal">Cancel</button><button type="submit" class="btn-primary">Add profile</button></div></form></div></div>
+
+<div class="modal-bg" id="pin-modal" hidden><div class="modal modal-sm"><div class="modal-head"><h2 id="pin-title">Parent PIN</h2><button type="button" class="icon-btn" data-close="pin-modal" aria-label="Close">✕</button></div><form id="pin-form"><p class="card-sub" id="pin-sub" style="margin-bottom:10px">Enter your 4–6 digit PIN.</p><div class="field"><label for="pin-input" id="pin-lbl">PIN (4–6 digits)</label><input id="pin-input" class="code-input" type="password" inputmode="numeric" minlength="4" maxlength="6" pattern="\d{4,6}" placeholder="••••" required></div><div class="field" id="pin-confirm-wrap" hidden><label for="pin-confirm">Confirm PIN</label><input id="pin-confirm" class="code-input" type="password" inputmode="numeric" minlength="4" maxlength="6" pattern="\d{4,6}" placeholder="••••"></div><p class="err" id="pin-err" role="alert"></p><div class="modal-acts"><button type="button" class="btn-ghost" data-close="pin-modal">Cancel</button><button type="submit" class="btn-primary" id="pin-submit">Confirm</button></div></form></div></div>
+
+<div class="modal-bg" id="confirm-modal" hidden><div class="modal modal-sm"><div class="modal-head"><h2 id="cf-title">Confirm</h2><button type="button" class="icon-btn" data-close="confirm-modal" aria-label="Close">✕</button></div><p id="cf-msg" class="card-sub"></p><div class="modal-acts"><button type="button" class="btn-ghost" id="cf-cancel">Cancel</button><button type="button" class="btn-danger" id="cf-ok">Delete</button></div></div></div>
 
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script>
-const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const fmt = p => '₹' + (p / 100).toLocaleString('en-IN', { minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 });
-const fmtCompact = p => { const r = p / 100; if (Math.abs(r) >= 1e5) return '₹' + (r / 1e5).toFixed(1).replace(/\.0$/, '') + 'L'; if (Math.abs(r) >= 1000) return '₹' + (r / 1000).toFixed(1).replace(/\.0$/, '') + 'k'; return fmt(p); };
-const store = {
-  get: k => { try { return localStorage.getItem(k); } catch { return null; } },
-  set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} },
-  json: (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } }
-};
-const dstr = ts => new Date(ts).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
-const dayKey = ts => {
-  const d = new Date(ts), now = new Date(), s = (a, b) => a.toDateString() === b.toDateString();
-  if (s(d, now)) return 'Today'; const y = new Date(now); y.setDate(now.getDate() - 1);
-  return s(d, y) ? 'Yesterday' : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
-};
-
-/* ---------- Presets, Moods & Icons ---------- */
-const SUN_ICO = '<svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2"/></svg>';
-const MOON_ICO = '<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>';
-const EYE_ICO = '<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-const EYE_OFF_ICO = '<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 19c-6.4 0-10-7-10-7a18.5 18.5 0 0 1 5.1-5.9M1 1l22 22"/></svg>';
-
-const PRESETS = [
-  { id: 'aurora',  label: 'Aurora Pop',  a1: '#635BFF', a2: '#EC4899', a3: '#06B6D4', sw: ['#635BFF','#EC4899','#06B6D4'] },
-  { id: 'candy',   label: 'Candy Pastel',a1: '#9333EA', a2: '#F472B6', a3: '#10B981', sw: ['#C084FC','#F9A8D4','#6EE7B7'] },
-  { id: 'cyber',   label: 'Cyber Neon',  a1: '#0891B2', a2: '#7C3AED', a3: '#84CC16', sw: ['#06B6D4','#8B5CF6','#A3E635'] },
-  { id: 'sunset',  label: 'Sunset',      a1: '#EA580C', a2: '#E11D48', a3: '#F59E0B', sw: ['#F97316','#E11D48','#FBBF24'] },
-  { id: 'ocean',   label: 'Oceanic',     a1: '#0284C7', a2: '#0D9488', a3: '#4F46E5', sw: ['#0284C7','#14B8A6','#6366F1'] },
-  { id: 'ledger',  label: 'Bahi-Khata',  a1: '#9E1F28', a2: '#C27803', a3: '#E8AF10', sw: ['#9E1F28','#E8AF10','#F4EFE6'] },
-  { id: 'minimal', label: 'Minimal',     a1: '#2563EB', a2: '#1D4ED8', a3: '#64748B', sw: ['#F3F5F8','#FFFFFF','#2563EB'] }
-];
-const SWATCHES = ['#635BFF','#EC4899','#06B6D4','#10B981','#EA580C','#9E1F28','#F59E0B','#111827'];
-const TRACKER_EMOJIS = ['🏠','✈️','🍕','🛒','🎉','💼','🚗','🎓','❤️','🧾'];
-const AV_EMOJIS = ['','😎','✨','🦊','🐱','🚀','☕','🌿','🎯','💅'];
-const GENZ_WORDS = ['SLAY','VIBE','FIRE','NO-CAP','LOWKEY','DRIP','BESTIE','SQUAD','GLOW','GOAT','MAIN','FLEX'];
-const WIDGET_DEFS = [['quick','Quick-log bar'],['vibe','Gen-Z Vibe banner'],['kpis','Multi-color KPIs'],['trend','Spending trend'],['donut','Category donut'],['rank','By tracker'],['months','6-month trend'],['presets','Quick presets'],['moods','Mood breakdown'],['latest','Latest expenses']];
-const DEFAULT_WIDGETS = Object.fromEntries(WIDGET_DEFS.map(([k]) => [k, true]));
-
-const CAT_META = {
-  Food:      { bg: '#FFF0E6', fg: '#EA580C', e: '🍕' },
-  Groceries: { bg: '#E6F7EF', fg: '#059669', e: '🛒' },
-  Health:    { bg: '#FDECEF', fg: '#E11D48', e: '💊' },
-  Rent:      { bg: '#ECEFFE', fg: '#4F46E5', e: '🏠' },
-  Bills:     { bg: '#FFF6D8', fg: '#C27803', e: '⚡' },
-  Travel:    { bg: '#E4F4FB', fg: '#0284C7', e: '✈️' },
-  Shopping:  { bg: '#F3ECFE', fg: '#7C3AED', e: '🛍️' },
-  Fun:       { bg: '#FDECF6', fg: '#DB2777', e: '🎉' },
-  Other:     { bg: '#EFEFF5', fg: '#5A627A', e: '🧾' }
-};
-const COLORS = ['#635BFF','#EC4899','#06B6D4','#10B981','#F59E0B','#7C3AED','#E11D48','#0284C7','#84CC16'];
-const AV_PALETTE = ['#635BFF','#EC4899','#059669','#EA580C','#0284C7','#7C3AED','#9E1F28','#0D9488'];
-const avColor = n => { let h = 0; for (const c of String(n || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return AV_PALETTE[h % AV_PALETTE.length]; };
-const av = (n, cls = '', isMe = false) => `<span class="av ${cls}" style="background:${isMe ? 'var(--grad)' : avColor(n)}">${isMe && prefs.avEmoji ? prefs.avEmoji : esc([...String(n || '').trim()][0] || '?').toUpperCase()}</span>`;
-const catBadge = cat => {
-  const m = CAT_META[cat] || CAT_META.Other;
-  const dark = document.documentElement.dataset.theme === 'dark';
-  return `<span class="cat-ico" style="background:${dark ? `color-mix(in srgb,${m.fg} 22%,transparent)` : m.bg};font-size:0.95rem">${m.e}</span>`;
-};
-const payBadge = () => `<span class="cat-ico" style="background:var(--pos-bg);color:var(--pos);font-weight:800">→</span>`;
-
-/* ---------- Default Family Demo Data ---------- */
-const DEFAULT_FAMILY = {
-  pin: '1234',
-  role: 'parent',
-  children: [
-    { id: 'c1', name: 'Arjun', age: 16, emoji: '🎮', allowance: 3000, dailyLimit: 300, approveOver: 500, blocked: ['Fun'], spentMonth: 1640, spentToday: 180, history: [
-      { desc: 'Metro pass & auto', cat: 'Travel', amt: 180, ts: new Date().toISOString(), status: 'ok' },
-      { desc: 'Physics workbook', cat: 'Shopping', amt: 460, ts: new Date(Date.now() - 864e5 * 2).toISOString(), status: 'ok' },
-      { desc: 'Canteen lunch', cat: 'Food', amt: 1000, ts: new Date(Date.now() - 864e5 * 5).toISOString(), status: 'ok' }
-    ]},
-    { id: 'c2', name: 'Ananya', age: 19, emoji: '📚', allowance: 6000, dailyLimit: 600, approveOver: 1000, blocked: [], spentMonth: 4120, spentToday: 240, history: [
-      { desc: 'Coffee & study snack', cat: 'Food', amt: 240, ts: new Date().toISOString(), status: 'ok' },
-      { desc: 'Hostel groceries', cat: 'Groceries', amt: 1880, ts: new Date(Date.now() - 864e5 * 4).toISOString(), status: 'ok' },
-      { desc: 'Lab coat & notes', cat: 'Shopping', amt: 2000, ts: new Date(Date.now() - 864e5 * 8).toISOString(), status: 'ok' }
-    ]}
-  ],
-  approvals: [
-    { id: 'ap1', childId: 'c1', desc: 'Valorant battle pass', cat: 'Fun', amt: 850, reason: 'Blocked category (Fun) & > ₹500', ts: new Date(Date.now() - 3600e3 * 3).toISOString() },
-    { id: 'ap2', childId: 'c2', desc: 'Concert ticket', cat: 'Fun', amt: 1500, reason: 'Above ₹1,000 approval threshold', ts: new Date(Date.now() - 3600e3 * 9).toISOString() }
-  ]
-};
-
-/* ---------- State ---------- */
-let prefs = Object.assign({
-  preset: 'aurora', density: 'compact', font: 'sans', radius: 'medium',
-  color: '#635BFF', color2: '#EC4899', color3: '#06B6D4', vibe: 'genz',
-  tagline: '', avEmoji: '', aiKey: '', widgets: { ...DEFAULT_WIDGETS },
-  gmeta: {}, codes: {}, moods: {},
-  presets: [
-    { desc: 'Chai & snacks', amt: 40, cat: 'Food' },
-    { desc: 'Auto / Metro', amt: 60, cat: 'Travel' },
-    { desc: 'Lunch', amt: 220, cat: 'Food' },
-    { desc: 'Milk & veggies', amt: 150, cat: 'Groceries' }
-  ],
-  reminders: [
-    { desc: 'Monthly rent', amt: 8000, day: 1, cat: 'Rent' },
-    { desc: 'Wi-Fi bill', amt: 799, day: 15, cat: 'Bills' }
-  ]
-}, store.json('hisaab.prefs.v3', {}));
-prefs.widgets = Object.assign({}, DEFAULT_WIDGETS, prefs.widgets || {});
-const savePrefs = () => store.set('hisaab.prefs.v3', JSON.stringify(prefs));
-
-let family = Object.assign({}, DEFAULT_FAMILY, store.json('hisaab.family.v1', {}));
-const saveFamily = () => store.set('hisaab.family.v1', JSON.stringify(family));
-
-let aiHistory = store.json('hisaab.ai.chat', [
-  { role: 'bot', text: 'Hey! I’m RiSplit AI ✨ I know your live expenses, balances & family limits. Ask me "who owes me?", "roast my spend 💀", or type "log chai 40"!' }
-]);
-const saveAi = () => store.set('hisaab.ai.chat', JSON.stringify(aiHistory.slice(-30)));
-
-let token = store.get('hisaab.token'), gid = store.get('hisaab.gid');
-let me = null, groups = [], mode = 'login', editing = null, curView = 'dash';
-let state = { members: [], entries: [], solo: false, createdBy: null };
-let rows = [], period = 'month', lastOverview = null, cachedFriends = [];
-let histFilter = 'all', actFilter = 'all', expModalGroup = null, partTarget = null, confirmResolver = null, toastTimer = null;
-let newTrEmoji = '🏠', editTrEmoji = '🏠', vibeIdx = 0, pinCallback = null;
-const name = id => (state.members.find(x => x.id === id) || { name: 'Someone' }).name;
-const gEmoji = g => prefs.gmeta[g.id] || (g.type === 'individual' ? '🧾' : '👥');
-const squadCode = id => {
-  if (!prefs.codes[id]) {
-    const g = groups.find(x => String(x.id) === String(id));
-    const pref = ((g ? g.name : 'SQUAD').replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 4) || 'RSVP');
-    const w = GENZ_WORDS[Math.floor(Math.random() * GENZ_WORDS.length)];
-    prefs.codes[id] = `${pref}-${w}-${Math.floor(10 + Math.random() * 89)}`;
-    savePrefs();
-  }
-  return prefs.codes[id];
-};
-
-/* ---------- Utilities ---------- */
-function toast(msg) { const el = $('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2600); }
-function openModal(id) { $(id).hidden = false; document.body.style.overflow = 'hidden'; }
-function closeModal(id) { $(id).hidden = true; if (!document.querySelector('.modal-bg:not([hidden])')) document.body.style.overflow = ''; }
-function openDrawer(s) { $('drawer-bg').hidden = !s; $('drawer').hidden = !s; $('drawer-widgets-wrap').hidden = !me; }
-function askConfirm(title, msg, okLabel = 'Delete') { $('cf-title').textContent = title; $('cf-msg').textContent = msg; $('cf-ok').textContent = okLabel; openModal('confirm-modal'); return new Promise(r => confirmResolver = r); }
-function askPin(cb, title = 'Enter Parent PIN', sub = 'Default demo PIN is 1234.') {
-  pinCallback = cb; $('pin-title').textContent = title; $('pin-sub').textContent = sub; $('pin-input').value = ''; $('pin-err').textContent = ''; openModal('pin-modal');
-  setTimeout(() => $('pin-input').focus(), 40);
-}
-
-async function api(path, method, body) {
-  const r = await fetch('/api' + path, {
-    method: method || 'GET',
-    headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}),
-    body: body ? JSON.stringify(body) : undefined
-  });
-  let d = {}; try { d = await r.json(); } catch {}
-  if (r.status === 401 && token) { setToken(null); show(false); }
-  if (!r.ok) throw new Error(d.error || 'Request failed.');
-  return d;
-}
-function setToken(t) { token = t; store.set('hisaab.token', t); }
-async function run(form, errId, fn) {
-  const b = form.querySelector('button[type=submit]'), err = errId ? $(errId) : null;
-  if (err) { err.textContent = ''; err.classList.remove('ok'); }
-  if (b) b.disabled = true;
-  try { await fn(); } catch (e) { if (err) err.textContent = e.message; else toast(e.message); } finally { if (b) b.disabled = false; }
-}
-
-/* ---------- Settlement Math (paise) ---------- */
-function balances() {
-  const n = {}; state.members.forEach(m => n[m.id] = 0);
-  for (const e of state.entries) {
-    if (e.type === 'expense') { n[e.paidBy] = (n[e.paidBy] || 0) + e.amount; e.split.forEach(id => n[id] = (n[id] || 0) - e.shares[id]); }
-    else { n[e.from] = (n[e.from] || 0) + e.amount; n[e.to] = (n[e.to] || 0) - e.amount; }
-  }
-  return n;
-}
-function circles(list) {
-  const n = list.length; if (n > 15 || n < 4) return [list];
-  const sums = new Array(1 << n).fill(0), best = new Array(1 << n).fill(0);
-  for (let m = 1; m < 1 << n; m++) {
-    const low = 31 - Math.clz32(m & -m); sums[m] = sums[m & (m - 1)] + list[low].v;
-    for (let i = 0; i < n; i++) if (m >> i & 1) best[m] = Math.max(best[m], best[m ^ (1 << i)]);
-    if (!sums[m]) best[m]++;
-  }
-  const out = []; let m = (1 << n) - 1, cur = [];
-  while (m) {
-    const want = best[m] - (sums[m] ? 0 : 1);
-    const i = list.findIndex((_, i) => m >> i & 1 && best[m ^ (1 << i)] === want);
-    cur.push(list[i]); m ^= 1 << i; if (!sums[m]) { out.push(cur); cur = []; }
-  }
-  return out;
-}
-function plan(n) {
-  const out = [];
-  for (const cList of circles(Object.entries(n).filter(x => x[1]).map(([id, v]) => ({ id, v })))) {
-    const cr = cList.filter(x => x.v > 0).map(x => ({ ...x })), db = cList.filter(x => x.v < 0).map(x => ({ id: x.id, v: -x.v }));
-    while (cr.length && db.length) {
-      cr.sort((a, b) => b.v - a.v); db.sort((a, b) => b.v - a.v);
-      const x = Math.min(cr[0].v, db[0].v); out.push({ from: db[0].id, to: cr[0].id, amount: x });
-      cr[0].v -= x; db[0].v -= x; if (!cr[0].v) cr.shift(); if (!db[0].v) db.shift();
-    }
-  }
-  return out;
-}
-const settlements = () => plan(balances());
-const upiLink = (to, amount) => {
-  const m = state.members.find(x => x.id === to); if (!m || !m.upi) return null;
-  return `upi://pay?pa=${encodeURIComponent(m.upi)}&pn=${encodeURIComponent(m.name)}&am=${(amount/100).toFixed(2)}&cu=INR&tn=${encodeURIComponent('RiSplit settle up')}`;
-};
-
-/* ---------- Theme Engine ---------- */
-function applyAppearance() {
-  const r = document.documentElement;
-  r.dataset.preset = prefs.preset; r.dataset.density = prefs.density; r.dataset.font = prefs.font; r.dataset.radius = prefs.radius;
-  r.style.setProperty('--accent', prefs.color);
-  r.style.setProperty('--accent2', prefs.color2);
-  r.style.setProperty('--accent3', prefs.color3 || '#06B6D4');
-  $('vibe-sel').value = prefs.vibe;
-  document.querySelectorAll('[data-set-density]').forEach(b => b.classList.toggle('on', b.dataset.setDensity === prefs.density));
-  document.querySelectorAll('[data-set-font]').forEach(b => b.classList.toggle('on', b.dataset.setFont === prefs.font));
-  document.querySelectorAll('[data-set-radius]').forEach(b => b.classList.toggle('on', b.dataset.setRadius === prefs.radius));
-  document.querySelectorAll('.p-card').forEach(b => b.classList.toggle('on', b.dataset.preset === prefs.preset));
-  document.querySelectorAll('.swatch-dot-btn').forEach(b => b.classList.toggle('on', b.dataset.color.toLowerCase() === prefs.color.toLowerCase()));
-  document.querySelectorAll('input[data-c1]').forEach(i => i.value = prefs.color);
-  document.querySelectorAll('input[data-c2]').forEach(i => i.value = prefs.color2);
-  if (me) { $('nav-av').innerHTML = av(me.name, '', true); $('s-av-preview').innerHTML = av(me.name, 'av-lg', true); }
-}
-function setTheme(t) {
-  document.documentElement.dataset.theme = t;
-  $('theme').innerHTML = t === 'dark' ? SUN_ICO : MOON_ICO;
-  document.querySelectorAll('[data-set-theme]').forEach(b => b.classList.toggle('on', b.dataset.setTheme === t));
-  if (me && (rows.length || lastOverview)) { renderMine(); if (lastOverview) renderOverview(lastOverview); if (gid) renderHistory(); }
-}
-function renderThemeControls() {
-  const pHtml = PRESETS.map(p => `<button type="button" class="p-card${prefs.preset === p.id ? ' on' : ''}" data-preset="${p.id}"><div class="p-swatch">${p.sw.map(c => `<i style="background:${c}"></i>`).join('')}</div><strong>${p.label}</strong></button>`).join('');
-  document.querySelectorAll('[data-preset-host]').forEach(h => h.innerHTML = pHtml);
-  const sHtml = SWATCHES.map(c => `<button type="button" class="swatch-dot-btn${prefs.color.toLowerCase() === c.toLowerCase() ? ' on' : ''}" style="background:${c}" data-color="${c}"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></button>`).join('') +
-    `<input type="color" data-c1 value="${prefs.color}" title="Primary colour"><input type="color" data-c2 value="${prefs.color2}" title="Gradient secondary colour">`;
-  document.querySelectorAll('[data-swatch-host]').forEach(h => h.innerHTML = sHtml);
-  document.querySelectorAll('[data-widget-host]').forEach(h => h.innerHTML = WIDGET_DEFS.map(([k, l]) => `<label class="toggle-item"><input type="checkbox" data-widget="${k}"${prefs.widgets[k] ? ' checked' : ''}>${l}</label>`).join(''));
-  $('av-emoji-picks').innerHTML = AV_EMOJIS.map(e => `<button type="button" class="emoji-btn${prefs.avEmoji === e ? ' on' : ''}" data-av-emoji="${e}">${e || 'A'}</button>`).join('');
-  $('g-new-emoji').innerHTML = TRACKER_EMOJIS.map(e => `<button type="button" class="emoji-btn${newTrEmoji === e ? ' on' : ''}" data-new-em="${e}">${e}</button>`).join('');
-  $('g-edit-emoji').innerHTML = TRACKER_EMOJIS.map(e => `<button type="button" class="emoji-btn${editTrEmoji === e ? ' on' : ''}" data-edit-em="${e}">${e}</button>`).join('');
-}
-
-/* ---------- Gen-Z Vibe & Suggestions Engine ---------- */
-function buildVibes() {
-  const from = PERIODS.month[1](), mList = rows.filter(r => new Date(r.ts) >= from);
-  const mShare = mList.reduce((t, r) => t + Number(r.share), 0);
-  const big = mList.length ? mList.reduce((a, b) => Number(b.share) > Number(a.share) ? b : a) : null;
-  const maxB = Number(store.get('hisaab.budget.' + (me ? me.id : 0))) * 100;
-  const owed = cachedFriends.filter(f => f.net > 0).sort((a, b) => b.net - a.net)[0];
-  const owe = cachedFriends.filter(f => f.net < 0).sort((a, b) => a.net - b.net)[0];
-  const apN = family.approvals.length;
-
-  const banks = {
-    genz: [
-      big ? `Bro dropped ${fmt(Number(big.share))} on "${big.descr}" — wallet literally shaking fr fr 💀` : `Zero impulse buys yet? Main character discipline ngl ✨`,
-      owed ? `${owed.name} still owes you ${fmt(owed.net)}. Send that polite bestie nudge before they forget 💅` : `Nobody owes you cash rn. Clean slate energy, no cap 🫶`,
-      owe ? `Friendly reminder: you owe ${owe.name} ${fmt(-owe.net)}. Pay up & keep your karma spotless ✨` : `Zero debts! You’re lowkey the financially responsible friend 🏆`,
-      maxB ? (mShare > maxB ? `Over budget by ${fmt(mShare - maxB)} 😭 time for homemade chai era.` : `${Math.round(mShare / maxB * 100)}% of budget used — still got ${fmt(maxB - mShare)} wiggle room 😎`) : `Pro tip: set a monthly budget so RiSplit can hype or roast your pace 🔥`,
-      apN ? `${apN} kid purchase${apN > 1 ? 's' : ''} waiting in Family tab — parent boss energy required 👀` : `Try logging a vibe tag on every spend so you know what’s worth it!`
-    ],
-    chill: [
-      big ? `Largest spend this month: ${big.descr} (${fmt(Number(big.share))}).` : `No big expenses recorded this month yet.`,
-      owed ? `${owed.name} owes you ${fmt(owed.net)} — tap Trackers to share a UPI reminder.` : `All incoming balances look clear.`,
-      maxB ? `You’ve used ${Math.round(mShare / maxB * 100)}% of your ${fmt(maxB)} monthly budget.` : `Consider setting a monthly budget under Customise.`,
-      `Tip: Save frequent buys like chai or cab as one-tap quick presets.`
-    ],
-    mom: [
-      big ? `${fmt(Number(big.share))} for "${big.descr}"?! You know how hard money is earned? 🤨` : `Good. Keep saving like this.`,
-      owed ? `Ask ${owed.name} for your ${fmt(owed.net)} back today itself. Don’t be shy.` : `At least nobody took your money and ran.`,
-      maxB && mShare > maxB ? `Over budget by ${fmt(mShare - maxB)}! Cancel the outside food right now. 🍲` : `Stop ordering food every Friday — make dal chawal at home.`,
-      apN ? `${apN} child spending request${apN > 1 ? 's' : ''} need checking in Family Controls.` : `Check your tracker history before weekend.`
-    ],
-    finance: [
-      big ? `Top outflow: ${fmt(Number(big.share))} (${big.cat}). Audit ROI before recurring.` : `Zero major CapEx detected MTD.`,
-      owed ? `Receivable alert: ${fmt(owed.net)} pending from ${owed.name}. Recover liquidity via UPI.` : `Net receivables settled. Clean working capital.`,
-      `MTD burn: ${fmt(mShare)}. Redirect 20% of discretionary spend to index SIPs 📈`,
-      maxB ? `Budget utilization at ${Math.round(mShare / maxB * 100)}%. ${mShare > maxB ? 'Rebalance immediately.' : 'Tracking inside target band.'}` : `Define a monthly burn cap in Settings for live variance tracking.`
-    ]
-  };
-  return banks[prefs.vibe] || banks.genz;
-}
-function refreshVibes() {
-  const list = buildVibes();
-  const txt = list[vibeIdx % list.length];
-  $('vibe-quote').textContent = txt;
-  $('rail-quote').textContent = txt;
-}
-
-/* ---------- Smart In-App AI Copilot ---------- */
-const AI_PROMPTS = ['Who owes me?', 'Roast my spend 💀', 'Budget check', 'Save tips', 'Parent alerts', 'log chai 40'];
-function renderAi() {
-  const html = aiHistory.map(m => `<div class="msg ${m.role === 'me' ? 'me' : 'bot'}">${esc(m.text)}</div>`).join('');
-  ['ai-log-rail', 'ai-log-main'].forEach(id => { const el = $(id); el.innerHTML = html; el.scrollTop = el.scrollHeight; });
-  const cHtml = AI_PROMPTS.map(p => `<button type="button" class="ai-chip" data-ai-q="${esc(p)}">${esc(p)}</button>`).join('');
-  $('ai-chips-rail').innerHTML = cHtml; $('ai-chips-main').innerHTML = cHtml;
-}
-
-async function localAiReply(q) {
-  const t = q.toLowerCase().trim();
-  const from = PERIODS.month[1](), mList = rows.filter(r => new Date(r.ts) >= from);
-  const mShare = mList.reduce((s, r) => s + Number(r.share), 0);
-  const mPaid = mList.reduce((s, r) => s + Number(r.paid), 0);
-  const maxB = Number(store.get('hisaab.budget.' + (me ? me.id : 0))) * 100;
-  const cats = {}; mList.forEach(r => cats[r.cat] = (cats[r.cat] || 0) + Number(r.share));
-  const topCats = Object.entries(cats).sort((a, b) => b[1] - a[1]);
-
-  // Action: "log <desc> <amt>"
-  const logM = q.match(/^(?:log|add|spent)\s+(.+?)\s+(?:₹|rs\.?\s*)?(\d+(?:\.\d{1,2})?)$/i);
-  if (logM && groups.length) {
-    const desc = logM[1].trim(), amt = Math.round(Number(logM[2]) * 100), tg = gid || String(groups[0].id);
-    const d = await api('/groups/' + tg);
-    const split = d.group.type === 'individual' ? [Number(me.id)] : d.members.map(m => m.id);
-    const cat = /chai|food|lunch|dinner|coffee|pizza|biryani/i.test(desc) ? 'Food' : /cab|auto|metro|uber|bus|travel/i.test(desc) ? 'Travel' : /milk|veg|grocery|dmart/i.test(desc) ? 'Groceries' : /rent/i.test(desc) ? 'Rent' : 'Other';
-    await api('/groups/' + tg + '/expenses', 'POST', { desc, cat, amount: amt, paidBy: Number(me.id), split, mode: 'equal', values: {} });
-    await loadGroup();
-    return `Done! Logged "${desc}" for ${fmt(amt)} under ${cat} in ${d.group.name} ✅`;
-  }
-  if (/owe|debt|settle|balance|who/i.test(t)) {
-    const oweMe = cachedFriends.filter(f => f.net > 0), iOwe = cachedFriends.filter(f => f.net < 0);
-    if (!oweMe.length && !iOwe.length) return `All square! Nobody owes you and you owe ₹0 across all trackers. ✨`;
-    return `${oweMe.length ? `Owes you:\n${oweMe.map(f => `• ${f.name}: +${fmt(f.net)}`).join('\n')}` : 'Nobody owes you right now.'}\n\n${iOwe.length ? `You owe:\n${iOwe.map(f => `• ${f.name}: ${fmt(-f.net)}`).join('\n')}` : 'You owe ₹0!'}\nTip: Open Trackers → Settle up for one-tap UPI links.`;
-  }
-  if (/roast|genz|gen-z|vibe|slang/i.test(t)) {
-    const big = mList.length ? mList.reduce((a, b) => Number(b.share) > Number(a.share) ? b : a) : null;
-    return `Alright bestie, don’t cry:\n• Monthly damage: ${fmt(mShare)} (${mList.length} transactions)\n${big ? `• Biggest flex: ${fmt(Number(big.share))} on "${big.descr}" — hope that gave main character energy 💀` : '• Actually super disciplined so far, lowkey impressed.'}\n${topCats[0] ? `• Top obsession: ${topCats[0][0]} (${fmt(topCats[0][1])}).` : ''}`;
-  }
-  if (/budget|pace|limit|left|over/i.test(t)) {
-    if (!maxB) return `You haven’t set a monthly budget yet! Current spend is ${fmt(mShare)}. Set one under Customise → Profile to unlock burn-rate alerts.`;
-    const now = new Date(), daysInM = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-    const pace = Math.round(mShare / Math.max(1, now.getDate()) * daysInM);
-    return `Budget: ${fmt(maxB)}\nUsed: ${fmt(mShare)} (${Math.round(mShare / maxB * 100)}%)\nProjected month-end: ${fmt(pace)}\n${pace > maxB ? `⚠️ At this pace you’ll overshoot by ${fmt(pace - maxB)}.` : `✅ Tracking ${fmt(maxB - pace)} under budget!`}`;
-  }
-  if (/save|tip|cut|advice|help/i.test(t)) {
-    const c = topCats[0];
-    return `Smart money plan:\n1. ${c ? `Trim ${c[0]} by 15% to save ~${fmt(Math.round(c[1] * 0.15))}/month.` : 'Add a few expenses first so I can spot trends.'}\n2. Settle pending group balances early so you always see true cash.\n3. Use Quick Presets for tiny daily spends — that’s where leakage hides!\n4. Tag expenses with moods (Worth it vs Impulse) to audit regrets.`;
-  }
-  if (/kid|child|parent|family|alert|approv/i.test(t)) {
-    const ap = family.approvals.length;
-    return `Family summary (${family.children.length} kids):\n${family.children.map(c => `• ${c.emoji} ${c.name}: ₹${c.spentMonth} / ₹${c.allowance} (${Math.round(c.spentMonth / c.allowance * 100)}%)`).join('\n')}\nPending approvals: ${ap}${ap ? ` — check Family & Kids tab to approve/decline.` : ' ✓'}`;
-  }
-  if (/cat|where|break|month|spend|summary/i.test(t)) {
-    return `This month summary:\n• Your share: ${fmt(mShare)}\n• You paid: ${fmt(mPaid)}\n• Top categories:\n${topCats.slice(0, 4).map(([k, v]) => `  - ${k}: ${fmt(v)} (${Math.round(v / Math.max(1, mShare) * 100)}%)`).join('\n') || '  (none yet)'}`;
-  }
-  return `Here’s a quick snapshot: you’ve spent ${fmt(mShare)} this month across ${mList.length} items${topCats[0] ? `, led by ${topCats[0][0]}` : ''}. Try asking:\n• "Who owes me?"\n• "Roast my spend"\n• "Budget check"\n• "Parent alerts"\n• "log coffee 120"`;
-}
-
-async function askAi(q) {
-  aiHistory.push({ role: 'me', text: q }); renderAi();
-  let reply;
-  if (prefs.aiKey && prefs.aiKey.startsWith('AIza')) {
-    try {
-      const ctx = `User: ${me ? me.name : 'User'}. Monthly share: ${fmt(rows.filter(r => new Date(r.ts) >= PERIODS.month[1]()).reduce((t, r) => t + Number(r.share), 0))}. Friends net: ${cachedFriends.map(f => `${f.name}:${fmt(f.net)}`).join(', ')}.`;
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(prefs.aiKey)}`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts: [{ text: `You are RiSplit AI, a concise friendly expense & parental-budget assistant. Tone: ${prefs.vibe}. Context: ${ctx}\nUser: ${q}` }] }] })
-      });
-      const d = await r.json();
-      reply = d?.candidates?.[0]?.content?.parts?.[0]?.text || await localAiReply(q);
-    } catch { reply = await localAiReply(q); }
-  } else {
-    reply = await localAiReply(q);
-  }
-  aiHistory.push({ role: 'bot', text: reply }); saveAi(); renderAi();
-}
-
-/* ---------- Family / Parental Controls ---------- */
-function renderFamily() {
-  const isChild = family.role === 'child';
-  $('sb-role-lbl').textContent = isChild ? 'Child View 🔒' : 'Parent / Standard';
-  $('btn-role-fam').textContent = isChild ? 'Mode: Child 🔒' : 'Mode: Parent';
-  $('child-mode-banner').hidden = !isChild;
-  $('btn-add-child').hidden = isChild;
-  $('btn-change-pin').hidden = isChild;
-
-  const apCount = family.approvals.length;
-  $('approval-count').textContent = apCount;
-  $('sb-fcount').textContent = apCount; $('sb-fcount').hidden = !apCount;
-
-  $('child-cards').innerHTML = family.children.map(c => {
-    const pct = Math.min(100, Math.round(c.spentMonth / Math.max(1, c.allowance) * 100));
-    const over = c.spentMonth > c.allowance || c.spentToday > c.dailyLimit;
-    return `<div class="child-card${over ? ' alert' : ''}">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <div style="display:flex;align-items:center;gap:8px"><span style="font-size:1.55rem">${c.emoji}</span><div><strong style="font-size:0.98rem">${esc(c.name)}</strong><div class="card-sub">Age ${c.age} · Daily cap ₹${c.dailyLimit}</div></div></div>
-        <span class="badge ${over ? 'neg' : pct >= 80 ? 'warn' : 'pos'}">${over ? 'Limit hit!' : pct + '%'}</span>
-      </div>
-      <div>
-        <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:3px"><span>Spent <b>₹${c.spentMonth}</b> / ₹${c.allowance}</span><span class="muted">Today: ₹${c.spentToday}</span></div>
-        <div class="meter"><i class="${over ? 'over' : pct >= 80 ? 'warn' : ''}" style="width:${pct}%"></i></div>
-      </div>
-      <div>
-        <small class="muted" style="display:block;font-weight:700;margin-bottom:4px">Category controls (tap to block/allow):</small>
-        <div class="cat-toggles">${['Food','Groceries','Travel','Shopping','Fun','Bills'].map(cat => {
-          const blk = c.blocked.includes(cat);
-          return `<button type="button" class="cat-tog${blk ? ' blocked' : ''}" data-tog-cat="${c.id}:${cat}">${blk ? '🚫 ' : '✓ '}${cat}</button>`;
-        }).join('')}</div>
-      </div>
-      <div style="display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:7px">
-        <button type="button" class="btn-soft btn-xs" data-bonus="${c.id}">+₹200 Allowance</button>
-        <button type="button" class="btn-ghost btn-xs" data-share-child="${c.id}">Report</button>
-        ${!isChild ? `<button type="button" class="hist-act del" data-del-child="${c.id}">Remove</button>` : ''}
-      </div>
-    </div>`;
-  }).join('');
-
-  $('approval-list').innerHTML = apCount ? family.approvals.map(a => {
-    const ch = family.children.find(x => x.id === a.childId);
-    return `<div class="approval-item"><div><strong>${ch ? ch.emoji + ' ' + esc(ch.name) : 'Child'}: ${esc(a.desc)} (₹${a.amt})</strong><div class="card-sub">${esc(a.cat)} · ${esc(a.reason)}</div></div>
-      <div style="display:flex;gap:4px">${!isChild ? `<button type="button" class="btn-primary btn-xs" data-ap-yes="${a.id}">Approve</button><button type="button" class="btn-danger btn-xs" data-ap-no="${a.id}">Decline</button>` : '<span class="badge warn">Waiting</span>'}</div></div>`;
-  }).join('') : '<div class="empty-state" style="padding:12px"><strong>All clear!</strong><p>No blocked or over-limit spending requests.</p></div>';
-
-  $('ce-child').innerHTML = family.children.map(c => `<option value="${c.id}">${c.emoji} ${esc(c.name)}</option>`).join('');
-  const latest = family.children.flatMap(c => c.history.map(h => ({ ...h, cname: c.name, emoji: c.emoji }))).sort((a, b) => new Date(b.ts) - new Date(a.ts)).slice(0, 5);
-  $('child-recent').innerHTML = latest.length ? `<small class="muted" style="font-weight:700">Recent child transactions</small>` + latest.map(h => `<div class="hist-item" style="padding:5px 0"><div class="hist-left"><span>${h.emoji}</span><div><div class="hist-title" style="font-size:0.81rem">${esc(h.desc)}</div><div class="hist-sub">${esc(h.cname)} · ${h.cat}</div></div></div><div class="hist-amt" style="font-size:0.82rem">₹${h.amt}</div></div>`).join('') : '';
-}
-
-/* ---------- Views & Trackers ---------- */
-function show(app) {
-  $('auth-view').hidden = app; $('app-view').hidden = !app;
-  $('sidebar').classList.toggle('active', app);
-  $('right-rail').classList.toggle('active', app);
-  $('app-shell').classList.toggle('app-active', app);
-  $('bnav').hidden = !app; $('top-add-btn').hidden = !app; $('fab-ai').hidden = !app;
-  if (!app) return;
-  const h = new Date().getHours(), first = me.name.split(' ')[0];
-  $('who').textContent = me.name;
-  $('h-me').textContent = `Good ${h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'}, ${first}`;
-  $('h-tagline').textContent = prefs.tagline || 'Your multi-color expense workspace, AI helper & family hub.';
-  $('s-name').value = me.name; $('s-upi').value = me.upi || '';
-  $('s-tagline').value = prefs.tagline || ''; $('s-ai-key').value = prefs.aiKey || '';
-  $('s-budget').value = store.get('hisaab.budget.' + me.id) || '';
-  renderPresetManager(); applyAppearance(); renderAi(); renderFamily(); renderRailRems(); showView(curView);
-}
-function showView(v) {
-  curView = v;
-  for (const x of ['dash','manage','friends','activity','ai','family','settings']) $(x).hidden = x !== v;
-  document.querySelectorAll('#sidebar .side-btn[data-view], #bnav button[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === v));
-  if (v === 'ai') renderAi();
-  if (v === 'family') renderFamily();
-}
-function renderPresetManager() {
-  $('s-preset-list').innerHTML = prefs.presets.map((p, i) => `<span class="preset-chip">${esc(p.desc)} <small>₹${p.amt}</small><button type="button" class="hist-act del" data-del-preset="${i}">✕</button></span>`).join('') || '<span class="card-sub">No presets yet.</span>';
-}
-function renderRailRems() {
-  $('rail-rems').innerHTML = prefs.reminders.map((r, i) => `<div class="rem-item"><div><strong>${esc(r.desc)}</strong><small>Day ${r.day} · ₹${r.amt}</small></div><button type="button" class="btn-primary btn-xs" data-log-rem="${i}">Log</button></div>`).join('') || '<span class="card-sub">No reminders.</span>';
-}
-
-function renderGroups() {
-  const has = groups.length > 0;
-  $('tracker-bar').hidden = !has; $('tracker-empty').hidden = has;
-  $('group-body').hidden = !has || !gid; $('btn-export-tracker').hidden = !has || !gid;
-  $('sb-tcount').textContent = groups.length;
-  $('g-pills').innerHTML = groups.map(g => `<button type="button" class="t-pill${String(g.id) === gid ? ' on' : ''}" data-gid="${g.id}"><span>${gEmoji(g)}</span><span>${esc(g.name)}</span><span class="t-kind">${g.type === 'individual' ? 'Solo' : 'Team'}</span></button>`).join('');
-  $('sb-trackers').innerHTML = groups.map(g => `<button type="button" class="side-btn sub${String(g.id) === gid && curView === 'manage' ? ' on' : ''}" data-gid="${g.id}" data-jump-manage><span>${gEmoji(g)} ${esc(g.name)}</span></button>`).join('') || '<span class="card-sub" style="padding:2px 8px">No trackers yet</span>';
-  $('q-grp').innerHTML = has ? groups.map(g => `<option value="${g.id}"${String(g.id) === gid ? ' selected' : ''}>${gEmoji(g)} ${esc(g.name)}</option>`).join('') : '<option value="">None</option>';
-  $('act-grp').innerHTML = '<option value="all">All trackers</option>' + groups.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('');
-  if (gid) $('squad-code').textContent = squadCode(gid);
-}
-function renderMembers() {
-  $('member-count').textContent = state.members.length;
-  $('members').innerHTML = state.members.map(m => `<li class="chip">${av(m.name, 'av-sm', String(m.id) === String(me.id))}${esc(m.name)}</li>`).join('');
-}
-function renderHistory() {
-  const q = ($('hist-q').value || '').trim().toLowerCase(), cf = $('hist-cat').value || 'all';
-  const list = [...state.entries].reverse().filter(e => (histFilter === 'all' || e.type === histFilter) && (cf === 'all' || e.cat === cf) && (!q || (e.type === 'expense' ? `${e.desc} ${e.cat} ${name(e.paidBy)}` : `payment ${name(e.from)} ${name(e.to)}`).toLowerCase().includes(q)));
-  $('history').innerHTML = list.length ? list.map(e => {
-    const mood = prefs.moods[e.id] ? ` <span class="badge accent">${esc(prefs.moods[e.id])}</span>` : '';
-    return e.type === 'expense'
-      ? `<li class="hist-item"><div class="hist-left">${catBadge(e.cat)}<div style="min-width:0"><div class="hist-title">${esc(e.desc)}${mood}</div><div class="hist-sub">${esc(e.cat)} · ${state.solo ? '' : `${esc(name(e.paidBy))} · ÷${e.split.length} · `}${esc(e.date)}</div></div></div><div class="hist-right"><div class="hist-amt">${fmt(e.amount)}</div><div class="hist-acts"><button class="hist-act" data-edit="${e.id}">Edit</button><button class="hist-act del" data-del="${e.id}">Del</button></div></div></li>`
-      : `<li class="hist-item"><div class="hist-left">${payBadge()}<div><div class="hist-title">Payment</div><div class="hist-sub">${esc(name(e.from))} → ${esc(name(e.to))} · ${esc(e.date)}</div></div></div><div class="hist-right"><div class="hist-amt settle">${fmt(e.amount)}</div><div class="hist-acts"><button class="hist-act del" data-del="${e.id}">Undo</button></div></div></li>`;
-  }).join('') : `<li class="empty-state"><strong>No entries</strong></li>`;
-}
-function renderResults() {
-  const s = settlements();
-  $('settle-sub').textContent = s.length ? `${s.length} payment${s.length > 1 ? 's' : ''} clear everything.` : 'Everyone is square! ✨';
-  $('settle').innerHTML = s.length ? s.map((p, i) => {
-    const link = upiLink(p.to, p.amount);
-    return `<div class="pay-item"><div class="pay-who">${av(name(p.from), 'av-sm')}${esc(name(p.from))} → ${esc(name(p.to))}</div><div class="pay-amt">${fmt(p.amount)}</div><div class="pay-acts">${link ? `<a class="btn btn-gold btn-xs" href="${link}">Pay UPI</a>` : ''}<button class="btn-outline-light btn-xs" data-paid="${i}">Mark paid</button><button class="btn-outline-light btn-xs" data-part="${i}">Part pay</button></div></div>`;
-  }).join('') : '';
-  $('tools').innerHTML = s.length ? '<button type="button" class="btn-gold btn-xs" data-share>WhatsApp</button><button type="button" class="btn-outline-light btn-xs" data-copy>Copy</button>' : '';
-  const n = balances(), exps = state.entries.filter(e => e.type === 'expense'), total = exps.reduce((t, e) => t + e.amount, 0), mine = n[String(me.id)] || 0;
-  $('stats').innerHTML = state.solo
-    ? `<div class="stat-box"><span>Total</span><strong>${fmt(total)}</strong></div><div class="stat-box"><span>Expenses</span><strong>${exps.length}</strong></div><div class="stat-box"><span>Average</span><strong>${fmt(exps.length ? Math.round(total / exps.length) : 0)}</strong></div><div class="stat-box"><span>Mode</span><strong>Solo</strong></div>`
-    : `<div class="stat-box"><span>Group spend</span><strong>${fmt(total)}</strong></div><div class="stat-box"><span>Your balance</span><strong class="${mine > 0 ? 'pos' : mine < 0 ? 'neg' : ''}">${mine >= 0 ? '+' : '−'}${fmt(Math.abs(mine))}</strong></div><div class="stat-box"><span>Payments left</span><strong>${s.length}</strong></div><div class="stat-box"><span>Avg item</span><strong>${fmt(exps.length ? Math.round(total / exps.length) : 0)}</strong></div>`;
-  const maxAbs = Math.max(1, ...state.members.map(m => Math.abs(n[m.id] || 0)));
-  $('balances').innerHTML = state.members.map(m => {
-    const v = n[m.id] || 0;
-    return `<div class="bal-row">${av(m.name)}<div><div style="font-weight:600;font-size:0.84rem">${esc(m.name)}</div>${v ? `<div class="bal-bar"><i class="${v > 0 ? 'pos' : 'neg'}" style="width:${Math.round(Math.abs(v) / maxAbs * 100)}%"></i></div>` : ''}</div>${v > 0 ? `<span class="badge pos">+${fmt(v)}</span>` : v < 0 ? `<span class="badge neg">−${fmt(-v)}</span>` : '<span class="badge">Settled</span>'}</div>`;
-  }).join('');
-  const cmap = {}; exps.forEach(e => cmap[e.cat] = (cmap[e.cat] || 0) + e.amount);
-  const cl = Object.entries(cmap).sort((a, b) => b[1] - a[1]);
-  $('t-cats').innerHTML = cl.length ? `<div class="rank-list">${cl.map(([c, v], i) => `<div><div class="rank-top"><strong>${esc(c)}</strong><span>${fmt(v)}</span></div><div class="track"><i style="width:${v / cl[0][1] * 100}%;background:${COLORS[i % COLORS.length]}"></i></div></div>`).join('')}</div>` : '<span class="card-sub">No expenses yet.</span>';
-  renderHistory();
-}
-
-/* ---------- Expense Modal ---------- */
-function renderExpenseForm(ms, isSolo, prefill = null) {
-  const f = $('exp-form'); $('exp-modal-title').textContent = editing ? 'Edit expense' : 'Add expense';
-  const gSel = !editing && groups.length > 1 ? `<div class="field"><label for="e-grp">Tracker</label><select id="e-grp">${groups.map(g => `<option value="${g.id}"${String(g.id) === String(expModalGroup) ? ' selected' : ''}>${gEmoji(g)} ${esc(g.name)}</option>`).join('')}</select></div>` : '';
-  if (!isSolo && ms.length < 2) { f.innerHTML = gSel + '<div class="empty-state"><strong>Add a friend first</strong></div>'; return; }
-  const cats = Object.keys(CAT_META).map(c => `<option>${c}</option>`).join('');
-  f.innerHTML = `${gSel}<div class="field"><label for="e-desc">Description</label><input id="e-desc" type="text" required></div>
-    <div class="field-row three"><div><label for="e-amt">₹ Amount</label><input id="e-amt" type="number" min="0.01" step="0.01" required></div><div><label for="e-cat">Category</label><select id="e-cat">${cats}</select></div><div><label for="e-mood">Mood</label><select id="e-mood"><option value="">None</option><option>✨ Worth it</option><option>🫶 Essential</option><option>💀 Impulse</option><option>💅 Treat</option><option>😭 Regret</option></select></div></div>
-    <div class="field"${isSolo ? ' hidden' : ''}><label for="e-paid">Paid by</label><select id="e-paid">${ms.map(m => `<option value="${m.id}"${String(m.id) === String(me.id) ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select></div>
-    <div class="field"${isSolo ? ' hidden' : ''}><label>Split between</label><div class="checks">${ms.map(m => `<label><input type="checkbox" name="split" value="${m.id}" checked>${esc(m.name)}</label>`).join('')}</div></div>
-    <div class="field"${isSolo ? ' hidden' : ''}><label for="e-mode">How to split</label><select id="e-mode"><option value="equal">Equally</option><option value="exact">Exact ₹</option><option value="percent">Percent %</option><option value="shares">Shares</option></select><div class="vals" id="e-vals"></div><div class="split-hint" id="e-hint" hidden></div></div>
-    <p class="err" id="e-err"></p><div class="modal-acts"><button type="button" class="btn-ghost" data-close="exp-modal">Cancel</button><button type="submit" class="btn-primary">${editing ? 'Save' : 'Add'}</button></div>`;
-  f._members = ms; f._solo = isSolo;
-  if (editing) {
-    $('e-desc').value = editing.desc; $('e-cat').value = editing.cat; $('e-amt').value = editing.amount / 100; $('e-paid').value = editing.paidBy;
-    $('e-mood').value = prefs.moods[editing.id] || '';
-    f.querySelectorAll('input[name=split]').forEach(x => x.checked = editing.split.includes(x.value));
-    const v = editing.split.map(id => editing.shares[id]);
-    $('e-mode').value = Math.max(...v) - Math.min(...v) <= 1 ? 'equal' : 'exact';
-    renderValues(Object.fromEntries(editing.split.map(id => [id, editing.shares[id] / 100])));
-  } else if (prefill) {
-    if (prefill.desc) $('e-desc').value = prefill.desc; if (prefill.amt) $('e-amt').value = prefill.amt; if (prefill.cat) $('e-cat').value = prefill.cat; if (prefill.mood) $('e-mood').value = prefill.mood;
-  }
-}
-function renderValues(preset) {
-  const f = $('exp-form'), box = $('e-vals'), sm = $('e-mode'); if (!box || !sm) return;
-  const old = preset || {}; if (!preset) box.querySelectorAll('input').forEach(x => old[x.dataset.id] = x.value);
-  const ms = f._members || state.members, mn = id => (ms.find(m => String(m.id) === String(id)) || { name: 'Someone' }).name;
-  box.innerHTML = sm.value === 'equal' ? '' : [...f.querySelectorAll('input[name=split]:checked')].map(x => `<label>${esc(mn(x.value))}<input type="number" min="0.01" step="0.01" data-id="${x.value}" value="${esc(old[x.value] || (sm.value === 'shares' ? 1 : ''))}" required></label>`).join('');
-  updateSplitHint();
-}
-function updateSplitHint() {
-  const h = $('e-hint'), f = $('exp-form'); if (!h || f._solo) return;
-  const sm = $('e-mode').value, ck = [...f.querySelectorAll('input[name=split]:checked')], amt = Math.round((parseFloat($('e-amt').value) || 0) * 100);
-  if (!ck.length) { h.hidden = false; h.className = 'split-hint bad'; h.textContent = 'Pick at least one person.'; return; }
-  if (sm === 'equal') { h.hidden = !(amt > 0); h.className = 'split-hint ok'; h.textContent = `~${fmt(Math.round(amt / ck.length))} each`; return; }
-  const sumV = [...$('e-vals').querySelectorAll('input')].reduce((a, x) => a + (parseFloat(x.value) || 0), 0);
-  h.hidden = false;
-  if (sm === 'exact') { const d = amt - Math.round(sumV * 100); h.className = 'split-hint ' + (d === 0 && amt > 0 ? 'ok' : 'bad'); h.textContent = d === 0 ? 'Matches total ✓' : d > 0 ? `${fmt(d)} left` : `${fmt(-d)} over`; }
-  else if (sm === 'percent') { const d = Math.round((100 - sumV) * 100) / 100; h.className = 'split-hint ' + (d === 0 ? 'ok' : 'bad'); h.textContent = d === 0 ? '100% ✓' : `${Math.abs(d)}% ${d > 0 ? 'left' : 'over'}`; }
-  else { h.className = 'split-hint'; h.textContent = sumV > 0 && amt > 0 ? `${fmt(Math.round(amt / sumV))}/share` : 'Enter share weights.'; }
-}
-async function openExpenseModal(editEntry = null, prefill = null) {
-  if (!groups.length) { openModal('tracker-modal'); return; }
-  editing = editEntry; expModalGroup = gid || String(groups[0].id);
-  const d = state.members.length && expModalGroup === gid ? null : await api('/groups/' + expModalGroup);
-  renderExpenseForm(d ? d.members.map(m => ({ id: String(m.id), name: m.name, upi: m.upi || '' })) : state.members, d ? d.group.type === 'individual' : state.solo, prefill);
-  openModal('exp-modal');
-}
-
-/* ---------- Dashboard ---------- */
-const sum = (l, k = 'share') => l.reduce((t, r) => t + Number(r[k]), 0);
-const groupBy = (l, k) => { const o = {}; l.forEach(r => o[r[k]] = (o[r[k]] || 0) + Number(r.share)); return Object.entries(o).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]); };
-const PERIODS = {
-  day: ['Today', () => new Date().setHours(0,0,0,0)],
-  week: ['This week', () => { const d = new Date(); d.setHours(0,0,0,0); return d.setDate(d.getDate() - (d.getDay() + 6) % 7); }],
-  month: ['This month', () => new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime()],
-  q: ['90 days', () => Date.now() - 90 * 864e5],
-  year: ['1 year', () => Date.now() - 365 * 864e5]
-};
-function renderMine() {
-  $('quick-form').hidden = !prefs.widgets.quick || !groups.length;
-  $('vibe-banner').hidden = !prefs.widgets.vibe;
-  $('periods').innerHTML = Object.entries(PERIODS).map(([k, v]) => `<button type="button" class="pill${k === period ? ' on' : ''}" data-period="${k}">${v[0]}</button>`).join('');
-  const from = PERIODS[period][1](), list = rows.filter(r => new Date(r.ts) >= from);
-  const share = sum(list), paid = sum(list, 'paid'), days = Math.max(1, Math.ceil((Date.now() - from) / 864e5)), avg = Math.round(share / days);
-  const prev = sum(rows.filter(r => { const t = new Date(r.ts).getTime(); return t < from && t >= from - (Date.now() - from); }));
-  const ch = period !== 'year' && prev ? Math.round((share - prev) / prev * 100) : null;
-  const cats = groupBy(list, 'cat'), grps = groupBy(list, 'grp');
-  const big = list.length ? list.reduce((a, b) => Number(b.share) > Number(a.share) ? b : a) : null;
-  const now = new Date(), daysInM = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-  const mShare = sum(rows.filter(r => new Date(r.ts) >= PERIODS.month[1]()));
-  const pace = Math.round(mShare / Math.max(1, now.getDate()) * daysInM);
-  $('pace-info').innerHTML = `Projected month-end: <strong>${fmt(pace)}</strong>`;
-
-  $('hero-slot').innerHTML = `<div class="hero-card"><div class="hero-top"><span>Your share · ${PERIODS[period][0].toLowerCase()}</span>${ch === null ? '' : `<span class="hero-delta">${ch > 0 ? '↑' : '↓'} ${Math.abs(ch)}%</span>`}</div><div class="hero-amt">${fmt(share)}</div><div class="hero-sub"><span>Paid <b>${fmt(paid)}</b></span><span>Avg/day <b>${fmt(avg)}</b></span><span>${list.length} items</span></div></div>`;
-
-  const maxB = Number(store.get('hisaab.budget.' + me.id)) * 100;
-  $('budget-slot').innerHTML = !maxB
-    ? `<div class="stat-tile is-warn" data-view="settings"><div class="stat-tile-top"><span>Monthly budget</span><span>Set →</span></div><div class="stat-tile-val" style="font-size:1.15rem">Tap to set</div><div class="card-sub">Pace: ${fmt(pace)} est.</div></div>`
-    : `<div class="stat-tile is-warn" data-view="settings"><div class="stat-tile-top"><span>Budget</span><span class="badge ${mShare > maxB ? 'neg' : 'pos'}">${Math.round(mShare / maxB * 100)}%</span></div><div class="stat-tile-val">${mShare > maxB ? '−' + fmt(mShare - maxB) : fmt(maxB - mShare)}</div><div class="meter"><i class="${mShare > maxB ? 'over' : mShare / maxB > 0.8 ? 'warn' : ''}" style="width:${Math.min(100, Math.round(mShare / maxB * 100))}%"></i></div></div>`;
-
-  let h = '';
-  if (prefs.widgets.kpis) {
-    const byD = [0,0,0,0,0,0,0]; list.forEach(r => byD[new Date(r.ts).getDay()] += Number(r.share));
-    const topD = share ? ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][byD.indexOf(Math.max(...byD))] : '—';
-    h += `<div class="kpi-strip">
-      <div class="kpi c1"><span>You paid</span><b>${fmt(paid)}</b></div>
-      <div class="kpi c2"><span>Daily avg</span><b>${fmt(avg)}</b></div>
-      <div class="kpi c3"><span>Avg item</span><b>${list.length ? fmt(Math.round(share / list.length)) : '₹0'}</b></div>
-      <div class="kpi c4"><span>Top category</span><b>${cats[0] ? esc(cats[0][0]) : '—'}</b></div>
-      <div class="kpi c5"><span>Biggest</span><b>${big ? fmt(Number(big.share)) : '—'}</b></div>
-      <div class="kpi c6"><span>Peak day</span><b>${topD}</b></div>
-    </div>`;
-  }
-
-  let lCol = '', rCol = '';
-  if (prefs.widgets.trend && share) {
-    const b = [], d = new Date(from); d.setHours(0,0,0,0); if (period === 'year') d.setDate(1);
-    const end = period === 'day' ? new Date(from).setHours(23,59,59,999) : Date.now();
-    while (d <= end) { const st = new Date(d); if (period === 'day') d.setHours(d.getHours()+1); else if (period === 'year') d.setMonth(d.getMonth()+1); else d.setDate(d.getDate()+(period==='q'?7:1)); b.push({ st, v: sum(list.filter(r => new Date(r.ts)>=st && new Date(r.ts)<d)) }); }
-    const max = Math.max(1, ...b.map(x => x.v));
-    const lb = x => period === 'day' ? x.st.toLocaleTimeString('en-IN',{hour:'numeric'}) : x.st.toLocaleDateString('en-IN', period==='year'?{month:'short'}:{day:'numeric',month:'short'});
-    lCol += `<div class="card"><div class="card-head"><h2>Spending trend</h2><span class="badge accent">Peak ${fmt(max > 1 ? max : 0)}</span></div><div class="bar-chart">${b.map(x => `<div class="bar-col"><i style="height:${x.v/max*100}%"></i><span class="bar-tip">${lb(x)} · ${fmt(x.v)}</span></div>`).join('')}</div><div class="chart-axis"><span>${lb(b[0])}</span><span>${lb(b[b.length-1])}</span></div></div>`;
-  }
-  if (prefs.widgets.months && rows.length) {
-    const ml = [5,4,3,2,1,0].map(k => { const f = new Date(now.getFullYear(),now.getMonth()-k,1), t = new Date(now.getFullYear(),now.getMonth()-k+1,1); return { l: f.toLocaleDateString('en-IN',{month:'short'}), v: sum(rows.filter(r=>new Date(r.ts)>=f&&new Date(r.ts)<t)), now: k===0 }; });
-    const mm = Math.max(1, ...ml.map(x => x.v));
-    lCol += `<div class="card"><div class="card-head"><h2>6-month trend</h2></div><div class="month-cols">${ml.map(x=>`<div class="m-col${x.now?' now':''}"><span class="m-val">${x.v?fmtCompact(x.v):'—'}</span><div class="m-bar-wrap"><div class="m-bar" style="height:${x.v?Math.max(6,x.v/mm*100):2}%"></div></div><span class="m-lbl">${x.l}</span></div>`).join('')}</div></div>`;
-  }
-  if (prefs.widgets.donut && share) {
-    let at = 0; const st = cats.map((x, i) => { const f = at; at += x[1]/share*100; return `${COLORS[i%COLORS.length]} ${f}% ${at}%`; });
-    rCol += `<div class="card"><div class="card-head"><h2>Where it went</h2></div><div class="donut-wrap"><div class="donut" style="background:conic-gradient(${st.join(',')})"><div class="donut-hole"><b>${fmtCompact(share)}</b><small>Share</small></div></div><div class="legend">${cats.slice(0,6).map((x,i)=>`<div class="leg-row"><span class="leg-dot" style="background:${COLORS[i%COLORS.length]}"></span><span>${esc(x[0])}</span><span class="leg-val">${fmt(x[1])}<small>${Math.round(x[1]/share*100)}%</small></span></div>`).join('')}</div></div></div>`;
-  }
-  if (prefs.widgets.rank && grps.length) {
-    rCol += `<div class="card"><div class="card-head"><h2>By tracker</h2></div><div class="rank-list">${grps.map((x,i)=>`<div><div class="rank-top"><strong>${esc(x[0])}</strong><span>${fmt(x[1])}</span></div><div class="track"><i style="width:${x[1]/grps[0][1]*100}%;background:${COLORS[i%COLORS.length]}"></i></div></div>`).join('')}</div></div>`;
-  }
-  if (lCol || rCol) h += `<div class="dash-main" style="${!lCol||!rCol?'grid-template-columns:1fr':''}">${lCol?`<div class="dash-col">${lCol}</div>`:''}${rCol?`<div class="dash-col">${rCol}</div>`:''}</div>`;
-
-  let ut = '';
-  if (prefs.widgets.presets) ut += `<div class="card"><div class="card-head"><h2>Quick presets</h2><button type="button" class="btn-soft btn-xs" data-add-preset>+ New</button></div><div class="preset-grid">${prefs.presets.map((p,i)=>`<button type="button" class="preset-chip" data-use-preset="${i}">${esc(p.desc)} <small>₹${p.amt}</small></button>`).join('')}</div></div>`;
-  if (prefs.widgets.moods) {
-    const mc = {}; Object.values(prefs.moods).forEach(m => mc[m] = (mc[m] || 0) + 1);
-    const ml = Object.entries(mc).sort((a,b) => b[1]-a[1]);
-    ut += `<div class="card"><div class="card-head"><h2>Spending moods</h2><span class="badge violet">Gen-Z</span></div><div class="preset-grid">${ml.length ? ml.map(([m,c])=>`<span class="badge accent">${esc(m)} · ${c}</span>`).join('') : '<span class="card-sub">Tag expenses with moods (Worth it, Impulse…) when logging!</span>'}</div></div>`;
-  }
-  ut += `<div class="card"><div class="card-head"><h2>Family pulse</h2><button type="button" class="link" data-view="family">Manage →</button></div><div style="display:grid;gap:4px">${family.children.map(c=>`<div class="rem-item" style="margin:0"><span>${c.emoji} <strong>${esc(c.name)}</strong></span><span class="badge ${c.spentMonth>c.allowance?'neg':'pos'}">₹${c.spentMonth} / ₹${c.allowance}</span></div>`).join('')}</div></div>`;
-  h += `<div class="util-grid">${ut}</div>`;
-
-  const rec = [...list].sort((a,b)=>new Date(b.ts)-new Date(a.ts)).slice(0,6);
-  if (prefs.widgets.latest && rec.length) {
-    h += `<div class="card"><div class="card-head"><h2>Latest expenses</h2><button type="button" class="link" data-view="activity">See all →</button></div><ul class="hist" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));column-gap:18px">${rec.map(r=>`<li class="hist-item"><div class="hist-left">${catBadge(r.cat)}<div><div class="hist-title">${esc(r.descr)}</div><div class="hist-sub">${esc(r.grp)} · ${dstr(r.ts)}</div></div></div><div class="hist-amt">${fmt(Number(r.share))}</div></li>`).join('')}</ul></div>`;
-  }
-  $('mine').innerHTML = h;
-  refreshVibes();
-}
-
-function renderActivity() {
-  if (!lastOverview) return;
-  const o = lastOverview, who = (g, id) => (o.members.find(m=>m.gid===g&&m.id===id)||{name:'Someone'}).name, tr = id => (o.groups.find(g=>g.id===id)||{name:'Tracker'}).name;
-  const q = ($('act-q').value||'').trim().toLowerCase(), gf = $('act-grp').value||'all';
-  const all = [...o.expenses.map(e=>({...e,kind:'expense',title:e.descr,sub:who(e.gid,e.paidBy)+' paid',tName:tr(e.gid)})), ...o.settlements.map(s=>({...s,kind:'settle',title:'Payment',sub:who(s.gid,s.from)+' → '+who(s.gid,s.to),tName:tr(s.gid)}))]
-    .sort((a,b)=>new Date(b.ts)-new Date(a.ts)).slice(0,120).filter(x=>(gf==='all'||String(x.gid)===gf)&&(actFilter==='all'||x.kind===actFilter)&&(!q||`${x.title} ${x.sub} ${x.tName}`.toLowerCase().includes(q)));
-  let ld = '', out = '';
-  for (const x of all) { const dk = dayKey(x.ts); if (dk!==ld) { ld = dk; out += `<div class="day-label">${dk}</div>`; } out += `<div class="hist-item"><div class="hist-left">${x.kind==='settle'?payBadge():catBadge('Other')}<div><div class="hist-title">${esc(x.title)}</div><div class="hist-sub"><span class="badge" style="margin-right:4px">${esc(x.tName)}</span>${esc(x.sub)}</div></div></div><div class="hist-amt${x.kind==='settle'?' settle':''}">${fmt(x.amount)}</div></div>`; }
-  $('timeline').innerHTML = out || '<div class="empty-state">No matching activity</div>';
-}
-
-function renderOverview(o) {
-  lastOverview = o; const my = String(me.id), friends = {}; let owed = 0, owe = 0;
-  for (const g of o.groups) {
-    const n = {}, people = o.members.filter(m=>m.gid===g.id); people.forEach(m=>n[m.id]=0);
-    const ids = new Set(); o.expenses.filter(e=>e.gid===g.id).forEach(e=>{n[e.paidBy]=(n[e.paidBy]||0)+e.amount;ids.add(e.id);});
-    o.splits.filter(s=>ids.has(s.eid)).forEach(s=>{n[s.uid]=(n[s.uid]||0)-s.share;});
-    o.settlements.filter(s=>s.gid===g.id).forEach(s=>{n[s.from]=(n[s.from]||0)+s.amount;n[s.to]=(n[s.to]||0)-s.amount;});
-    if ((n[my]||0)>0) owed += n[my]; else owe -= (n[my]||0);
-    people.filter(m=>String(m.id)!==my).forEach(m=>{const f=friends[m.id]=friends[m.id]||{name:m.name,groups:[],net:0};f.groups.push(g.name);});
-    for (const p of plan(n)) { if (p.to===my&&friends[p.from]) friends[p.from].net+=p.amount; if (p.from===my&&friends[p.to]) friends[p.to].net-=p.amount; }
-  }
-  $('owed-tile').innerHTML = `<div class="stat-tile is-pos" data-view="friends"><div class="stat-tile-top"><span>You are owed</span><span>↙</span></div><div class="stat-tile-val">${fmt(owed)}</div><div class="card-sub">View friends →</div></div>`;
-  $('owe-tile').innerHTML = `<div class="stat-tile is-neg" data-view="friends"><div class="stat-tile-top"><span>You owe</span><span>↗</span></div><div class="stat-tile-val">${fmt(owe)}</div><div class="card-sub">Settle up →</div></div>`;
-  cachedFriends = Object.values(friends).sort((a,b)=>Math.abs(b.net)-Math.abs(a.net));
-  $('friends-summary').textContent = `${cachedFriends.length} friends`;
-  $('friend-list').innerHTML = cachedFriends.length ? `<div class="friends-grid">${cachedFriends.map(f=>`<div class="friend-card"><div style="display:flex;align-items:center;gap:9px">${av(f.name,'av-lg')}<div><strong>${esc(f.name)}</strong><div style="display:flex;gap:3px;flex-wrap:wrap;margin-top:2px">${f.groups.map(gn=>`<span class="badge">${esc(gn)}</span>`).join('')}</div></div></div>${f.net>0?`<span class="badge pos">+${fmt(f.net)}</span>`:f.net<0?`<span class="badge neg">−${fmt(-f.net)}</span>`:'<span class="badge">Settled</span>'}</div>`).join('')}</div>` : '<div class="card empty-state">No friends yet.</div>';
-  renderActivity(); refreshVibes();
-}
-
-async function loadStats() { const [r, o] = await Promise.all([api('/stats'), api('/overview')]); rows = r; renderMine(); renderOverview(o); }
-async function loadGroup() {
-  const d = await api('/groups/' + gid);
-  state.members = d.members.map(m => ({ id: String(m.id), name: m.name, upi: m.upi || '' }));
-  state.entries = [...d.expenses.map(e=>({id:'e'+e.id,rid:e.id,shares:e.shares,type:'expense',desc:e.desc,cat:e.cat,amount:e.amount,paidBy:String(e.paidBy),split:e.split.map(String),ts:e.ts,date:dstr(e.ts)})), ...d.settlements.map(s=>({id:'s'+s.id,rid:s.id,type:'settle',from:String(s.from),to:String(s.to),amount:s.amount,ts:s.ts,date:dstr(s.ts)}))].sort((a,b)=>a.ts<b.ts?-1:1);
-  state.solo = d.group.type === 'individual';
-  $('btn-tracker-settings').hidden = String(d.group.createdBy) !== String(me.id);
-  $('g-rename').value = d.group.name; editTrEmoji = gEmoji(d.group); renderThemeControls();
-  $('settle-card').hidden = state.solo; $('bal-card').hidden = state.solo; $('people-card').hidden = state.solo;
-  $('group-body').hidden = false; $('squad-code').textContent = squadCode(gid);
-  renderMembers(); renderResults(); await loadStats();
-}
-async function loadGroups() {
-  groups = await api('/groups');
-  if (!groups.some(g => String(g.id) === gid)) gid = groups[0] ? String(groups[0].id) : null;
-  store.set('hisaab.gid', gid); renderGroups();
-  if (gid) await loadGroup(); else await loadStats();
-}
-async function boot() {
-  if (location.hash.startsWith('#reset=')) { show(false); $('auth-form').hidden = $('forgot').hidden = $('auth-tabs').hidden = true; $('h-auth').textContent = 'Reset password'; $('reset-form').hidden = false; return; }
-  if (!token) return show(false);
-  try { me = await api('/me'); } catch { return show(false); }
-  show(true); try { await loadGroups(); } catch (e) { toast(e.message); }
-}
-
-/* ---------- Events ---------- */
-let step = 1;
-function setStep(n) { step = n; const code = n===2; document.querySelectorAll('#auth-form > .field').forEach(x=>x.hidden=code||(x.hasAttribute('data-reg')&&mode==='login')); $('auth-tabs').hidden=$('forgot').hidden=code; $('code-step').hidden=$('code-acts').hidden=!code; $('auth-btn').textContent=mode==='login'?'Log in':code?'Verify':'Send code'; }
-$('auth-tabs').addEventListener('click', ev => { const t = ev.target.closest('button[data-mode]'); if (!t) return; mode = t.dataset.mode; document.querySelectorAll('#auth-tabs button').forEach(x=>x.classList.toggle('on',x===t)); setStep(1); });
-$('back').addEventListener('click', () => setStep(1));
-$('resend').addEventListener('click', async () => { await api('/register/code','POST',{email:$('a-email').value}); toast('Code resent'); });
-$('auth-form').addEventListener('submit', ev => { ev.preventDefault(); run(ev.target,'auth-err',async()=>{ if(mode==='register'&&step===1){await api('/register/code','POST',{email:$('a-email').value});setStep(2);return;} const b={email:$('a-email').value,password:$('a-pw').value}; if(mode==='register'){b.name=$('a-name').value;b.upi=$('a-upi').value;b.code=$('a-code').value.trim();} const d=await api(mode==='login'?'/login':'/register','POST',b); setToken(d.token); await boot(); }); });
-$('forgot').addEventListener('click', () => $('forgot-form').hidden = !$('forgot-form').hidden);
-$('forgot-form').addEventListener('submit', ev => { ev.preventDefault(); run(ev.target,'f-err',async()=>{await api('/forgot','POST',{email:$('f-email').value});$('f-err').textContent='Reset link sent.';}); });
-$('reset-form').addEventListener('submit', ev => { ev.preventDefault(); run(ev.target,'r-err',async()=>{await api('/reset','POST',{token:location.hash.slice(7),password:$('r-pw').value});setToken(null);location.reload();}); });
-
-$('brand-home').addEventListener('click', () => me && showView('dash'));
-$('btn-drawer').addEventListener('click', () => openDrawer($('drawer').hidden));
-$('drawer-close').addEventListener('click', () => openDrawer(false));
-$('drawer-bg').addEventListener('click', () => openDrawer(false));
-$('logout').addEventListener('click', () => { setToken(null); groups=[]; rows=[]; lastOverview=null; show(false); });
-$('vibe-sel').addEventListener('change', ev => { prefs.vibe = ev.target.value; savePrefs(); refreshVibes(); });
-$('btn-next-vibe').addEventListener('click', () => { vibeIdx++; refreshVibes(); });
-$('rail-next-vibe').addEventListener('click', () => { vibeIdx++; refreshVibes(); });
-$('sb-new-t').addEventListener('click', () => openModal('tracker-modal'));
-$('rail-add-rem').addEventListener('click', () => openModal('rem-modal'));
-$('btn-regen-code').addEventListener('click', () => { if (!gid) return; delete prefs.codes[gid]; $('squad-code').textContent = squadCode(gid); toast('New Gen-Z code generated!'); });
-$('btn-copy-code').addEventListener('click', async () => { if (navigator.clipboard) { await navigator.clipboard.writeText(`Join my RiSplit squad! Code: ${$('squad-code').textContent}`); toast('Squad code copied ✨'); } });
-$('btn-save-ai').addEventListener('click', () => { prefs.aiKey = $('s-ai-key').value.trim(); savePrefs(); toast('AI settings saved'); });
-$('ai-clear-btn').addEventListener('click', () => { aiHistory = [{ role: 'bot', text: 'Chat cleared! Ready when you are ✨' }]; saveAi(); renderAi(); });
-
-// Global top search or AI shortcut
-$('global-q').addEventListener('keydown', ev => {
-  if (ev.key !== 'Enter') return;
-  const val = ev.target.value.trim(); if (!val) return;
-  if (val.includes('?') || /^(who|roast|log|budget|save|kid|parent|check)/i.test(val)) { showView('ai'); askAi(val); ev.target.value = ''; }
-  else { showView('activity'); $('act-q').value = val; renderActivity(); }
-});
-
-// AI forms
-document.querySelectorAll('form[data-ai-form]').forEach(f => f.addEventListener('submit', ev => {
-  ev.preventDefault(); const inp = f.querySelector('input'), q = inp.value.trim(); if (!q) return; inp.value = ''; askAi(q);
-}));
-
-// Family / Parental controls events
-$('btn-toggle-role').addEventListener('click', () => {
-  if (family.role === 'parent') { family.role = 'child'; saveFamily(); renderFamily(); toast('Switched to Child View 🔒'); }
-  else askPin(() => { family.role = 'parent'; saveFamily(); renderFamily(); toast('Parent Mode unlocked ✓'); });
-});
-$('btn-role-fam').addEventListener('click', () => $('btn-toggle-role').click());
-$('btn-unlock-parent').addEventListener('click', () => askPin(() => { family.role = 'parent'; saveFamily(); renderFamily(); toast('Parent Mode unlocked ✓'); }));
-$('btn-change-pin').addEventListener('click', () => askPin(() => { const np = prompt('Enter new 4-digit Parent PIN:'); if (np && /^\d{4,6}$/.test(np)) { family.pin = np; saveFamily(); toast('PIN updated'); } }, 'Verify current PIN', 'Enter current PIN to change it.'));
-$('pin-form').addEventListener('submit', ev => {
-  ev.preventDefault();
-  if ($('pin-input').value === family.pin) { closeModal('pin-modal'); if (pinCallback) { pinCallback(); pinCallback = null; } }
-  else $('pin-err').textContent = 'Wrong PIN (demo default: 1234)';
-});
-$('btn-add-child').addEventListener('click', () => openModal('child-modal'));
-$('child-form').addEventListener('submit', ev => {
-  ev.preventDefault();
-  family.children.push({ id: 'c' + Date.now(), name: $('ch-name').value.trim(), age: Number($('ch-age').value), emoji: ['🧒','👧','👦','🎒'][Math.floor(Math.random()*4)], allowance: Number($('ch-allow').value), dailyLimit: Number($('ch-daily').value), approveOver: Number($('ch-ap').value), blocked: ['Fun'], spentMonth: 0, spentToday: 0, history: [] });
-  saveFamily(); ev.target.reset(); closeModal('child-modal'); renderFamily(); if (me) renderMine(); toast('Child account added');
-});
-$('child-exp-form').addEventListener('submit', ev => {
-  ev.preventDefault();
-  const c = family.children.find(x => x.id === $('ce-child').value); if (!c) return;
-  const amt = Number($('ce-amt').value), cat = $('ce-cat').value, desc = $('ce-desc').value.trim();
-  const reasons = [];
-  if (c.blocked.includes(cat)) reasons.push(`Blocked category (${cat})`);
-  if (amt > c.approveOver) reasons.push(`Over ₹${c.approveOver} threshold`);
-  if (c.spentToday + amt > c.dailyLimit) reasons.push(`Exceeds ₹${c.dailyLimit} daily cap`);
-  if (reasons.length) {
-    family.approvals.unshift({ id: 'ap' + Date.now(), childId: c.id, desc, cat, amt, reason: reasons.join(' · '), ts: new Date().toISOString() });
-    saveFamily(); ev.target.reset(); renderFamily(); toast('⚠️ Flagged! Sent to Parent Approvals');
-  } else {
-    c.spentMonth += amt; c.spentToday += amt; c.history.unshift({ desc, cat, amt, ts: new Date().toISOString(), status: 'ok' });
-    saveFamily(); ev.target.reset(); renderFamily(); if (me) renderMine(); toast(`Logged ₹${amt} for ${c.name} ✓`);
-  }
-});
-
-// Quick log + forms
-$('quick-form').addEventListener('submit', ev => { ev.preventDefault(); run(ev.target,null,async()=>{
-  const tg = $('q-grp').value; if (!tg) throw new Error('Create a tracker first.');
-  const amount = Math.round(parseFloat($('q-amt').value)*100), d = await api('/groups/'+tg);
-  const split = d.group.type==='individual'?[Number(me.id)]:d.members.map(m=>m.id);
-  const res = await api('/groups/'+tg+'/expenses','POST',{desc:$('q-desc').value,cat:$('q-cat').value,amount,paidBy:Number(me.id),split,mode:'equal',values:{}});
-  if ($('q-mood').value && res.id) { prefs.moods['e'+res.id] = $('q-mood').value; savePrefs(); }
-  $('q-desc').value=''; $('q-amt').value=''; $('q-mood').value='';
-  if (String(tg)===gid) await loadGroup(); else await loadStats(); toast('Logged ✓');
-}); });
-$('q-more').addEventListener('click', () => openExpenseModal(null,{desc:$('q-desc').value,amt:$('q-amt').value,cat:$('q-cat').value,mood:$('q-mood').value}));
-$('g-form').addEventListener('submit', ev => { ev.preventDefault(); run(ev.target,'g-modal-err',async()=>{ const type=ev.target.querySelector('input[name="g-type"]:checked').value; const d=await api('/groups','POST',{name:$('g-name').value,type}); prefs.gmeta[d.id]=newTrEmoji; savePrefs(); gid=String(d.id); ev.target.reset(); closeModal('tracker-modal'); showView('manage'); await loadGroups(); toast('Tracker created'); }); });
-$('rename-form').addEventListener('submit', ev => { ev.preventDefault(); run(ev.target,'rn-err',async()=>{ await api('/groups/'+gid,'PATCH',{name:$('g-rename').value}); prefs.gmeta[gid]=editTrEmoji; savePrefs(); closeModal('tset-modal'); await loadGroups(); toast('Saved'); }); });
-$('g-delete').addEventListener('click', async()=>{ if(!(await askConfirm('Delete tracker?','Removes all data for everyone.')))return; await api('/groups/'+gid,'DELETE'); closeModal('tset-modal'); gid=null; await loadGroups(); toast('Deleted'); });
-$('member-form').addEventListener('submit', ev => { ev.preventDefault(); run(ev.target,'m-err',async()=>{ await api('/groups/'+gid+'/members','POST',{email:$('m-email').value}); ev.target.reset(); await loadGroup(); toast('Member added'); }); });
-$('exp-form').addEventListener('change', async ev => { if(ev.target.id==='e-grp'){expModalGroup=ev.target.value;const d=await api('/groups/'+expModalGroup);renderExpenseForm(d.members.map(m=>({id:String(m.id),name:m.name,upi:m.upi||''})),d.group.type==='individual');return;} if(ev.target.name==='split'||ev.target.id==='e-mode')renderValues(); });
-$('exp-form').addEventListener('input', ev => { if(ev.target.id==='e-amt'||ev.target.closest('#e-vals')) updateSplitHint(); });
-$('exp-form').addEventListener('submit', ev => { ev.preventDefault(); run(ev.target,'e-err',async()=>{
-  const f=ev.target, isSolo=!!f._solo, amount=Math.round(parseFloat($('e-amt').value)*100), split=isSolo?[Number(me.id)]:[...f.querySelectorAll('input[name=split]:checked')].map(x=>Number(x.value));
-  const values=Object.fromEntries([...$('e-vals').querySelectorAll('input')].map(x=>[x.dataset.id,Number(x.value)]));
-  const tg=editing?gid:(expModalGroup||gid);
-  const res=await api(editing?'/expenses/'+editing.rid:'/groups/'+tg+'/expenses',editing?'PUT':'POST',{desc:$('e-desc').value,cat:$('e-cat').value,amount,paidBy:isSolo?Number(me.id):Number($('e-paid').value),split,mode:isSolo?'equal':$('e-mode').value,values});
-  const key = editing ? editing.id : (res.id ? 'e'+res.id : null);
-  if (key && $('e-mood').value) { prefs.moods[key] = $('e-mood').value; savePrefs(); }
-  editing=null; closeModal('exp-modal'); if(gid!==String(tg)){gid=String(tg);renderGroups();} await loadGroup(); toast('Saved ✓');
-}); });
-$('part-form').addEventListener('submit', ev=>{ev.preventDefault();run(ev.target,'part-err',async()=>{const a=Math.round(Number($('part-amt').value)*100);await api('/groups/'+gid+'/settlements','POST',{from:Number(partTarget.from),to:Number(partTarget.to),amount:a});closeModal('part-modal');await loadGroup();toast('Recorded');});});
-$('part-half').addEventListener('click',()=>partTarget&&($('part-amt').value=(Math.round(partTarget.amount/2)/100).toFixed(2)));
-$('part-full').addEventListener('click',()=>partTarget&&($('part-amt').value=(partTarget.amount/100).toFixed(2)));
-$('preset-form').addEventListener('submit',ev=>{ev.preventDefault();prefs.presets.push({desc:$('pr-desc').value.trim(),amt:Number($('pr-amt').value),cat:$('pr-cat').value});savePrefs();ev.target.reset();closeModal('preset-modal');renderPresetManager();renderMine();toast('Preset saved');});
-$('rem-form').addEventListener('submit',ev=>{ev.preventDefault();prefs.reminders.push({desc:$('rm-desc').value.trim(),amt:Number($('rm-amt').value),day:Number($('rm-day').value),cat:$('rm-cat').value});savePrefs();ev.target.reset();closeModal('rem-modal');renderRailRems();toast('Reminder added');});
-$('me-form').addEventListener('submit',ev=>{ev.preventDefault();run(ev.target,'s-err',async()=>{await api('/me','PATCH',{name:$('s-name').value,upi:$('s-upi').value});prefs.tagline=$('s-tagline').value.trim();savePrefs();store.set('hisaab.budget.'+me.id,$('s-budget').value||null);me=await api('/me');show(true);renderMine();toast('Saved');});});
-$('pw-form').addEventListener('submit',ev=>{ev.preventDefault();run(ev.target,'p-err',async()=>{const d=await api('/password','POST',{current:$('p-old').value,password:$('p-new').value});setToken(d.token);ev.target.reset();toast('Password updated');});});
-$('hist-q').addEventListener('input',renderHistory); $('hist-cat').addEventListener('change',renderHistory); $('act-q').addEventListener('input',renderActivity); $('act-grp').addEventListener('change',renderActivity);
-
-/* ---------- Delegated Interactions ---------- */
-document.addEventListener('input', ev => {
-  if (ev.target.matches('input[data-c1]')) { prefs.color = ev.target.value; savePrefs(); applyAppearance(); }
-  if (ev.target.matches('input[data-c2]')) { prefs.color2 = ev.target.value; savePrefs(); applyAppearance(); }
-});
-document.addEventListener('change', ev => {
-  if (ev.target.matches('input[data-widget]')) { const k = ev.target.dataset.widget; prefs.widgets[k] = ev.target.checked; savePrefs(); document.querySelectorAll(`input[data-widget="${k}"]`).forEach(i => i.checked = ev.target.checked); if (me) renderMine(); }
-});
-document.addEventListener('click', async ev => {
-  if (ev.target.classList && ev.target.classList.contains('modal-bg')) { if (ev.target.id==='confirm-modal'&&confirmResolver){confirmResolver(false);confirmResolver=null;} closeModal(ev.target.id); return; }
-  const tile = ev.target.closest('.stat-tile[data-view]'); if (tile) { showView(tile.dataset.view); return; }
-  const t = ev.target.closest('button'); if (!t) return;
-  try {
-    if (t.dataset.close) { if (t.dataset.close==='confirm-modal'&&confirmResolver){confirmResolver(false);confirmResolver=null;} closeModal(t.dataset.close); }
-    else if (t.id==='cf-cancel') { closeModal('confirm-modal'); if (confirmResolver) confirmResolver(false); }
-    else if (t.id==='cf-ok') { closeModal('confirm-modal'); if (confirmResolver) confirmResolver(true); }
-    else if (t.dataset.eye) { const i=$(t.dataset.eye),s=i.type==='password';i.type=s?'text':'password';t.innerHTML=s?EYE_OFF_ICO:EYE_ICO; }
-    else if (t.dataset.view) showView(t.dataset.view);
-    else if (t.dataset.aiQ) askAi(t.dataset.aiQ);
-    else if (t.dataset.preset) { const p = PRESETS.find(x => x.id === t.dataset.preset); prefs.preset=p.id; prefs.color=p.a1; prefs.color2=p.a2; prefs.color3=p.a3; savePrefs(); applyAppearance(); }
-    else if (t.dataset.color) { prefs.color = t.dataset.color; savePrefs(); applyAppearance(); }
-    else if (t.dataset.setTheme) { store.set('hisaab.theme', t.dataset.setTheme); setTheme(t.dataset.setTheme); }
-    else if (t.dataset.setDensity) { prefs.density = t.dataset.setDensity; savePrefs(); applyAppearance(); }
-    else if (t.dataset.setFont) { prefs.font = t.dataset.setFont; savePrefs(); applyAppearance(); }
-    else if (t.dataset.setRadius) { prefs.radius = t.dataset.setRadius; savePrefs(); applyAppearance(); }
-    else if (t.dataset.avEmoji !== undefined) { prefs.avEmoji = t.dataset.avEmoji; savePrefs(); renderThemeControls(); applyAppearance(); }
-    else if (t.dataset.newEm) { newTrEmoji = t.dataset.newEm; renderThemeControls(); }
-    else if (t.dataset.editEm) { editTrEmoji = t.dataset.editEm; renderThemeControls(); }
-    else if (t.dataset.gid) { editing=null; gid=t.dataset.gid; store.set('hisaab.gid',gid); if ('jumpManage' in t.dataset) showView('manage'); renderGroups(); await loadGroup(); }
-    else if (t.dataset.hf) { histFilter=t.dataset.hf; document.querySelectorAll('#hist-filter button').forEach(b=>b.classList.toggle('on',b===t)); renderHistory(); }
-    else if (t.dataset.af) { actFilter=t.dataset.af; document.querySelectorAll('#act-filter button').forEach(b=>b.classList.toggle('on',b===t)); renderActivity(); }
-    else if (t.dataset.period) { period=t.dataset.period; renderMine(); }
-    else if (t.id==='btn-new-tracker'||t.id==='btn-new-tracker-empty') openModal('tracker-modal');
-    else if (t.id==='btn-tracker-settings') openModal('tset-modal');
-    else if ('openExp' in t.dataset) await openExpenseModal(null);
-    else if ('addPreset' in t.dataset) openModal('preset-modal');
-    else if (t.dataset.usePreset!==undefined) { const p=prefs.presets[+t.dataset.usePreset]; if(p) await openExpenseModal(null,p); }
-    else if (t.dataset.delPreset!==undefined) { prefs.presets.splice(+t.dataset.delPreset,1); savePrefs(); renderPresetManager(); renderMine(); }
-    else if (t.dataset.logRem!==undefined) { const r=prefs.reminders[+t.dataset.logRem]; if(r) await openExpenseModal(null,r); }
-    else if (t.dataset.edit) { const e=state.entries.find(x=>x.id===t.dataset.edit); if(e) await openExpenseModal(e); }
-    else if (t.dataset.part!==undefined) { const p=settlements()[+t.dataset.part]; if(!p)return; partTarget=p; $('part-desc').textContent=`${name(p.from)} → ${name(p.to)} (${fmt(p.amount)})`; $('part-amt').value=(p.amount/100).toFixed(2); openModal('part-modal'); }
-    else if (t.dataset.paid!==undefined) { const p=settlements()[+t.dataset.paid]; if(!p)return; await api('/groups/'+gid+'/settlements','POST',{from:Number(p.from),to:Number(p.to),amount:p.amount}); await loadGroup(); toast('Marked paid'); }
-    else if (t.dataset.del) { const e=state.entries.find(x=>x.id===t.dataset.del); if(!e||!(await askConfirm('Remove entry?','Balances will recalculate.')))return; await api('/'+(e.type==='expense'?'expenses':'settlements')+'/'+e.rid,'DELETE'); await loadGroup(); toast('Removed'); }
-    else if ('csv' in t.dataset) { const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+[['Date','Group','Desc','Cat','Share','Paid'],...rows.map(r=>[dstr(r.ts),r.grp,r.descr,r.cat,r.share/100,r.paid/100])].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv'})); a.download='risplit.csv'; a.click(); toast('CSV downloaded'); }
-    else if (t.id==='btn-export-tracker') { const g=groups.find(x=>String(x.id)===gid); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+[['Date','Type','Desc','Cat','From','To','Amt'],...state.entries.map(e=>e.type==='expense'?[e.date,'Expense',e.desc,e.cat,name(e.paidBy),'',e.amount/100]:[e.date,'Payment','','',name(e.from),name(e.to),e.amount/100])].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv'})); a.download=`risplit-${(g?g.name:'tracker').replace(/\W+/g,'-')}.csv`; a.click(); toast('Tracker CSV downloaded'); }
-    else if ('share' in t.dataset) window.open('https://wa.me/?text='+encodeURIComponent('RiSplit:\n'+settlements().map(p=>`${name(p.from)} pays ${name(p.to)} ${fmt(p.amount)}`).join('\n')),'_blank');
-    else if ('copy' in t.dataset && navigator.clipboard) { await navigator.clipboard.writeText('RiSplit:\n'+settlements().map(p=>`${name(p.from)} pays ${name(p.to)} ${fmt(p.amount)}`).join('\n')); toast('Copied'); }
-    // Family actions
-    else if (t.dataset.togCat) {
-      if (family.role === 'child') return askPin(() => toast('Unlocked! Tap again to edit.'));
-      const [cid, cat] = t.dataset.togCat.split(':'), c = family.children.find(x => x.id === cid);
-      if (c) { c.blocked = c.blocked.includes(cat) ? c.blocked.filter(x => x !== cat) : [...c.blocked, cat]; saveFamily(); renderFamily(); toast(`${cat} ${c.blocked.includes(cat) ? 'blocked' : 'allowed'} for ${c.name}`); }
-    } else if (t.dataset.bonus) {
-      if (family.role === 'child') return askPin(() => toast('Parent PIN verified!'));
-      const c = family.children.find(x => x.id === t.dataset.bonus); if (c) { c.allowance += 200; saveFamily(); renderFamily(); toast(`+₹200 allowance added for ${c.name}`); }
-    } else if (t.dataset.delChild) {
-      if (await askConfirm('Remove child?', 'Removes this local child profile.')) { family.children = family.children.filter(x => x.id !== t.dataset.delChild); saveFamily(); renderFamily(); }
-    } else if (t.dataset.shareChild) {
-      const c = family.children.find(x => x.id === t.dataset.shareChild);
-      if (c && navigator.clipboard) { await navigator.clipboard.writeText(`${c.name} – RiSplit Report: ₹${c.spentMonth} / ₹${c.allowance} (${Math.round(c.spentMonth/c.allowance*100)}%). Blocked: ${c.blocked.join(', ')||'None'}.`); toast('Child report copied'); }
-    } else if (t.dataset.apYes) {
-      const a = family.approvals.find(x => x.id === t.dataset.apYes), c = a && family.children.find(x => x.id === a.childId);
-      if (c) { c.spentMonth += a.amt; c.spentToday += a.amt; c.history.unshift({ desc: a.desc, cat: a.cat, amt: a.amt, ts: a.ts, status: 'ok' }); }
-      family.approvals = family.approvals.filter(x => x.id !== t.dataset.apYes); saveFamily(); renderFamily(); toast('Approved ✓');
-    } else if (t.dataset.apNo) {
-      family.approvals = family.approvals.filter(x => x.id !== t.dataset.apNo); saveFamily(); renderFamily(); toast('Declined');
-    }
-  } catch (e) { toast(e.message); }
-});
-
-document.addEventListener('keydown', ev => {
-  if (ev.key === 'Escape') { openDrawer(false); const o = [...document.querySelectorAll('.modal-bg:not([hidden])')].pop(); if (o) closeModal(o.id); return; }
-  if (!me || ev.target.matches('input,select,textarea')) return;
-  if (ev.key.toLowerCase() === 'n') { ev.preventDefault(); openExpenseModal(null); }
-  else if (ev.key === '/') { ev.preventDefault(); $('global-q').focus(); }
-});
-$('theme').addEventListener('click', () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; store.set('hisaab.theme', t); setTheme(t); });
-
-/* ---------- Init ---------- */
-const cOpts = Object.keys(CAT_META).map(c => `<option>${c}</option>`).join('');
-['q-cat','pr-cat','rm-cat','ce-cat'].forEach(id => $(id).innerHTML = cOpts);
-$('hist-cat').innerHTML = '<option value="all">All categories</option>' + cOpts;
-document.querySelectorAll('.pw-eye').forEach(b => b.innerHTML = EYE_ICO);
-renderThemeControls(); applyAppearance(); renderAi();
-setTheme(store.get('hisaab.theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
-boot();
-</script>
+<script src="app.js"></script>
 </body>
 </html>
