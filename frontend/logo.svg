@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="rs-bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#111827"/>
+      <stop offset="52%" stop-color="#3B5BDB"/>
+      <stop offset="100%" stop-color="#0EA5E9"/>
+    </linearGradient>
+    <linearGradient id="rs-spec" x1="32" y1="4" x2="32" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#rs-bg)"/>
+  <rect x="5" y="5" width="54" height="54" rx="15" stroke="url(#rs-spec)" stroke-width="1.5"/>
+  <g transform="translate(8 8) scale(2)">
+    <path fill="#FFFFFF" fill-rule="evenodd" clip-rule="evenodd" d="M5 4.2C5 3.54 5.54 3 6.2 3h7.3C16.8 3 19 5 19 7.9c0 2.7-2 4.6-5.2 4.8H8.4v2.1L5 17.6V4.2zm3.4 2.1v3.2h4.9c1.4 0 2.3-.7 2.3-1.6s-.9-1.6-2.3-1.6H8.4z"/>
+    <path fill="#FFFFFF" fill-opacity="0.72" d="M5 19.6l3.4-2.8v3c0 .66-.54 1.2-1.2 1.2H6.2c-.66 0-1.2-.54-1.2-1.2v-.2z"/>
+    <path fill="#FFFFFF" d="M11.6 14.3h3.6l4.1 5.6c.35.48.01 1.1-.58 1.1h-2.5c-.4 0-.77-.19-1-.52l-3.62-6.18z"/>
+  </g>
+</svg>

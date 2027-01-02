@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RiSplit — Precision Shared Finance &amp; Minto AI</title>
 <meta name="description" content="Futuristic, sophisticated shared expense splitter with minimum-payment settlements, Monochrome &amp; curated palettes, family guardrails, and Minto AI.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2318181B'/%3E%3Cstop offset='1' stop-color='%234F46E5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='6' y='6' width='52' height='52' rx='16' fill='url(%23g)'/%3E%3Cpath d='M20 24h24M20 33h15M20 42h19' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600&family=Nunito:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -17,7 +17,7 @@
   <!-- ================= LEFT SIDEBAR ================= -->
   <aside class="sidebar" id="sidebar" aria-label="Workspace navigation">
     <button type="button" class="brand" id="brand-home">
-      <span class="brand-mark"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8 9h8M8 13h5M8 17h7"/></svg></span>
+      <span class="brand-mark"><svg class="logo-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M5 4.2C5 3.54 5.54 3 6.2 3h7.3C16.8 3 19 5 19 7.9c0 2.7-2 4.6-5.2 4.8H8.4v2.1L5 17.6V4.2zm3.4 2.1v3.2h4.9c1.4 0 2.3-.7 2.3-1.6s-.9-1.6-2.3-1.6H8.4z"/><path fill="currentColor" fill-opacity="0.62" d="M5 19.6l3.4-2.8v3c0 .66-.54 1.2-1.2 1.2H6.2c-.66 0-1.2-.54-1.2-1.2v-.2z"/><path fill="currentColor" d="M11.6 14.3h3.6l4.1 5.6c.35.48.01 1.1-.58 1.1h-2.5c-.4 0-.77-.19-1-.52l-3.62-6.18z"/></svg></span>
       <span class="brand-text"><span class="brand-word">RiSplit</span><span class="brand-sub">Finance OS</span></span>
     </button>
 
@@ -35,7 +35,7 @@
     <div class="side-nav side-trackers" id="sb-trackers"></div>
 
     <div class="mode-switch" id="sb-mode-switch" hidden>
-      <div><small>Access mode</small><strong id="sb-role-lbl">Standard / Parent</strong></div>
+      <div><small>Access mode</small><strong id="sb-role-lbl">Parent Mode</strong></div>
       <button type="button" class="btn-soft btn-xs" id="btn-toggle-role">Switch</button>
     </div>
 
@@ -49,7 +49,7 @@
   <div class="shell-center">
     <header class="topbar">
       <button type="button" class="topbar-brand-mob" id="brand-mob" aria-label="Go to Dashboard">
-        <span class="brand-mark brand-mark-sm"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8 9h8M8 13h5"/></svg></span>
+        <span class="brand-mark brand-mark-sm"><svg class="logo-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M5 4.2C5 3.54 5.54 3 6.2 3h7.3C16.8 3 19 5 19 7.9c0 2.7-2 4.6-5.2 4.8H8.4v2.1L5 17.6V4.2zm3.4 2.1v3.2h4.9c1.4 0 2.3-.7 2.3-1.6s-.9-1.6-2.3-1.6H8.4z"/><path fill="currentColor" fill-opacity="0.62" d="M5 19.6l3.4-2.8v3c0 .66-.54 1.2-1.2 1.2H6.2c-.66 0-1.2-.54-1.2-1.2v-.2z"/><path fill="currentColor" d="M11.6 14.3h3.6l4.1 5.6c.35.48.01 1.1-.58 1.1h-2.5c-.4 0-.77-.19-1-.52l-3.62-6.18z"/></svg></span>
         <span class="brand-word brand-word-sm">RiSplit</span>
       </button>
 
@@ -92,7 +92,7 @@
       <div class="auth-shell">
         <section class="card auth-card">
           <div class="auth-brand-row">
-            <span class="brand-mark"><svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8 9h8M8 13h5M8 17h7"/></svg></span>
+            <span class="brand-mark"><svg class="logo-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M5 4.2C5 3.54 5.54 3 6.2 3h7.3C16.8 3 19 5 19 7.9c0 2.7-2 4.6-5.2 4.8H8.4v2.1L5 17.6V4.2zm3.4 2.1v3.2h4.9c1.4 0 2.3-.7 2.3-1.6s-.9-1.6-2.3-1.6H8.4z"/><path fill="currentColor" fill-opacity="0.62" d="M5 19.6l3.4-2.8v3c0 .66-.54 1.2-1.2 1.2H6.2c-.66 0-1.2-.54-1.2-1.2v-.2z"/><path fill="currentColor" d="M11.6 14.3h3.6l4.1 5.6c.35.48.01 1.1-.58 1.1h-2.5c-.4 0-.77-.19-1-.52l-3.62-6.18z"/></svg></span>
             <div><strong class="auth-brand-title">RiSplit</strong><small class="muted auth-brand-sub">Precision Shared Finance</small></div>
           </div>
           <h2 id="h-auth">Welcome back</h2>

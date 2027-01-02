@@ -103,11 +103,14 @@ const AV_EMOJIS = ['', '🙂', '✨', '🦊', '🐱', '🚀', '☕', '🌿', '�
 const WIDGET_DEFS = [
   ['quick', 'Quick-log bar'],
   ['vibe', 'Minto insight strip'],
-  ['kpis', 'KPI summary row'],
+  ['kpis', '6-metric KPI bar'],
   ['trend', 'Spending trend'],
   ['donut', 'Category breakdown'],
-  ['rank', 'By tracker'],
+  ['cashflow', 'Cashflow & split mix'],
   ['months', '6-month comparison'],
+  ['weekday', 'Weekday cadence'],
+  ['catPace', 'Category pace & caps'],
+  ['rank', 'By tracker'],
   ['presets', 'Quick presets'],
   ['bills', 'Upcoming bills'],
   ['moods', 'Spending moods'],
@@ -1236,7 +1239,7 @@ function renderFamily() {
   const isChild = family.role === 'child';
   const showModeSwitch = family.children.length > 0 || isChild;
   $('sb-mode-switch').hidden = !showModeSwitch;
-  $('sb-role-lbl').textContent = isChild ? 'Child View (Locked)' : 'Standard / Parent';
+  $('sb-role-lbl').textContent = isChild ? 'Child View' : 'Parent Mode';
   $('btn-role-fam').textContent = isChild ? 'Mode: Child' : 'Mode: Parent';
   $('btn-role-fam').hidden = !showModeSwitch;
   $('child-mode-banner').hidden = !isChild;
@@ -1694,9 +1697,12 @@ function renderMine() {
   $('periods').innerHTML = Object.entries(PERIODS).map(([k, v]) => `<button type="button" class="pill${k === period ? ' on' : ''}" data-period="${k}">${v[0]}</button>`).join('');
   const from = PERIODS[period][1](), list = rows.filter(r => new Date(r.ts) >= from);
   const share = sum(list), paid = sum(list, 'paid'), days = Math.max(1, Math.ceil((Date.now() - from) / 864e5)), avg = Math.round(share / days);
-  const prev = sum(rows.filter(r => { const t = new Date(r.ts).getTime(); return t < from && t >= from - (Date.now() - from); }));
+  const prevFrom = from - (Date.now() - from);
+  const prevList = rows.filter(r => { const t = new Date(r.ts).getTime(); return t < from && t >= prevFrom; });
+  const prev = sum(prevList);
   const ch = period !== 'year' && prev ? Math.round((share - prev) / prev * 100) : null;
   const cats = groupBy(list, 'cat'), grps = groupBy(list, 'grp');
+  const prevCatMap = Object.fromEntries(groupBy(prevList, 'cat'));
   const big = list.length ? list.reduce((a, b) => Number(b.share) > Number(a.share) ? b : a) : null;
   const now = new Date(), daysInM = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
   const mShare = sum(rows.filter(r => new Date(r.ts) >= PERIODS.month[1]()));
@@ -1715,16 +1721,25 @@ function renderMine() {
     ? `<div class="stat-tile is-warn" data-view="settings"><div class="stat-tile-top"><span>Monthly budget</span><span class="tile-ico">◎</span></div><div class="stat-tile-val" style="font-size:1.12rem">Set target</div><div class="card-sub">${mShare ? 'Pace est: ' + fmt(pace) : 'Track monthly pace'}</div></div>`
     : `<div class="stat-tile is-warn" data-view="settings"><div class="stat-tile-top"><span>Budget ${mShare > maxB ? 'over' : 'left'}</span><span class="badge ${mShare > maxB ? 'neg' : 'pos'}">${Math.round(mShare / maxB * 100)}%</span></div><div class="stat-tile-val">${mShare > maxB ? '−' + fmt(mShare - maxB) : fmt(maxB - mShare)}</div><div class="meter"><i class="${mShare > maxB ? 'over' : mShare / maxB > 0.8 ? 'warn' : ''}" style="width:${Math.min(100, Math.round(mShare / maxB * 100))}%"></i></div></div>`;
 
+  // Precompute weekday & solo/shared analytics for KPIs and charts
+  const soloNames = new Set(groups.filter(g => g.type === 'individual').map(g => g.name));
+  const soloShare = sum(list.filter(r => soloNames.has(r.grp)));
+  const sharedShare = Math.max(0, share - soloShare);
+  const sharedPct = share ? Math.round(sharedShare / share * 100) : 0;
+  const byD = [0, 0, 0, 0, 0, 0, 0];
+  list.forEach(r => byD[new Date(r.ts).getDay()] += Number(r.share));
+  const topD = share ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][byD.indexOf(Math.max(...byD))] : '—';
+
   let h = '';
   if (prefs.widgets.kpis && list.length) {
-    const byD = [0, 0, 0, 0, 0, 0, 0];
-    list.forEach(r => byD[new Date(r.ts).getDay()] += Number(r.share));
-    const topD = share ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][byD.indexOf(Math.max(...byD))] : '—';
+    const topCatPct = cats[0] && share ? Math.round(cats[0][1] / share * 100) : 0;
     h += `<div class="kpi-strip">
-      <div class="kpi c1"><span>Avg expense</span><b>${fmt(Math.round(share / list.length))}</b></div>
-      <div class="kpi c2"><span>Top category</span><b>${cats[0] ? esc(cats[0][0]) : '—'}</b></div>
-      <div class="kpi c3"><span>Largest spend</span><b>${big ? fmt(Number(big.share)) : '—'}</b></div>
-      <div class="kpi c4"><span>Peak day</span><b>${topD}</b></div>
+      <div class="kpi c1"><span>Avg / expense</span><b>${fmt(Math.round(share / list.length))}</b></div>
+      <div class="kpi c2"><span>Daily burn</span><b>${fmt(avg)}</b></div>
+      <div class="kpi c3"><span>Top category</span><b>${cats[0] ? `${esc(cats[0][0])} <small class="muted">${topCatPct}%</small>` : '—'}</b></div>
+      <div class="kpi c4"><span>Largest spend</span><b>${big ? fmt(Number(big.share)) : '—'}</b></div>
+      <div class="kpi c5"><span>Shared mix</span><b>${sharedPct}% <small class="muted">team</small></b></div>
+      <div class="kpi c6"><span>Peak day</span><b>${topD}</b></div>
     </div>`;
   }
 
@@ -1747,12 +1762,34 @@ function renderMine() {
   }
   if (prefs.widgets.donut && share) {
     let at = 0; const st = cats.map((x, i) => { const f = at; at = Math.min(100, at + x[1] / share * 100); return `${pal[i % pal.length]} ${f}% ${at}%`; });
-    charts.push(`<div class="card"><div class="card-head"><h2>Where it went</h2></div><div class="donut-wrap"><div class="donut" style="background:conic-gradient(${st.join(',')})"><div class="donut-hole"><b>${fmtCompact(share)}</b><small>Share</small></div></div><div class="legend">${cats.slice(0, 6).map((x, i) => {
+    charts.push(`<div class="card"><div class="card-head"><h2>Where it went</h2><span class="card-sub">${cats.length} categories</span></div><div class="donut-wrap"><div class="donut" style="background:conic-gradient(${st.join(',')})"><div class="donut-hole"><b>${fmtCompact(share)}</b><small>Share</small></div></div><div class="legend">${cats.slice(0, 6).map((x, i) => {
       const capR = period === 'month' ? Number((prefs.catBudgets || {})[x[0]] || 0) : 0;
       const capP = capR > 0 ? Math.round(capR * 100) : 0;
       const capTag = capP && x[1] > capP ? ` <span class="badge neg" title="Over ₹${capR} monthly cap">Over</span>` : '';
       return `<div class="leg-row"><span class="leg-dot" style="background:${pal[i % pal.length]}"></span><span>${esc(x[0])}${capTag}</span><span class="leg-val">${fmt(x[1])}<small>${Math.round(x[1] / share * 100)}%</small></span></div>`;
     }).join('')}</div></div></div>`);
+  }
+  if (prefs.widgets.cashflow && share) {
+    const netFlow = paid - share;
+    const maxCF = Math.max(1, paid, share);
+    const soloPct = 100 - sharedPct;
+    charts.push(`<div class="card"><div class="card-head"><h2>Cashflow &amp; split mix</h2><span class="badge ${netFlow >= 0 ? 'pos' : 'neg'}">${netFlow >= 0 ? 'Net +' + fmtCompact(netFlow) : 'Net −' + fmtCompact(-netFlow)}</span></div>
+      <div class="cf-metrics">
+        <div>
+          <div class="rank-top"><span>Out of pocket (Paid)</span><strong>${fmt(paid)}</strong></div>
+          <div class="track"><i style="width:${Math.round(paid / maxCF * 100)}%;background:${pal[0]}"></i></div>
+        </div>
+        <div>
+          <div class="rank-top"><span>Your actual share</span><strong>${fmt(share)}</strong></div>
+          <div class="track"><i style="width:${Math.round(share / maxCF * 100)}%;background:${pal[1 % pal.length]}"></i></div>
+        </div>
+        <div class="cf-split-wrap">
+          <div class="rank-top"><span>Shared (${sharedPct}%) vs Solo (${soloPct}%)</span><span class="muted">${list.length} txns</span></div>
+          <div class="stacked-bar"><i style="width:${sharedPct}%;background:${pal[0]}"></i><i style="width:${soloPct}%;background:${pal[2 % pal.length]}"></i></div>
+          <div class="cf-foot"><span>Shared <b>${fmtCompact(sharedShare)}</b></span><span>Solo <b>${fmtCompact(soloShare)}</b></span></div>
+        </div>
+      </div>
+    </div>`);
   }
   if (prefs.widgets.months && rows.length) {
     const ml = [5, 4, 3, 2, 1, 0].map(k => {
@@ -1760,24 +1797,59 @@ function renderMine() {
       return { l: f.toLocaleDateString('en-IN', { month: 'short' }), v: sum(rows.filter(r => new Date(r.ts) >= f && new Date(r.ts) < t)), now: k === 0 };
     });
     const mm = Math.max(1, ...ml.map(x => x.v));
-    charts.push(`<div class="card"><div class="card-head"><h2>6-month trend</h2></div><div class="month-cols">${ml.map(x => `<div class="m-col${x.now ? ' now' : ''}"><span class="m-val">${x.v ? fmtCompact(x.v) : '—'}</span><div class="m-bar-wrap"><div class="m-bar${x.v ? '' : ' zero'}" style="height:${x.v ? Math.max(8, x.v / mm * 100) : 2}%"></div></div><span class="m-lbl">${x.l}</span></div>`).join('')}</div></div>`);
+    const avg6 = Math.round(ml.reduce((a, x) => a + x.v, 0) / Math.max(1, ml.filter(x => x.v > 0).length));
+    charts.push(`<div class="card"><div class="card-head"><h2>6-month trend</h2><span class="card-sub">Avg ${fmtCompact(avg6)}/mo</span></div><div class="month-cols">${ml.map(x => `<div class="m-col${x.now ? ' now' : ''}"><span class="m-val">${x.v ? fmtCompact(x.v) : '—'}</span><div class="m-bar-wrap"><div class="m-bar${x.v ? '' : ' zero'}" style="height:${x.v ? Math.max(8, x.v / mm * 100) : 2}%"></div></div><span class="m-lbl">${x.l}</span></div>`).join('')}</div></div>`);
   }
-  if (prefs.widgets.rank && grps.length) {
-    charts.push(`<div class="card"><div class="card-head"><h2>By tracker</h2></div><div class="rank-list">${grps.map((x, i) => `<div><div class="rank-top"><strong>${esc(x[0])}</strong><span>${fmt(x[1])}</span></div><div class="track"><i style="width:${x[1] / grps[0][1] * 100}%;background:${pal[i % pal.length]}"></i></div></div>`).join('')}</div></div>`);
+  if (prefs.widgets.weekday && share) {
+    const order = [[1, 'Mon'], [2, 'Tue'], [3, 'Wed'], [4, 'Thu'], [5, 'Fri'], [6, 'Sat'], [0, 'Sun']];
+    const maxD = Math.max(1, ...byD);
+    const wkndPct = Math.round((byD[0] + byD[6]) / share * 100);
+    charts.push(`<div class="card"><div class="card-head"><h2>Weekday cadence</h2><span class="badge accent">${wkndPct}% weekend</span></div>
+      <div class="wk-cols">${order.map(([di, lbl]) => {
+        const v = byD[di], isPeak = v > 0 && v === Math.max(...byD);
+        return `<div class="wk-col${isPeak ? ' peak' : ''}"><span class="m-val">${v ? fmtCompact(v) : '—'}</span><div class="m-bar-wrap"><div class="m-bar${v ? '' : ' zero'}" style="height:${v ? Math.max(8, v / maxD * 100) : 2}%"></div></div><span class="m-lbl">${lbl}</span></div>`;
+      }).join('')}</div>
+    </div>`);
   }
-  if (charts.length) h += `<div class="dash-main${charts.length === 1 ? ' single' : ''}">${charts.join('')}</div>`;
+  if (prefs.widgets.catPace && cats.length) {
+    charts.push(`<div class="card"><div class="card-head"><h2>Category pace &amp; caps</h2><span class="card-sub">vs prior period</span></div>
+      <div class="pace-list">${cats.slice(0, 5).map(([cat, val], i) => {
+        const prevV = prevCatMap[cat] || 0;
+        const delta = prevV ? Math.round((val - prevV) / prevV * 100) : null;
+        const capR = period === 'month' ? Number((prefs.catBudgets || {})[cat] || 0) : 0;
+        const capP = capR > 0 ? Math.round(capR * 100) : 0;
+        const pct = capP ? Math.min(100, Math.round(val / capP * 100)) : Math.round(val / Math.max(1, share) * 100);
+        const barCls = capP ? (val > capP ? 'over' : val >= capP * 0.8 ? 'warn' : '') : '';
+        const absD = delta !== null ? Math.abs(delta) : 0;
+        const deltaTxt = absD > 999 ? '999%+' : `${absD}%`;
+        const tag = capP
+          ? `<span class="badge ${val > capP ? 'neg' : val >= capP * 0.8 ? 'warn' : 'pos'}">${Math.round(val / capP * 100)}% cap</span>`
+          : delta !== null
+            ? `<span class="badge ${delta > 15 ? 'neg' : delta < -10 ? 'pos' : ''}">${delta > 0 ? '↑' : '↓'}${deltaTxt}</span>`
+            : `<span class="badge">${pct}%</span>`;
+        return `<div class="pace-row">
+          <div class="rank-top"><strong>${(CAT_META[cat] || CAT_META.Other).e} ${esc(cat)}</strong><span class="pace-right"><b>${fmt(val)}</b>${tag}</span></div>
+          <div class="meter"><i class="${barCls}" style="width:${pct}%;${barCls ? '' : `background:${pal[i % pal.length]}`}"></i></div>
+        </div>`;
+      }).join('')}</div>
+    </div>`);
+  }
+  if (charts.length) h += `<div class="dash-main${charts.length === 1 ? ' single' : charts.length === 2 ? ' two' : ''}">${charts.join('')}</div>`;
 
   let ut = '';
-  if (prefs.widgets.presets) {
-    ut += `<div class="card"><div class="card-head"><h2>Quick presets</h2><button type="button" class="btn-soft btn-xs" data-add-preset>+ New</button></div><div class="preset-grid">${prefs.presets.map((p, i) => `<button type="button" class="preset-chip" data-use-preset="${i}"><span class="pc-label">${esc(p.desc)}</span><small class="muted">₹${Number(p.amt).toLocaleString('en-IN')}</small></button>`).join('') || '<span class="card-sub">Save frequent items for one-tap logging.</span>'}</div></div>`;
+  if (prefs.widgets.rank && grps.length) {
+    ut += `<div class="card"><div class="card-head"><h2>By tracker</h2><span class="card-sub">${grps.length} active</span></div><div class="rank-list">${grps.map((x, i) => `<div><div class="rank-top"><strong>${esc(x[0])}</strong><span>${fmt(x[1])}</span></div><div class="track"><i style="width:${x[1] / grps[0][1] * 100}%;background:${pal[i % pal.length]}"></i></div></div>`).join('')}</div></div>`;
   }
   if (prefs.widgets.bills && prefs.reminders.length) {
-    const upcoming = prefs.reminders.map((r, i) => ({ ...r, idx: i, inDays: dueInDays(r.day) })).sort((a, b) => a.inDays - b.inDays).slice(0, 3);
+    const upcoming = prefs.reminders.map((r, i) => ({ ...r, idx: i, inDays: dueInDays(r.day) })).sort((a, b) => a.inDays - b.inDays).slice(0, 4);
     ut += `<div class="card"><div class="card-head"><h2>Upcoming bills</h2><button type="button" class="link" data-view="settings">Manage →</button></div><div>${upcoming.map(r => {
       const dueTxt = r.inDays === 0 ? 'Today' : r.inDays === 1 ? 'Tomorrow' : `In ${r.inDays}d`;
       const cls = r.inDays <= 2 ? 'neg' : r.inDays <= 5 ? 'warn' : '';
       return `<div class="rem-item"><div><strong>${esc(r.desc)}</strong><small>₹${Number(r.amt).toLocaleString('en-IN')} · Day ${Number(r.day)}</small></div><div class="btn-row"><span class="badge ${cls}">${dueTxt}</span><button type="button" class="btn-primary btn-xs" data-log-rem="${r.idx}">Log</button></div></div>`;
     }).join('')}</div></div>`;
+  }
+  if (prefs.widgets.presets) {
+    ut += `<div class="card"><div class="card-head"><h2>Quick presets</h2><button type="button" class="btn-soft btn-xs" data-add-preset>+ New</button></div><div class="preset-grid">${prefs.presets.map((p, i) => `<button type="button" class="preset-chip" data-use-preset="${i}"><span class="pc-label">${esc(p.desc)}</span><small class="muted">₹${Number(p.amt).toLocaleString('en-IN')}</small></button>`).join('') || '<span class="card-sub">Save frequent items for one-tap logging.</span>'}</div></div>`;
   }
   if (prefs.widgets.moods) {
     const mc = {}; Object.values(prefs.moods).forEach(m => mc[m] = (mc[m] || 0) + 1);
@@ -1791,7 +1863,7 @@ function renderMine() {
   }
   if (ut) h += `<div class="util-grid">${ut}</div>`;
 
-  const rec = [...list].sort((a, b) => new Date(b.ts) - new Date(a.ts)).slice(0, 6);
+  const rec = [...list].sort((a, b) => new Date(b.ts) - new Date(a.ts)).slice(0, 8);
   if (prefs.widgets.latest && rec.length) {
     h += `<div class="card"><div class="card-head"><h2>Latest expenses</h2><button type="button" class="link" data-view="activity">See all →</button></div><ul class="latest-grid">${rec.map(r => `<li class="hist-item"><div class="hist-left">${catBadge(r.cat)}<div class="hist-text"><div class="hist-title">${esc(r.descr)}</div><div class="hist-sub">${esc(r.grp)} · ${dstr(r.ts)}</div></div></div><div class="hist-amt">${fmt(Number(r.share))}</div></li>`).join('')}</ul></div>`;
   } else if (!list.length) {

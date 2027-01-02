@@ -101,12 +101,14 @@ RiSplit/
 ├── backend/
 │   ├── server.js             # Express REST API, auth, rate limiting, security headers & graceful shutdown
 │   ├── schema.sql            # MySQL schema (users, groups, group_members, expenses, expense_splits, settlements, codes)
+│   ├── seed.js               # Reusable CLI seed script for sample trackers & multi-category expenses
 │   └── email/
 │       └── mail-relay.gs     # Optional Google Apps Script email relay for verification & reset codes
 ├── frontend/
 │   ├── index.html            # App shell, views, Minto orb/dock, Command Palette & modals
-│   ├── style.css             # Design system, 12 palettes (incl. Light/Dark Monochrome), print/PDF styles
-│   └── app.js                # Client state, settlement solver, Minto AI engine, charts & UI controllers
+│   ├── style.css             # Design system, 12 palettes (incl. Light/Dark Monochrome), dense analytics & print/PDF
+│   ├── app.js                # Client state, settlement solver, Minto AI engine, analytics & UI controllers
+│   └── logo.svg              # Bespoke geometric split-R RiSplit vector logo & favicon
 ├── docs/
 │   └── FLOWCHART.md          # System flow and architecture diagrams
 ├── .env.example              # Environment variable template
