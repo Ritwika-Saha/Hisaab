@@ -149,7 +149,28 @@ const memberLimit = createLimiter({ windowMs: 15 * 60 * 1000, max: 20, message: 
 const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
+// Allow the Capacitor Android app to access the API
+app.use((req, res, next) => {
+  const allowedOrigins = [
+    'https://localhost',
+    'http://localhost'
+  ];
 
+  const origin = req.headers.origin;
+
+  if (allowedOrigins.includes(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+  }
+
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(204);
+  }
+
+  next();
+});
 // Security headers
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
